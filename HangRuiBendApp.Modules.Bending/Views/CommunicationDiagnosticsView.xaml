@@ -1,0 +1,114 @@
+<UserControl x:Class="HangRuiBendApp.Modules.Bending.Views.CommunicationDiagnosticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:mvvm="clr-namespace:Prism.Mvvm;assembly=Prism.Wpf"
+             mc:Ignorable="d"
+             d:DesignHeight="620"
+             d:DesignWidth="900"
+             mvvm:ViewModelLocator.AutoWireViewModel="True">
+    <UserControl.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Background" Value="#F1F5F9" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="通信诊断"
+                       FontSize="27"
+                       FontWeight="SemiBold"
+                       Foreground="#0F172A" />
+            <TextBlock Text="连接 S7-1500 后逐点核对地址、数据类型、原始值与工程值。"
+                       Margin="0,6,0,16"
+                       FontSize="14"
+                       Foreground="#64748B" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding ConnectionMessage}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="#0F172A" />
+                    <TextBlock Text="{Binding ConnectionText}"
+                               Margin="0,6,0,0"
+                               FontSize="12"
+                               Foreground="#64748B" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="连接" Style="{StaticResource ActionButtonStyle}" Command="{Binding ConnectCommand}" />
+                    <Button Content="断开" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding DisconnectCommand}" />
+                    <Button Content="开始采集" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding StartPollingCommand}" />
+                    <Button Content="停止采集" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding StopPollingCommand}" />
+                    <Button Content="刷新一次" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="8">
+            <DataGrid ItemsSource="{Binding Tags}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="All"
+                      RowHeight="28">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="点位名称" Binding="{Binding Name}" Width="150" />
+                    <DataGridTextColumn Header="PLC 地址" Binding="{Binding Address}" Width="110" />
+                    <DataGridTextColumn Header="类型" Binding="{Binding DataType}" Width="70" />
+                    <DataGridTextColumn Header="权限" Binding="{Binding Access}" Width="90" />
+                    <DataGridTextColumn Header="原始值" Binding="{Binding RawValueText}" Width="110" />
+                    <DataGridTextColumn Header="工程值" Binding="{Binding EngineeringValue, StringFormat={}{0:F3}}" Width="100" />
+                    <DataGridTextColumn Header="单位" Binding="{Binding Unit}" Width="60" />
+                    <DataGridTextColumn Header="缩放" Binding="{Binding ScaleText}" Width="70" />
+                    <DataGridTextColumn Header="偏移" Binding="{Binding OffsetText}" Width="70" />
+                    <DataGridTextColumn Header="更新时间" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" Width="110" />
+                    <DataGridTextColumn Header="说明" Binding="{Binding Description}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="3" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="12,8" Margin="0,12,0,0">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#64748B" />
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,482 @@
+<UserControl x:Class="HangRuiBendApp.Modules.Bending.Views.ProcessParametersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:mvvm="clr-namespace:Prism.Mvvm;assembly=Prism.Wpf"
+             xmlns:vm="clr-namespace:HangRuiBendApp.Modules.Bending.ViewModels"
+             mc:Ignorable="d"
+             d:DesignHeight="680"
+             d:DesignWidth="1100"
+             mvvm:ViewModelLocator.AutoWireViewModel="True">
+    <UserControl.Resources>
+        <Style x:Key="ToolButtonStyle" TargetType="Button">
+            <Setter Property="Margin" Value="6,3" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Background" Value="#FFF1D6" />
+            <Setter Property="BorderBrush" Value="#E2C88D" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#7A4E00" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Margin" Value="6,3" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="BorderBrush" Value="#1D4ED8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style x:Key="FieldTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Margin" Value="0,2,0,6" />
+            <Setter Property="Padding" Value="4,3" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#64748B" />
+        </Style>
+
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#0F172A" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="#EEF2F6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#263B57" Padding="14,8">
+            <DockPanel>
+                <TextBlock Text="Fischer Piece"
+                           Foreground="White"
+                           FontSize="16"
+                           FontWeight="SemiBold" />
+                <TextBlock DockPanel.Dock="Right"
+                           Text="{Binding Program.Parameters.ProgramPath}"
+                           Foreground="#CBD5E1"
+                           FontSize="12" />
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="#CBD5E1"
+                BorderThickness="0,0,0,1"
+                Padding="10,8">
+            <UniformGrid Columns="7">
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="管半径 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Program.Parameters.TubeRadius, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                </StackPanel>
+                <StackPanel Margin="4,0,4,0">
+                    <TextBlock Text="管壁厚 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Program.Parameters.WallThickness, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                </StackPanel>
+                <StackPanel Margin="4,0,4,0">
+                    <TextBlock Text="管直径 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Program.Parameters.TubeDiameter, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                </StackPanel>
+                <StackPanel Margin="4,0,4,0">
+                    <TextBlock Text="弯曲角度 (°)" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Program.Parameters.TargetAngle, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                </StackPanel>
+                <StackPanel Margin="4,0,4,0">
+                    <TextBlock Text="零件编号" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Program.Parameters.PartNumber, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                </StackPanel>
+                <StackPanel Margin="4,0,4,0">
+                    <TextBlock Text="零件完成" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Program.Parameters.CompletedCount, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                </StackPanel>
+                <StackPanel Margin="8,0,0,0">
+                    <TextBlock Text="材料" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Program.Parameters.Material, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                </StackPanel>
+            </UniformGrid>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="112" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="150" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="#FFF8E8"
+                    BorderBrush="#E2C88D"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="6">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Button Content="开" Style="{StaticResource ToolButtonStyle}" Command="{Binding OpenCommand}" />
+                        <Button Content="保存" Style="{StaticResource ToolButtonStyle}" Command="{Binding SaveCommand}" />
+                        <Button Content="另存为..." Style="{StaticResource ToolButtonStyle}" Command="{Binding SaveAsCommand}" />
+                        <Separator Margin="6,10" />
+
+                        <TextBlock Text="截面" HorizontalAlignment="Center" Style="{StaticResource FieldLabelStyle}" />
+                        <UniformGrid Columns="2" Margin="0,6,0,0">
+                            <Button Content="U" Style="{StaticResource ToolButtonStyle}" Margin="3" />
+                            <Button Content="O" Style="{StaticResource ToolButtonStyle}" Margin="3" />
+                            <Button Content="T" Style="{StaticResource ToolButtonStyle}" Margin="3" />
+                            <Button Content="L" Style="{StaticResource ToolButtonStyle}" Margin="3" />
+                        </UniformGrid>
+                        <Separator Margin="6,10" />
+
+                        <TextBlock Text="速度 (%)" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Text="{Binding Program.Parameters.BendSpeed, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                        <Button Content="报告" Style="{StaticResource ToolButtonStyle}" Command="{Binding ResetReportCommand}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Background="White"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Margin="6,0">
+                <TabControl Margin="8">
+                    <TabItem Header="全部">
+                        <Grid Margin="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <DataGrid ItemsSource="{Binding Program.Points}"
+                                      SelectedItem="{Binding SelectedPoint}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="All"
+                                      RowHeight="26">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="点" Binding="{Binding Name}" Width="110" />
+                                    <DataGridTextColumn Header="X 理论" Binding="{Binding TheoreticalX, StringFormat={}{0:F1}}" Width="*" />
+                                    <DataGridTextColumn Header="Y 理论" Binding="{Binding TheoreticalY, StringFormat={}{0:F1}}" Width="*" />
+                                    <DataGridTextColumn Header="A 理论" Binding="{Binding TheoreticalA, StringFormat={}{0:F1}}" Width="*" />
+                                    <DataGridTextColumn Header="X 最终" Binding="{Binding FinalX, StringFormat={}{0:F1}}" Width="*" />
+                                    <DataGridTextColumn Header="Y 最终" Binding="{Binding FinalY, StringFormat={}{0:F1}}" Width="*" />
+                                    <DataGridTextColumn Header="A 最终" Binding="{Binding FinalA, StringFormat={}{0:F1}}" Width="*" />
+                                    <DataGridCheckBoxColumn Header="启用" Binding="{Binding IsActive}" Width="48" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Content="测量 CLR" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding MeasureClrCommand}" />
+                                <TextBlock Text="{Binding Program.Calibration.MeasuredClr, StringFormat={}{0:F2} mm}"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,0,0"
+                                           FontSize="15"
+                                           Foreground="#2563EB" />
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem Header="弯曲">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <Grid Margin="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <GroupBox Header="弯曲模式" Padding="8" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="模式" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <ComboBox IsEditable="True"
+                                                          Text="{Binding Program.Parameters.BendMode, UpdateSourceTrigger=PropertyChanged}">
+                                                    <ComboBoxItem Content="弯曲" />
+                                                    <ComboBoxItem Content="推弯" />
+                                                </ComboBox>
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="弯角" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.TargetAngle, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="角度调整" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.AngleAdjustment, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="回弹角固定" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.SpringbackAngle, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="回弹比例" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.SpringbackRatio, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </GroupBox>
+
+                                    <GroupBox Header="弯曲动态" Padding="8">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="速度 (%)" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.BendSpeed, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="加速 (%)" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.Acceleration, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <CheckBox Content="操作员有方向性干预是必要的"
+                                                      Margin="0,8,0,0"
+                                                      IsChecked="{Binding Program.Parameters.OperatorIntervention}" />
+                                        </StackPanel>
+                                    </GroupBox>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <GroupBox Header="管子定位" Padding="8">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="补偿管子参数" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.TubeCompensation, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="管子长度" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.TubeLength, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="固定进给距离" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.FixedFeedDistance, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="实际进给距离" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.ActualFeedDistance, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="长度公差" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.LengthTolerance, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <TextBlock Text="管子重测和定中心" Margin="0,8,0,2" Style="{StaticResource SectionTitleStyle}" />
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="到初始位" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.InitialPosition, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="预定位" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.PrePosition, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                            <DockPanel Margin="0,2">
+                                                <TextBlock Text="回退初始给料" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBox Text="{Binding Program.Parameters.ReturnFeed, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </GroupBox>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem Header="理论点计算">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <Grid Margin="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <GroupBox Grid.Column="0" Header="CLR 测量与补偿" Padding="10" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="测量 CLR" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.MeasuredClr, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="DSP" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.Dsp, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="DL" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.Dl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="DBL" Width="90" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.Dbl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <TextBlock Text="DL = PI * théorique P3"
+                                                   Margin="0,10,0,0"
+                                                   FontSize="12"
+                                                   Foreground="#94A3B8" />
+                                    </StackPanel>
+                                </GroupBox>
+
+                                <GroupBox Grid.Column="1" Header="dr 修正计算" Padding="10" Margin="8,0,0,0">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="dr_Cof_1" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.DrCof1, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="dr_Cof_2" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.DrCof2, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="dr" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.Dr, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="behu_dr" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.BehuDr, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="dX Final" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.DxFinal, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="dX2ab (1/3)" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.Dx2Ab, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="dX2bc (2/3)" Width="100" DockPanel.Dock="Left" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding Program.Calibration.Dx2Bc, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                </GroupBox>
+                            </Grid>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem Header="点矫正">
+                        <Grid Margin="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="2*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <DataGrid ItemsSource="{Binding Program.Points}"
+                                      SelectedItem="{Binding SelectedPoint}"
+                                      AutoGenerateColumns="False"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="All"
+                                      RowHeight="28">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="点" Binding="{Binding Name}" Width="100" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="X 理论" Binding="{Binding TheoreticalX, StringFormat={}{0:F1}}" Width="*" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="Y 理论" Binding="{Binding TheoreticalY, StringFormat={}{0:F1}}" Width="*" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="A 理论" Binding="{Binding TheoreticalA, StringFormat={}{0:F1}}" Width="*" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="X 补偿" Binding="{Binding CompensationX, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                                    <DataGridTextColumn Header="Y 补偿" Binding="{Binding CompensationY, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                                    <DataGridTextColumn Header="A 补偿" Binding="{Binding CompensationA, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                                    <DataGridTextColumn Header="X 最终" Binding="{Binding FinalX, StringFormat={}{0:F1}}" Width="*" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="Y 最终" Binding="{Binding FinalY, StringFormat={}{0:F1}}" Width="*" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="A 最终" Binding="{Binding FinalA, StringFormat={}{0:F1}}" Width="*" IsReadOnly="True" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <GroupBox Grid.Row="1" Header="选中点系数" Padding="8" Margin="0,10,0,0">
+                                <StackPanel>
+                                    <UniformGrid Columns="6">
+                                        <StackPanel>
+                                            <TextBlock Text="O" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding SelectedPoint.CoefficientO, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0">
+                                            <TextBlock Text="Q" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding SelectedPoint.CoefficientQ, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0">
+                                            <TextBlock Text="M" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding SelectedPoint.CoefficientM, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0">
+                                            <TextBlock Text="P" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding SelectedPoint.CoefficientP, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0">
+                                            <TextBlock Text="R" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding SelectedPoint.CoefficientR, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0,0,0">
+                                            <TextBlock Text="N" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBox Text="{Binding SelectedPoint.CoefficientN, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button Content="角度矫正" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding AngleCorrectionCommand}" />
+                                        <TextBlock Text="Correction de l'angle"
+                                                   VerticalAlignment="Center"
+                                                   Margin="8,0,0,0"
+                                                   FontSize="12"
+                                                   Foreground="#94A3B8" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </GroupBox>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <Border Grid.Column="2"
+                    Background="#FFF8E8"
+                    BorderBrush="#E2C88D"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="6">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Button Content="F1 报告复位" Style="{StaticResource ToolButtonStyle}" Command="{Binding ResetReportCommand}" />
+                        <Button Content="开始循环" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding StartCycleCommand}" />
+
+                        <Border Background="#E0E7FF" CornerRadius="6" Padding="12" Margin="6,14,6,6">
+                            <StackPanel>
+                                <TextBlock Text="P" FontSize="19" FontWeight="SemiBold" Foreground="#3730A3" />
+                                <TextBlock Text="P342.5" Margin="0,4,0,0" FontSize="15" Foreground="#3730A3" />
+                                <TextBlock Text="{Binding Program.Parameters.TubeRadius, StringFormat={}{0:F2}mm}"
+                                           Margin="0,4,0,0"
+                                           FontSize="13"
+                                           Foreground="#4338CA" />
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="重测" Style="{StaticResource ToolButtonStyle}" Command="{Binding MeasureClrCommand}" />
+                        <Button Content="确认" Style="{StaticResource ToolButtonStyle}" Command="{Binding SaveCommand}" />
+                        <TextBlock Text="{Binding Program.Parameters.CompletedCount, StringFormat={}{0}/6}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,12,0,8"
+                                   FontSize="14"
+                                   Foreground="#7A4E00" />
+                        <Button Content="管子助手" Style="{StaticResource ToolButtonStyle}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3"
+                Background="White"
+                BorderBrush="#CBD5E1"
+                BorderThickness="0,1,0,0"
+                Padding="10,8">
+            <DockPanel>
+                <TextBlock Text="{Binding StatusMessage}"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="#64748B" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="取消" Style="{StaticResource ToolButtonStyle}" Command="{Binding CloseCommand}" />
+                    <Button Content="关" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CloseCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

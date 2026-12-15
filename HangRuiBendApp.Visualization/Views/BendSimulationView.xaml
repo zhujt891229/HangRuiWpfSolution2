@@ -1,0 +1,196 @@
+<UserControl x:Class="HangRuiBendApp.Visualization.Views.BendSimulationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:helix="clr-namespace:HelixToolkit.Wpf;assembly=HelixToolkit.Wpf"
+             xmlns:media3d="clr-namespace:System.Windows.Media.Media3D;assembly=PresentationCore"
+             xmlns:mvvm="clr-namespace:Prism.Mvvm;assembly=Prism.Wpf"
+             mc:Ignorable="d"
+             d:DesignHeight="680"
+             d:DesignWidth="1100"
+             mvvm:ViewModelLocator.AutoWireViewModel="True">
+    <UserControl.Resources>
+        <media3d:DiffuseMaterial x:Key="MachineMaterial" Brush="#64748B" />
+        <media3d:DiffuseMaterial x:Key="RollerMaterial" Brush="#0E7490" />
+        <media3d:DiffuseMaterial x:Key="DieMaterial" Brush="#475569" />
+        <media3d:DiffuseMaterial x:Key="PushDieMaterial" Brush="#2563EB" />
+        <media3d:DiffuseMaterial x:Key="ReceivingTableMaterial" Brush="#10B981" />
+        <media3d:DiffuseMaterial x:Key="TubeMaterial" Brush="#F97316" />
+
+        <Style x:Key="PanelButtonStyle" TargetType="Button">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Background" Value="#F1F5F9" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="#EEF2F6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#263B57" Padding="14,10">
+            <DockPanel>
+                <TextBlock Text="圆管折弯 3D 视图"
+                           Foreground="White"
+                           FontSize="18"
+                           FontWeight="SemiBold" />
+                <TextBlock DockPanel.Dock="Right"
+                           Text="{Binding ModeText, StringFormat=模式：{0}}"
+                           Foreground="#CBD5E1"
+                           FontSize="14" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="280" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="White"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Margin="0,0,8,0">
+                <helix:HelixViewport3D x:Name="Viewport"
+                                       ZoomExtentsWhenLoaded="False"
+                                       ShowCoordinateSystem="True"
+                                       ShowViewCube="True"
+                                       Background="#F8FAFC">
+                    <helix:HelixViewport3D.Camera>
+                        <PerspectiveCamera x:Name="DefaultCamera"
+                                           Position="1030,-1780,1300"
+                                           LookDirection="-650,1800,-1300"
+                                           UpDirection="0,0,1"
+                                           FieldOfView="45" />
+                    </helix:HelixViewport3D.Camera>
+
+                    <helix:DefaultLights />
+
+                    <helix:GridLinesVisual3D Center="350,60,0"
+                                             Width="2400"
+                                             Length="1000"
+                                             MinorDistance="100"
+                                             MajorDistance="300"
+                                             Thickness="0.6" />
+
+                    <helix:BoxVisual3D x:Name="MachineBed"
+                                       Center="350,60,-160"
+                                       Length="2200"
+                                       Width="500"
+                                       Height="80"
+                                       Material="{StaticResource MachineMaterial}" />
+
+                    <helix:BoxVisual3D x:Name="FeedRollerRail"
+                                       Center="280,0,-74"
+                                       Length="520"
+                                       Width="280"
+                                       Height="100"
+                                       Material="{StaticResource MachineMaterial}" />
+
+                    <ModelVisual3D x:Name="FeedRollers" />
+
+                    <helix:TruncatedConeVisual3D x:Name="BendDie"
+                                                Origin="600,60,-30"
+                                                Normal="0,0,1"
+                                                Height="60"
+                                                BaseRadius="47.5"
+                                                TopRadius="47.5"
+                                                Material="{StaticResource DieMaterial}" />
+
+                    <helix:TruncatedConeVisual3D x:Name="PushDie"
+                                                Origin="{Binding PushDieOrigin}"
+                                                Normal="0,0,1"
+                                                Height="50"
+                                                BaseRadius="20"
+                                                TopRadius="20"
+                                                Material="{StaticResource PushDieMaterial}" />
+
+                    <helix:BoxVisual3D x:Name="ReceivingTable"
+                                       Center="870,0,-25"
+                                       Length="300"
+                                       Width="150"
+                                       Height="12"
+                                       Transform="{Binding ReceivingTableTransform}"
+                                       Material="{StaticResource ReceivingTableMaterial}" />
+
+                    <helix:TubeVisual3D Path="{Binding TubePoints}"
+                                        Diameter="{Binding TubeDiameter}"
+                                        ThetaDiv="16"
+                                        Material="{StaticResource TubeMaterial}" />
+                </helix:HelixViewport3D>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Background="White"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="配方" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
+                        <ComboBox ItemsSource="{Binding Recipes}"
+                                  SelectedItem="{Binding SelectedRecipe}"
+                                  DisplayMemberPath="Name"
+                                  Margin="0,8,0,12"
+                                  FontSize="14" />
+
+                        <TextBlock Text="数据来源" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
+                            <RadioButton Content="演示" IsChecked="{Binding IsDemoMode}" Margin="0,0,16,0" FontSize="14" />
+                            <RadioButton Content="实时" IsChecked="{Binding UseLiveData}" FontSize="14" />
+                        </StackPanel>
+
+                        <TextBlock Text="成形流程进度" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
+                        <Slider Value="{Binding Progress, UpdateSourceTrigger=PropertyChanged}"
+                                Minimum="0"
+                                Maximum="1"
+                                Margin="0,8,0,4" />
+                        <TextBlock Text="{Binding Progress, StringFormat={}{0:P0}}"
+                                   HorizontalAlignment="Right"
+                                   FontSize="14"
+                                   Foreground="#64748B" />
+
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="播放" Style="{StaticResource PanelButtonStyle}" Command="{Binding PlayCommand}" />
+                            <Button Content="暂停" Style="{StaticResource PanelButtonStyle}" Command="{Binding PauseCommand}" />
+                            <Button Content="复位" Style="{StaticResource PanelButtonStyle}" Command="{Binding ResetCommand}" />
+                            <Button Content="复位视角" Style="{StaticResource PanelButtonStyle}" Click="ResetView_Click" />
+                        </WrapPanel>
+
+                        <CheckBox Content="显示机床" IsChecked="{Binding ShowMachine}" Margin="0,14,0,0" FontSize="14" />
+
+                        <Border Background="#E0E7FF" CornerRadius="6" Padding="12" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="实时状态" FontSize="14" Foreground="#3730A3" />
+                                <TextBlock Text="{Binding Snapshot.State, StringFormat=状态：{0}}" Margin="0,6,0,0" FontSize="14" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.XPosition, StringFormat=X轴：{0:F1} mm}" Margin="0,4,0,0" FontSize="14" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.Y1Position, StringFormat=滑块：{0:F1} mm}" Margin="0,4,0,0" FontSize="14" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.CurrentAngle, StringFormat=角度：{0:F1}°}" Margin="0,4,0,0" FontSize="14" Foreground="#4338CA" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2"
+                Background="White"
+                BorderBrush="#CBD5E1"
+                BorderThickness="0,1,0,0"
+                Padding="12,10">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="14" Foreground="#475569" TextWrapping="Wrap" />
+        </Border>
+    </Grid>
+</UserControl>

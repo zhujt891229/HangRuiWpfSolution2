@@ -1,0 +1,8 @@
+﻿<prism:PrismApplication x:Class="HangRuiBendApp.App"
+                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:prism="clr-namespace:Prism.DryIoc;assembly=Prism.DryIoc.Wpf">
+    <prism:PrismApplication.Resources>
+        <ResourceDictionary />
+    </prism:PrismApplication.Resources>
+</prism:PrismApplication>

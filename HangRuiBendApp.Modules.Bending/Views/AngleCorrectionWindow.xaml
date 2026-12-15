@@ -1,0 +1,84 @@
+<Window x:Class="HangRuiBendApp.Modules.Bending.Views.AngleCorrectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Correction de l'angle"
+        Height="360"
+        Width="560"
+        MinHeight="320"
+        MinWidth="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="210" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                Background="#F8FAFC"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                CornerRadius="4">
+            <Grid>
+                <Path Data="M 40,230 L 40,90 A 130,130 0 0 1 300,90 L 300,230"
+                      Stroke="#2563EB"
+                      StrokeThickness="4"
+                      Fill="Transparent" />
+                <TextBlock Text="L"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0"
+                           FontSize="15"
+                           Foreground="#0F172A" />
+                <TextBlock Text="D1"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Top"
+                           Margin="0,40,0,0"
+                           FontSize="13"
+                           Foreground="#0F172A" />
+                <TextBlock Text="D2"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Top"
+                           Margin="0,116,0,0"
+                           FontSize="13"
+                           Foreground="#0F172A" />
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Column="1" Margin="16,8,0,0">
+            <TextBlock Text="Enter measured values"
+                       Margin="0,0,0,10"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="#334155" />
+
+            <TextBlock Text="D1" FontSize="12" Foreground="#64748B" />
+            <TextBox Text="{Binding D1, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" Padding="4,3" />
+
+            <TextBlock Text="D2" FontSize="12" Foreground="#64748B" />
+            <TextBox Text="{Binding D2, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" Padding="4,3" />
+
+            <TextBlock Text="Distance between" FontSize="12" Foreground="#64748B" />
+            <TextBox Text="{Binding DistanceBetween, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" Padding="4,3" />
+
+            <TextBlock Text="Angle correction" FontSize="12" Foreground="#64748B" />
+            <TextBox Text="{Binding AngleCorrection, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" Padding="4,3" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,16,0,0">
+            <Button Content="OK" Width="80" Padding="6,4" IsDefault="True" Click="Ok_Click" />
+            <Button Content="cancel" Width="80" Margin="8,0,0,0" Padding="6,4" IsCancel="True" Click="Cancel_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

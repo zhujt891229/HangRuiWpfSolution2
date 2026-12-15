@@ -1,0 +1,285 @@
+<Window x:Class="HangRuiBendApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:regions="clr-namespace:Prism.Navigation.Regions;assembly=Prism.Wpf"
+        xmlns:infra="clr-namespace:HangRuiBendApp.Infrastructure;assembly=HangRuiBendApp.Infrastructure"
+        mc:Ignorable="d"
+        Title="航锐折弯机上位机"
+        Height="720"
+        Width="1200"
+        MinWidth="1024"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F6FA">
+    <Window.Resources>
+        <Style x:Key="StripLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="StripGrayBoxStyle" TargetType="Border">
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="MinWidth" Value="34" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="StripWhiteBoxStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="MinWidth" Value="34" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="StripButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F1F5F9" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style x:Key="RedButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#DC2626" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="White"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,0,0,1"
+                Padding="16,10">
+            <DockPanel>
+                <Border Width="220"
+                        VerticalAlignment="Center"
+                        Background="{Binding StatusBackground}"
+                        BorderBrush="{Binding StatusBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="10,8">
+                    <DockPanel>
+                        <Border Width="26"
+                                Height="26"
+                                Background="{Binding StatusIndicatorBrush}"
+                                CornerRadius="13"
+                                Margin="0,0,10,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding StatusIcon}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="White" />
+                        </Border>
+
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding StatusTitle}"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="{Binding StatusForeground}" />
+                            <TextBlock Text="{Binding StatusMessage}"
+                                       Margin="0,3,0,0"
+                                       FontSize="11"
+                                       Foreground="{Binding StatusForeground}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border DockPanel.Dock="Right"
+                        Margin="20,0,4,0"
+                        Background="#F8FAFC"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="10,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="430" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                                <TextBlock Text="弯曲模式:" Style="{StaticResource StripLabelStyle}" />
+                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="58" Margin="4,0,0,0">
+                                    <TextBlock Text="***" Foreground="#1F2937" FontSize="12" />
+                                </Border>
+                                <Border Width="16" Height="16" Background="#FBBF24" CornerRadius="2" Margin="4,0,10,0" VerticalAlignment="Center">
+                                    <TextBlock Text="!"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="#7C2D12" />
+                                </Border>
+
+                                <TextBlock Text="总数量:" Style="{StaticResource StripLabelStyle}" />
+                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="48" Margin="4,0,0,0">
+                                    <TextBlock Text="0" Foreground="#1F2937" FontSize="12" />
+                                </Border>
+                                <Border Width="16" Height="16" Background="#FBBF24" CornerRadius="2" Margin="4,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="!"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="#7C2D12" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="材质:" Style="{StaticResource StripLabelStyle}" />
+                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+
+                                <TextBlock Text="管径:" Style="{StaticResource StripLabelStyle}" />
+                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+
+                                <TextBlock Text="壁厚:" Style="{StaticResource StripLabelStyle}" />
+                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+
+                                <TextBlock Text="半径:" Style="{StaticResource StripLabelStyle}" />
+                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+
+                                <TextBlock Text="腿长:" Style="{StaticResource StripLabelStyle}" />
+                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+
+                                <Button Content="切换跟踪" Style="{StaticResource RedButtonStyle}" Margin="4,0,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Grid.Column="1" Margin="12,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="登录" Style="{StaticResource StripButtonStyle}" Margin="8,0,0,0" Command="{Binding LoginCommand}" />
+                                <Button Content="注销" Style="{StaticResource StripButtonStyle}" Margin="4,0,0,0" Command="{Binding LogoutCommand}" />
+
+                                <StackPanel Margin="10,0,0,0">
+                                    <DockPanel>
+                                        <TextBlock Text="当前用户" Width="56" Style="{StaticResource StripLabelStyle}" />
+                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="18">
+                                            <TextBlock Text="{Binding CurrentUserName}" Foreground="#1F2937" FontSize="11" />
+                                        </Border>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,4,0,0">
+                                        <TextBlock Text="连接状态" Width="56" Style="{StaticResource StripLabelStyle}" />
+                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="18">
+                                            <TextBlock Text="??????" Foreground="#1F2937" FontSize="11" />
+                                        </Border>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,4,0,0">
+                                        <TextBlock Text="系统状态" Width="56" Style="{StaticResource StripLabelStyle}" />
+                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="18">
+                                            <TextBlock Text="??????" Foreground="#1F2937" FontSize="11" />
+                                        </Border>
+                                    </DockPanel>
+                                </StackPanel>
+                            </StackPanel>
+
+                            
+                        </Grid>
+
+                        <Grid Grid.Column="2" Margin="12,0,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="U型管线"
+                                       HorizontalAlignment="Right"
+                                       Foreground="#0F172A"
+                                       FontSize="15"
+                                       FontWeight="SemiBold" />
+
+                            <StackPanel Grid.Row="1"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom">
+                                <TextBlock x:Name="ClockTextBlock"
+                                           Text="----/--/-- --:--:--"
+                                           VerticalAlignment="Center"
+                                           Foreground="#B45309"
+                                           FontSize="13" />
+                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <Border Width="14" Height="6" Background="#EF4444" CornerRadius="1" />
+                                    <Border Width="14" Height="6" Background="#FBBF24" CornerRadius="1" Margin="0,2,0,0" Opacity="0.55" />
+                                    <Border Width="14" Height="6" Background="#22C55E" CornerRadius="1" Margin="0,2,0,0" Opacity="0.9" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="White"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <ContentControl regions:RegionManager.RegionName="{x:Static infra:RegionNames.Navigation}" />
+                </DockPanel>
+            </Border>
+
+            <ContentControl Grid.Column="1"
+                            Margin="20"
+                            regions:RegionManager.RegionName="{x:Static infra:RegionNames.Content}" />
+        </Grid>
+
+        <Border Grid.Row="2"
+                Background="White"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,1,0,0"
+                Padding="24,10">
+            <DockPanel>
+                <TextBlock Text="就绪 · 模拟数据 · 未连接 PLC"
+                           FontSize="12"
+                           Foreground="#64748B" />
+                <TextBlock DockPanel.Dock="Right"
+                           Text="Prism + DryIoc"
+                           FontSize="12"
+                           Foreground="#94A3B8"
+                           Margin="18,0,0,0" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

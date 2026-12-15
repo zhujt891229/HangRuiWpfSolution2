@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Prism.DryIoc" Version="9.0.537" />
+    <PackageReference Include="S7netplus" Version="0.20.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HangRuiBendApp.Communication\HangRuiBendApp.Communication.csproj" />
+    <ProjectReference Include="..\HangRuiBendApp.Core\HangRuiBendApp.Core.csproj" />
+    <ProjectReference Include="..\HangRuiBendApp.Infrastructure\HangRuiBendApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\HangRuiBendApp.Modules.Bending\HangRuiBendApp.Modules.Bending.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="plctags.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="limits.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

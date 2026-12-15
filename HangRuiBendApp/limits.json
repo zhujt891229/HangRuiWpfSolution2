@@ -1,0 +1,7 @@
+{
+  "maxPressure": 25,
+  "maxY1Position": 500,
+  "maxXPosition": 1200,
+  "maxBendAngle": 180,
+  "maxAngleDeviation": 10
+}
