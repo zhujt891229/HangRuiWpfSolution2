@@ -7,6 +7,22 @@
              d:DesignHeight="640"
              d:DesignWidth="240">
     <UserControl.Resources>
+        <!-- 遥控器按键图标：与下方 14 个按键一一对应（01 夹模远离 … 14 换模确认） -->
+        <ImageBrush x:Key="RemoteKeyIcon01" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key01.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon02" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key02.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon03" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key03.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon04" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key04.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon05" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key05.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon06" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key06.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon07" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key07.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon08" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key08.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon09" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key09.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon10" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key10.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon11" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key11.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon12" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key12.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon13" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key13.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteKeyIcon14" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key14.png" Stretch="Uniform" />
+
         <Style x:Key="RemoteKeyStyle" TargetType="Button">
             <Setter Property="Background" Value="#F1F5F9" />
             <Setter Property="Foreground" Value="#0F172A" />
@@ -26,10 +42,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#E2E8F0" />
+                                <Setter Property="BorderBrush" Value="#94A3B8" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#CBD5E1" />
+                                <Setter Property="Opacity" Value="0.7" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -82,87 +98,101 @@
             <UniformGrid Columns="2" Margin="0,8,0,0">
                 <Border x:Name="KeyHost01" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon01}"
                             Width="{Binding ActualWidth, ElementName=KeyHost01}"
                             Height="{Binding ActualWidth, ElementName=KeyHost01}"
-                            Content="夹模远离" />
+                            ToolTip="夹模远离" />
                 </Border>
                 <Border x:Name="KeyHost02" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon02}"
                             Width="{Binding ActualWidth, ElementName=KeyHost02}"
                             Height="{Binding ActualWidth, ElementName=KeyHost02}"
-                            Content="夹模靠近" />
+                            ToolTip="夹模靠近" />
                 </Border>
                 <Border x:Name="KeyHost03" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon03}"
                             Width="{Binding ActualWidth, ElementName=KeyHost03}"
                             Height="{Binding ActualWidth, ElementName=KeyHost03}"
-                            Content="压模远离" />
+                            ToolTip="压模远离" />
                 </Border>
                 <Border x:Name="KeyHost04" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon04}"
                             Width="{Binding ActualWidth, ElementName=KeyHost04}"
                             Height="{Binding ActualWidth, ElementName=KeyHost04}"
-                            Content="压模靠近" />
+                            ToolTip="压模靠近" />
                 </Border>
                 <Border x:Name="KeyHost05" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon05}"
                             Width="{Binding ActualWidth, ElementName=KeyHost05}"
                             Height="{Binding ActualWidth, ElementName=KeyHost05}"
-                            Content="管料停送" />
+                            ToolTip="管料停送" />
                 </Border>
                 <Border x:Name="KeyHost06" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon06}"
                             Width="{Binding ActualWidth, ElementName=KeyHost06}"
                             Height="{Binding ActualWidth, ElementName=KeyHost06}"
-                            Content="管料进给" />
+                            ToolTip="管料进给" />
                 </Border>
                 <Border x:Name="KeyHost07" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon07}"
                             Width="{Binding ActualWidth, ElementName=KeyHost07}"
                             Height="{Binding ActualWidth, ElementName=KeyHost07}"
-                            Content="编码器离开" />
+                            ToolTip="编码器离开" />
                 </Border>
                 <Border x:Name="KeyHost08" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon08}"
                             Width="{Binding ActualWidth, ElementName=KeyHost08}"
                             Height="{Binding ActualWidth, ElementName=KeyHost08}"
-                            Content="编码器靠近" />
+                            ToolTip="编码器靠近" />
                 </Border>
                 <Border x:Name="KeyHost09" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon09}"
                             Width="{Binding ActualWidth, ElementName=KeyHost09}"
                             Height="{Binding ActualWidth, ElementName=KeyHost09}"
-                            Content="半弯支架下降" />
+                            ToolTip="半弯支架下降" />
                 </Border>
                 <Border x:Name="KeyHost10" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon10}"
                             Width="{Binding ActualWidth, ElementName=KeyHost10}"
                             Height="{Binding ActualWidth, ElementName=KeyHost10}"
-                            Content="半弯支架上升" />
+                            ToolTip="半弯支架上升" />
                 </Border>
                 <Border x:Name="KeyHost11" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon11}"
                             Width="{Binding ActualWidth, ElementName=KeyHost11}"
                             Height="{Binding ActualWidth, ElementName=KeyHost11}"
-                            Content="顶缸下降" />
+                            ToolTip="顶缸下降" />
                 </Border>
                 <Border x:Name="KeyHost12" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon12}"
                             Width="{Binding ActualWidth, ElementName=KeyHost12}"
                             Height="{Binding ActualWidth, ElementName=KeyHost12}"
-                            Content="顶缸上升" />
+                            ToolTip="顶缸上升" />
                 </Border>
                 <Border x:Name="KeyHost13" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon13}"
                             Width="{Binding ActualWidth, ElementName=KeyHost13}"
                             Height="{Binding ActualWidth, ElementName=KeyHost13}"
-                            Content="一键换模" />
+                            ToolTip="一键换模" />
                 </Border>
                 <Border x:Name="KeyHost14" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
+                            Background="{StaticResource RemoteKeyIcon14}"
                             Width="{Binding ActualWidth, ElementName=KeyHost14}"
                             Height="{Binding ActualWidth, ElementName=KeyHost14}"
-                            Content="换模确认" />
+                            ToolTip="换模确认" />
                 </Border>
             </UniformGrid>
         </StackPanel>

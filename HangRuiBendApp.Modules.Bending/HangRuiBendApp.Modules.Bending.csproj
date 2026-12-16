@@ -8,6 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assets\RemoteKeys\*.png" />
+    <Resource Include="Assets\RemoteKeys\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Prism.Wpf" Version="9.0.537" />
   </ItemGroup>
 
