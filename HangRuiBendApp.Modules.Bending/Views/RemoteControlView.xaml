@@ -1,0 +1,170 @@
+<UserControl x:Class="HangRuiBendApp.Modules.Bending.Views.RemoteControlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="640"
+             d:DesignWidth="240">
+    <UserControl.Resources>
+        <Style x:Key="RemoteKeyStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F1F5F9" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#E2E8F0" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#CBD5E1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RemoteMainKeyStyle" TargetType="Button" BasedOn="{StaticResource RemoteKeyStyle}">
+            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#1D4ED8" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#1D4ED8" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#1E40AF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <ItemsPanelTemplate x:Key="KeyGridPanel">
+            <UniformGrid Columns="2" />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Visible">
+        <StackPanel Margin="10,12,10,12">
+            <Border x:Name="RemoteKeyHost">
+                <Button Style="{StaticResource RemoteMainKeyStyle}"
+                        Width="{Binding ActualWidth, ElementName=RemoteKeyHost}"
+                        Height="{Binding ActualWidth, ElementName=RemoteKeyHost}"
+                        Content="遥控器" />
+            </Border>
+
+            <UniformGrid Columns="2" Margin="0,8,0,0">
+                <Border x:Name="KeyHost01" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost01}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost01}"
+                            Content="夹模远离" />
+                </Border>
+                <Border x:Name="KeyHost02" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost02}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost02}"
+                            Content="夹模靠近" />
+                </Border>
+                <Border x:Name="KeyHost03" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost03}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost03}"
+                            Content="压模远离" />
+                </Border>
+                <Border x:Name="KeyHost04" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost04}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost04}"
+                            Content="压模靠近" />
+                </Border>
+                <Border x:Name="KeyHost05" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost05}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost05}"
+                            Content="管料停送" />
+                </Border>
+                <Border x:Name="KeyHost06" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost06}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost06}"
+                            Content="管料进给" />
+                </Border>
+                <Border x:Name="KeyHost07" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost07}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost07}"
+                            Content="编码器离开" />
+                </Border>
+                <Border x:Name="KeyHost08" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost08}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost08}"
+                            Content="编码器靠近" />
+                </Border>
+                <Border x:Name="KeyHost09" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost09}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost09}"
+                            Content="半弯支架下降" />
+                </Border>
+                <Border x:Name="KeyHost10" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost10}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost10}"
+                            Content="半弯支架上升" />
+                </Border>
+                <Border x:Name="KeyHost11" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost11}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost11}"
+                            Content="顶缸下降" />
+                </Border>
+                <Border x:Name="KeyHost12" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost12}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost12}"
+                            Content="顶缸上升" />
+                </Border>
+                <Border x:Name="KeyHost13" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost13}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost13}"
+                            Content="一键换模" />
+                </Border>
+                <Border x:Name="KeyHost14" Margin="2">
+                    <Button Style="{StaticResource RemoteKeyStyle}"
+                            Width="{Binding ActualWidth, ElementName=KeyHost14}"
+                            Height="{Binding ActualWidth, ElementName=KeyHost14}"
+                            Content="换模确认" />
+                </Border>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

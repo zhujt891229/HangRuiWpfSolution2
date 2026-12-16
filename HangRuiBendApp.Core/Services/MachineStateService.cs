@@ -5,24 +5,47 @@ using HangRuiBendApp.Infrastructure.Services;
 
 namespace HangRuiBendApp.Core.Services;
 
+/// <summary>
+/// 设备状态服务实现：解析 PLC 点位、执行限位校验，并同步设备运行状态到设备状态栏。
+/// </summary>
 public sealed class MachineStateService : IMachineStateService
 {
+    /// <summary>设备状态栏服务，用于在顶部状态条显示运行/故障/断开。</summary>
     private readonly IDeviceStatusService _deviceStatusService;
+
+    /// <summary>限位参数服务，用于判断压力、行程、角度是否越限。</summary>
     private readonly ILimitSettingsService _limitSettings;
+
+    /// <summary>当前设备状态快照。</summary>
     private MachineStateSnapshot _current = new();
+
+    /// <summary>上一次发布给设备状态栏的状态，用于避免重复发布相同内容。</summary>
     private DeviceRunState? _lastDeviceState;
+
+    /// <summary>上一次发布给设备状态栏的文字说明。</summary>
     private string _lastDeviceMessage = string.Empty;
 
+    /// <summary>
+    /// 创建设备状态服务。
+    /// </summary>
+    /// <param name="deviceStatusService">设备状态栏服务。</param>
+    /// <param name="limitSettings">限位参数服务。</param>
     public MachineStateService(IDeviceStatusService deviceStatusService, ILimitSettingsService limitSettings)
     {
         _deviceStatusService = deviceStatusService;
         _limitSettings = limitSettings;
     }
 
+    /// <summary>当前最新的设备状态快照。</summary>
     public MachineStateSnapshot Current => _current;
 
+    /// <summary>设备状态发生变化时触发的事件，参数为新的状态快照。</summary>
     public event EventHandler<MachineStateSnapshot>? StateChanged;
 
+    /// <summary>
+    /// 标记设备已连接，状态切换为空闲并发布到设备状态栏。
+    /// </summary>
+    /// <param name="message">界面显示的作业步骤说明。</param>
     public void SetConnected(string message = "PLC 已连接，等待采集数据。")
     {
         _current = new MachineStateSnapshot
@@ -36,6 +59,10 @@ public sealed class MachineStateService : IMachineStateService
         PublishDeviceStatus(DeviceRunState.Running, message);
     }
 
+    /// <summary>
+    /// 标记设备已断开，状态切换为未连接并发布到设备状态栏。
+    /// </summary>
+    /// <param name="message">界面显示的作业步骤说明。</param>
     public void SetDisconnected(string message = "请检查 PLC 连接或通信设置。")
     {
         _current = new MachineStateSnapshot
@@ -49,6 +76,10 @@ public sealed class MachineStateService : IMachineStateService
         PublishDeviceStatus(DeviceRunState.Disconnected, message);
     }
 
+    /// <summary>
+    /// 根据一批 PLC 点位读数刷新设备状态：先解析各点位，再依次判断急停、故障、限位越限与正常运行。
+    /// </summary>
+    /// <param name="readings">本次采集到的点位读数。</param>
     public void UpdateFromTags(IReadOnlyList<PlcTagReadResult> readings)
     {
         var y1 = GetDouble(readings, "滑块行程Y1");
@@ -131,6 +162,16 @@ public sealed class MachineStateService : IMachineStateService
         }
     }
 
+    /// <summary>
+    /// 逐项检查压力、行程与角度是否超出限位设置。
+    /// </summary>
+    /// <param name="y1">滑块位置。</param>
+    /// <param name="x">X 轴位置。</param>
+    /// <param name="pressure">系统压力。</param>
+    /// <param name="currentAngle">当前弯曲角度。</param>
+    /// <param name="targetAngle">目标弯曲角度。</param>
+    /// <param name="reason">输出越限原因说明。</param>
+    /// <returns>存在越限返回 true，否则返回 false。</returns>
     private bool TryDetectLimitViolation(
         double y1,
         double x,
@@ -175,11 +216,17 @@ public sealed class MachineStateService : IMachineStateService
         return false;
     }
 
+    /// <summary>触发 <see cref="StateChanged"/> 事件，通知界面刷新状态显示。</summary>
     private void RaiseStateChanged()
     {
         StateChanged?.Invoke(this, _current);
     }
 
+    /// <summary>
+    /// 把最新状态发布到设备状态栏；内容未变化时不重复发布。
+    /// </summary>
+    /// <param name="state">设备运行状态。</param>
+    /// <param name="message">状态文字说明。</param>
     private void PublishDeviceStatus(DeviceRunState state, string message)
     {
         if (_lastDeviceState == state && _lastDeviceMessage == message)
@@ -204,6 +251,12 @@ public sealed class MachineStateService : IMachineStateService
         }
     }
 
+    /// <summary>
+    /// 从点位读数中取数值，优先使用工程值，没有工程值时尝试转换原始值。
+    /// </summary>
+    /// <param name="readings">点位读数集合。</param>
+    /// <param name="name">点位名称。</param>
+    /// <returns>读取到的数值，缺失时返回 0。</returns>
     private static double GetDouble(IReadOnlyList<PlcTagReadResult> readings, string name)
     {
         var reading = readings.FirstOrDefault(item => item.Name == name);
@@ -220,6 +273,12 @@ public sealed class MachineStateService : IMachineStateService
         return reading.RawValue is null ? 0 : Convert.ToDouble(reading.RawValue);
     }
 
+    /// <summary>
+    /// 从点位读数中取布尔值，原始值为布尔时直接使用，否则以工程值是否非零判断。
+    /// </summary>
+    /// <param name="readings">点位读数集合。</param>
+    /// <param name="name">点位名称。</param>
+    /// <returns>读取到的布尔值，缺失时返回 false。</returns>
     private static bool GetBool(IReadOnlyList<PlcTagReadResult> readings, string name)
     {
         var reading = readings.FirstOrDefault(item => item.Name == name);
@@ -236,6 +295,12 @@ public sealed class MachineStateService : IMachineStateService
         return reading.EngineeringValue.GetValueOrDefault() != 0;
     }
 
+    /// <summary>
+    /// 从点位读数中取字符串值。
+    /// </summary>
+    /// <param name="readings">点位读数集合。</param>
+    /// <param name="name">点位名称。</param>
+    /// <returns>读取到的字符串，缺失时返回空字符串。</returns>
     private static string GetString(IReadOnlyList<PlcTagReadResult> readings, string name)
     {
         return readings.FirstOrDefault(item => item.Name == name)?.RawValue?.ToString() ?? string.Empty;

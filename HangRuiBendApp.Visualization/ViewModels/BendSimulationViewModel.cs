@@ -10,32 +10,81 @@ using Prism.Navigation;
 
 namespace HangRuiBendApp.Visualization.ViewModels;
 
+/// <summary>
+/// 折弯 3D 演示 ViewModel：驱动“送料 → 抵料 → 折弯 → 模具回退”的成形流程，
+/// 并把路径解算结果与各机构位姿提供给 3D 视图绑定。
+/// </summary>
 public sealed class BendSimulationViewModel : BindableBase, IDestructible
 {
+    /// <summary>送料阶段结束进度（0~1）。</summary>
     private const double FeedEndProgress = 0.25;
+
+    /// <summary>推弯模具抵住管料的阶段结束进度。</summary>
     private const double ApproachEndProgress = 0.33;
+
+    /// <summary>折弯到目标角度的阶段结束进度。</summary>
     private const double BendEndProgress = 0.83;
+
+    /// <summary>送料阶段管料沿 X 方向移动的距离（mm）。</summary>
     private const double FeedDistance = 500;
+
+    /// <summary>推弯模具的半径（mm）。</summary>
     private const double PushDieRadius = 20;
+
+    /// <summary>推弯模具的高度（mm）。</summary>
     private const double PushDieHeight = 50;
+
+    /// <summary>推弯模具回退时向外移动的距离（mm）。</summary>
     private const double RetractDistance = 150;
 
+    /// <summary>圆管路径解算服务。</summary>
     private readonly ITubePathCalculator _pathCalculator;
+
+    /// <summary>配方服务，用于提供可选配方列表。</summary>
     private readonly IRecipeService _recipeService;
+
+    /// <summary>设备状态服务，实时模式下提供 PLC 数据。</summary>
     private readonly IMachineStateService _machineStateService;
+
+    /// <summary>演示动画计时器（40 ms 一帧）。</summary>
     private readonly DispatcherTimer _animationTimer;
 
+    /// <summary>圆管中心线的路径点集合，供 3D 视图绑定。</summary>
     private Point3DCollection _tubePoints = new();
+
+    /// <summary>当前选中的配方。</summary>
     private BendRecipe? _selectedRecipe;
+
+    /// <summary>当前成形流程进度（0~1）。</summary>
     private double _progress = 1.0;
+
+    /// <summary>3D 视图中圆管的直径（mm）。</summary>
     private double _tubeDiameter = 25;
+
+    /// <summary>是否显示机床部件。</summary>
     private bool _showMachine = true;
+
+    /// <summary>是否使用 PLC 实时数据驱动演示。</summary>
     private bool _useLiveData;
+
+    /// <summary>当前设备状态快照。</summary>
     private MachineStateSnapshot _snapshot;
+
+    /// <summary>推弯模具圆盘的原点坐标（供 TruncatedConeVisual3D 绑定）。</summary>
     private Point3D _pushDieOrigin = new(600, -30, -25);
+
+    /// <summary>接料台的变换（绕折弯中心旋转，跟随物料弧度）。</summary>
     private Transform3D _receivingTableTransform = Transform3D.Identity;
+
+    /// <summary>状态提示文字，描述当前所处工艺阶段。</summary>
     private string _statusMessage = "已加载配方，可播放折弯演示。";
 
+    /// <summary>
+    /// 创建 ViewModel：加载配方、注册命令并构建初始场景。
+    /// </summary>
+    /// <param name="pathCalculator">圆管路径解算服务。</param>
+    /// <param name="recipeService">配方服务。</param>
+    /// <param name="machineStateService">设备状态服务。</param>
     public BendSimulationViewModel(
         ITubePathCalculator pathCalculator,
         IRecipeService recipeService,
@@ -62,8 +111,10 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         RebuildScene();
     }
 
+    /// <summary>可选配方集合，供下拉框绑定。</summary>
     public ObservableCollection<BendRecipe> Recipes { get; }
 
+    /// <summary>当前选中的配方，切换后自动复位演示。</summary>
     public BendRecipe? SelectedRecipe
     {
         get => _selectedRecipe;
@@ -77,18 +128,21 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         }
     }
 
+    /// <summary>圆管中心线路径点集合，供 3D 视图绑定。</summary>
     public Point3DCollection TubePoints
     {
         get => _tubePoints;
         private set => SetProperty(ref _tubePoints, value);
     }
 
+    /// <summary>3D 视图中圆管的直径（mm）。</summary>
     public double TubeDiameter
     {
         get => _tubeDiameter;
         private set => SetProperty(ref _tubeDiameter, value);
     }
 
+    /// <summary>当前成形流程进度（0~1），覆盖送料、抵料、折弯与回退全过程。</summary>
     public double Progress
     {
         get => _progress;
@@ -102,12 +156,14 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         }
     }
 
+    /// <summary>是否显示机床部件（机架、滚轮、弯模、推弯模具、接料台）。</summary>
     public bool ShowMachine
     {
         get => _showMachine;
         set => SetProperty(ref _showMachine, value);
     }
 
+    /// <summary>是否使用 PLC 实时数据驱动演示；开启后禁止播放动画。</summary>
     public bool UseLiveData
     {
         get => _useLiveData;
@@ -129,44 +185,54 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         }
     }
 
+    /// <summary>是否为演示模式（与 <see cref="UseLiveData"/> 互为反值）。</summary>
     public bool IsDemoMode
     {
         get => !_useLiveData;
         set => UseLiveData = !value;
     }
 
+    /// <summary>当前设备状态快照（实时模式下的数据来源）。</summary>
     public MachineStateSnapshot Snapshot
     {
         get => _snapshot;
         private set => SetProperty(ref _snapshot, value);
     }
 
+    /// <summary>推弯模具圆盘的原点坐标。</summary>
     public Point3D PushDieOrigin
     {
         get => _pushDieOrigin;
         private set => SetProperty(ref _pushDieOrigin, value);
     }
 
+    /// <summary>接料台变换：绕折弯中心随折弯角度同步旋转。</summary>
     public Transform3D ReceivingTableTransform
     {
         get => _receivingTableTransform;
         private set => SetProperty(ref _receivingTableTransform, value);
     }
 
+    /// <summary>状态提示文字，描述当前所处工艺阶段。</summary>
     public string StatusMessage
     {
         get => _statusMessage;
         private set => SetProperty(ref _statusMessage, value);
     }
 
+    /// <summary>模式文字：“实时”或“演示”。</summary>
     public string ModeText => UseLiveData ? "实时" : "演示";
 
+    /// <summary>播放演示的命令。</summary>
     public DelegateCommand PlayCommand { get; }
 
+    /// <summary>暂停演示的命令。</summary>
     public DelegateCommand PauseCommand { get; }
 
+    /// <summary>复位演示的命令。</summary>
     public DelegateCommand ResetCommand { get; }
 
+    /// <summary>页面销毁时停止动画并解除事件订阅。</summary>
     public void Destroy()
     {
         _animationTimer.Stop();
@@ -175,8 +241,10 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         _machineStateService.StateChanged -= OnMachineStateChanged;
     }
 
+    /// <summary>判断是否允许播放演示：需为演示模式、未在播放且已选择配方。</summary>
     private bool CanPlay() => !UseLiveData && !_animationTimer.IsEnabled && SelectedRecipe is not null;
 
+    /// <summary>开始播放折弯演示；已播放完毕时从头开始。</summary>
     private void Play()
     {
         if (Progress >= 1)
@@ -189,6 +257,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         RaiseCommands();
     }
 
+    /// <summary>暂停折弯演示。</summary>
     private void Pause()
     {
         _animationTimer.Stop();
@@ -196,6 +265,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         RaiseCommands();
     }
 
+    /// <summary>复位演示：停止动画并把进度归零。</summary>
     private void Reset()
     {
         _animationTimer.Stop();
@@ -204,6 +274,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         RaiseCommands();
     }
 
+    /// <summary>动画帧回调：按固定步长推进进度，到 100% 时自动停止。</summary>
     private void OnAnimationTick(object? sender, EventArgs e)
     {
         Progress = Math.Min(1, Progress + 0.008);
@@ -215,6 +286,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         }
     }
 
+    /// <summary>按当前进度重建 3D 场景：解算圆管路径并更新各机构位姿。</summary>
     private void RebuildScene()
     {
         if (SelectedRecipe is null)
@@ -248,6 +320,12 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         StatusMessage = timeline.StageMessage;
     }
 
+    /// <summary>
+    /// 按进度计算送料偏移、折弯比例、推弯模具位置与接料台变换，并返回当前阶段提示文字。
+    /// </summary>
+    /// <param name="recipe">当前配方，提供管径、总长与折弯半径。</param>
+    /// <param name="progress">流程进度（0~1）。</param>
+    /// <returns>该进度下的流程时间线。</returns>
     private static ProcessTimeline ComputeTimeline(BendRecipe recipe, double progress)
     {
         var p = Math.Clamp(progress, 0, 1);
@@ -326,14 +404,25 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
             stageMessage);
     }
 
+    /// <summary>线性插值。</summary>
+    /// <param name="from">起始值。</param>
+    /// <param name="to">目标值。</param>
+    /// <param name="t">插值系数（0~1）。</param>
+    /// <returns>插值结果。</returns>
     private static double Lerp(double from, double to, double t) => from + (to - from) * t;
 
+    /// <summary>平滑插值（smoothstep），用于机构启停的缓动。</summary>
+    /// <param name="t">插值系数（0~1）。</param>
+    /// <returns>缓动后的插值系数。</returns>
     private static double Smooth(double t)
     {
         var clamped = Math.Clamp(t, 0, 1);
         return clamped * clamped * (3 - 2 * clamped);
     }
 
+    /// <summary>配方集合变化回调：刷新列表并保持选中项。</summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="e">事件参数。</param>
     private void OnRecipesChanged(object? sender, EventArgs e)
     {
         Application.Current.Dispatcher.Invoke(() =>
@@ -357,6 +446,9 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         });
     }
 
+    /// <summary>设备状态变化回调：实时模式下刷新场景。</summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="snapshot">新的设备状态快照。</param>
     private void OnMachineStateChanged(object? sender, MachineStateSnapshot snapshot)
     {
         Application.Current.Dispatcher.Invoke(() =>
@@ -369,6 +461,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         });
     }
 
+    /// <summary>刷新命令可用状态与模式文字。</summary>
     private void RaiseCommands()
     {
         PlayCommand.RaiseCanExecuteChanged();
@@ -377,6 +470,12 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         RaisePropertyChanged(nameof(IsDemoMode));
     }
 
+    /// <summary>流程时间线：描述某一进度下送料、折弯与各机构的目标位姿。</summary>
+    /// <param name="FeedOffsetX">送料阶段管料的 X 方向偏移量（mm）。</param>
+    /// <param name="BendFraction">当前折弯比例（0~1），供路径解算使用。</param>
+    /// <param name="PushDieOrigin">推弯模具圆盘原点坐标。</param>
+    /// <param name="ReceivingTableTransform">接料台变换（绕折弯中心旋转）。</param>
+    /// <param name="StageMessage">当前阶段的文字提示。</param>
     private sealed record ProcessTimeline(
         double FeedOffsetX,
         double BendFraction,

@@ -6,19 +6,19 @@
              xmlns:mvvm="clr-namespace:Prism.Mvvm;assembly=Prism.Wpf"
              xmlns:vm="clr-namespace:HangRuiBendApp.Modules.Bending.ViewModels"
              mc:Ignorable="d"
-             d:DesignHeight="400"
-             d:DesignWidth="240"
+             d:DesignHeight="60"
+             d:DesignWidth="900"
              mvvm:ViewModelLocator.AutoWireViewModel="True">
     <UserControl.Resources>
         <Style x:Key="NavButtonStyle" TargetType="Button">
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Padding" Value="12,10" />
-            <Setter Property="Margin" Value="10,4,10,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="2" />
             <Setter Property="Foreground" Value="#334155" />
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="14" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -59,45 +59,39 @@
         </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <ItemsControl ItemsSource="{Binding Items}" Margin="0,12,0,12">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Button Style="{StaticResource NavButtonStyle}"
-                            Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                            CommandParameter="{Binding}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="28" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+    <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Button Style="{StaticResource NavButtonStyle}"
+                        Margin="0,2,8,2"
+                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="24"
+                                Height="24"
+                                Background="#E0E7FF"
+                                CornerRadius="6"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Icon}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="#4338CA" />
+                        </Border>
 
-                            <Border Width="26"
-                                    Height="26"
-                                    Background="#E0E7FF"
-                                    CornerRadius="6"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Icon}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="#4338CA" />
-                            </Border>
-
-                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Description}"
-                                           Margin="0,3,0,0"
-                                           FontSize="11"
-                                           Foreground="#94A3B8"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Grid>
-                    </Button>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </ScrollViewer>
+                        <TextBlock Text="{Binding Title}"
+                                   Margin="6,0,0,0"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
 </UserControl>

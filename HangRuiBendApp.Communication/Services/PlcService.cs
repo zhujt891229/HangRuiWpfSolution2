@@ -5,16 +5,37 @@ using S7.Net.Types;
 
 namespace HangRuiBendApp.Communication.Services;
 
+/// <summary>
+/// 基于 S7.Net 的 PLC 通信服务实现：负责连接管理、点位读写、周期采集与断线自动重连。
+/// 所有 PLC 操作通过信号量串行化，避免并发访问同一连接。
+/// </summary>
 public sealed class PlcService : IPlcService
 {
+    /// <summary>点位目录服务，提供连接参数与点位清单。</summary>
     private readonly ITagCatalogService _tagCatalog;
+
+    /// <summary>串行化 PLC 访问的信号量。</summary>
     private readonly SemaphoreSlim _sync = new(1, 1);
+
+    /// <summary>底层 S7 通信对象。</summary>
     private Plc _plc;
+
+    /// <summary>周期采集任务的取消源。</summary>
     private CancellationTokenSource? _pollingCts;
+
+    /// <summary>服务是否已释放。</summary>
     private bool _disposed;
+
+    /// <summary>是否为用户手动断开；手动断开时不再自动重连。</summary>
     private bool _manualDisconnect = true;
+
+    /// <summary>当前自动重连的退避延时（毫秒）。</summary>
     private int _reconnectDelayMs;
 
+    /// <summary>
+    /// 创建 PLC 服务并建立通信对象。
+    /// </summary>
+    /// <param name="tagCatalog">点位目录服务。</param>
     public PlcService(ITagCatalogService tagCatalog)
     {
         _tagCatalog = tagCatalog;
@@ -23,18 +44,29 @@ public sealed class PlcService : IPlcService
         _plc = CreatePlc();
     }
 
+    /// <summary>当前是否已连接到 PLC。</summary>
     public bool IsConnected => _plc.IsConnected;
 
+    /// <summary>是否为用户手动断开。</summary>
     public bool IsManuallyDisconnected => _manualDisconnect;
 
+    /// <summary>当前使用的 PLC 连接参数。</summary>
     public PlcConnectionSettings Settings { get; }
 
+    /// <summary>已配置的点位目录。</summary>
     public IReadOnlyList<TagDescriptor> Tags => _tagCatalog.Tags;
 
+    /// <summary>连接状态变化时触发的事件。</summary>
     public event EventHandler<PlcConnectionStateChangedEventArgs>? ConnectionChanged;
 
+    /// <summary>一轮采集完成后触发的事件。</summary>
     public event EventHandler<IReadOnlyList<PlcTagReadResult>>? TagsUpdated;
 
+    /// <summary>
+    /// 异步连接 PLC；已连接时直接返回。
+    /// </summary>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>表示异步连接过程的任务。</returns>
     public async Task ConnectAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
@@ -62,6 +94,7 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>手动断开连接，并停止周期采集。</summary>
     public void Disconnect()
     {
         ThrowIfDisposed();
@@ -84,6 +117,13 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>
+    /// 读取单个点位并返回换算后的工程值。
+    /// </summary>
+    /// <typeparam name="T">期望的返回类型。</typeparam>
+    /// <param name="tag">点位描述。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>读取到的工程值；无法换算或转换失败时返回 null。</returns>
     public async Task<T?> ReadAsync<T>(TagDescriptor tag, CancellationToken cancellationToken = default)
     {
         EnsureConnected();
@@ -112,6 +152,14 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>
+    /// 向单个点位写入数值（写入前按点位的比例与偏移做反向换算）。
+    /// </summary>
+    /// <typeparam name="T">待写入值的类型。</typeparam>
+    /// <param name="tag">点位描述。</param>
+    /// <param name="value">待写入的工程值。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>表示异步写入过程的任务。</returns>
     public async Task WriteAsync<T>(TagDescriptor tag, T value, CancellationToken cancellationToken = default)
     {
         EnsureConnected();
@@ -128,6 +176,12 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>
+    /// 批量读取多个点位，尽量减少网络往返。
+    /// </summary>
+    /// <param name="tags">待读取的点位集合。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>本次读取到的点位结果集合。</returns>
     public async Task<IReadOnlyList<PlcTagReadResult>> ReadBatchAsync(
         IEnumerable<TagDescriptor> tags,
         CancellationToken cancellationToken = default)
@@ -174,6 +228,7 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>启动周期采集任务（重复调用不会重复启动）。</summary>
     public void StartPolling()
     {
         ThrowIfDisposed();
@@ -187,6 +242,7 @@ public sealed class PlcService : IPlcService
         _ = Task.Run(() => PollLoopAsync(cts.Token), CancellationToken.None);
     }
 
+    /// <summary>停止周期采集任务。</summary>
     public void StopPolling()
     {
         var cts = _pollingCts;
@@ -200,6 +256,7 @@ public sealed class PlcService : IPlcService
         cts.Dispose();
     }
 
+    /// <summary>释放资源：停止采集、关闭连接并释放信号量。</summary>
     public void Dispose()
     {
         if (_disposed)
@@ -217,6 +274,10 @@ public sealed class PlcService : IPlcService
         _disposed = true;
     }
 
+    /// <summary>
+    /// 根据连接参数创建 S7 通信对象。
+    /// </summary>
+    /// <returns>配置好的 PLC 通信对象。</returns>
     private Plc CreatePlc()
     {
         var plc = new Plc(
@@ -233,6 +294,11 @@ public sealed class PlcService : IPlcService
         return plc;
     }
 
+    /// <summary>
+    /// 把配置中的 CPU 型号名称解析为 S7.Net 的枚举值，无法识别时默认使用 S71500。
+    /// </summary>
+    /// <param name="value">CPU 型号名称。</param>
+    /// <returns>对应的 CPU 类型枚举值。</returns>
     private static CpuType ParseCpuType(string value)
     {
         return value.ToUpperInvariant() switch
@@ -246,6 +312,11 @@ public sealed class PlcService : IPlcService
         };
     }
 
+    /// <summary>
+    /// 周期采集主循环：读取全部点位并触发事件；断线时按退避策略自动重连。
+    /// </summary>
+    /// <param name="cancellationToken">取消令牌，收到取消请求时退出循环。</param>
+    /// <returns>表示采集循环的任务。</returns>
     private async Task PollLoopAsync(CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
@@ -288,6 +359,11 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>
+    /// 尝试自动重连：失败时按指数退避延时后再次尝试。
+    /// </summary>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>表示重连过程的任务。</returns>
     private async Task TryAutoReconnectAsync(CancellationToken cancellationToken)
     {
         Exception? failure = null;
@@ -329,6 +405,7 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>确保 PLC 已连接，未连接时抛出异常。</summary>
     private void EnsureConnected()
     {
         if (!_plc.IsConnected)
@@ -337,11 +414,17 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>
+    /// 触发连接状态变化事件。
+    /// </summary>
+    /// <param name="isConnected">当前是否已连接。</param>
+    /// <param name="message">状态说明文字。</param>
     private void RaiseConnectionChanged(bool isConnected, string message)
     {
         ConnectionChanged?.Invoke(this, new PlcConnectionStateChangedEventArgs(isConnected, message));
     }
 
+    /// <summary>服务已释放时抛出 <see cref="ObjectDisposedException"/>。</summary>
     private void ThrowIfDisposed()
     {
         if (_disposed)
@@ -350,6 +433,12 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>
+    /// 把 PLC 原始值换算为工程值：工程值 = 原始值 × Scale + Offset。
+    /// </summary>
+    /// <param name="tag">点位描述，提供比例与偏移。</param>
+    /// <param name="raw">PLC 原始读数。</param>
+    /// <returns>换算后的工程值；原始值不是数值类型时返回 null。</returns>
     private static double? ToEngineeringValue(TagDescriptor tag, object? raw)
     {
         var value = raw switch
@@ -376,6 +465,13 @@ public sealed class PlcService : IPlcService
         return value * tag.Scale + tag.Offset;
     }
 
+    /// <summary>
+    /// 把工程值反向换算为 PLC 可写入的原始值，并按点位数据类型转换。
+    /// </summary>
+    /// <typeparam name="T">待写入值的类型。</typeparam>
+    /// <param name="tag">点位描述，提供数据类型、比例与偏移。</param>
+    /// <param name="value">待写入的工程值。</param>
+    /// <returns>可直接写入 PLC 的原始值。</returns>
     private static object ToPlcValue<T>(TagDescriptor tag, T value)
     {
         if (tag.DataType == TagDataType.Bit)
@@ -402,6 +498,12 @@ public sealed class PlcService : IPlcService
         };
     }
 
+    /// <summary>
+    /// 把工程值转换为调用方要求的类型。
+    /// </summary>
+    /// <typeparam name="T">目标类型。</typeparam>
+    /// <param name="value">工程值。</param>
+    /// <returns>转换后的值。</returns>
     private static T ConvertValue<T>(double value)
     {
         var targetType = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);

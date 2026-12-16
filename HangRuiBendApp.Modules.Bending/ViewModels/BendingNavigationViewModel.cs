@@ -8,12 +8,24 @@ using Prism.Navigation.Regions;
 
 namespace HangRuiBendApp.Modules.Bending.ViewModels;
 
+/// <summary>
+/// 导航 ViewModel：维护顶部导航项列表，并负责在内容区域之间切换页面。
+/// </summary>
 public sealed class BendingNavigationViewModel : BindableBase, IDestructible
 {
+    /// <summary>Prism 区域管理器，用于发起导航。</summary>
     private readonly IRegionManager _regionManager;
+
+    /// <summary>主内容区域，用于监听导航完成事件。</summary>
     private readonly IRegion? _contentRegion;
+
+    /// <summary>当前选中的导航项。</summary>
     private NavigationItem? _selectedItem;
 
+    /// <summary>
+    /// 创建 ViewModel、构建导航项并默认选中设备总览页。
+    /// </summary>
+    /// <param name="regionManager">Prism 区域管理器。</param>
     public BendingNavigationViewModel(IRegionManager regionManager)
     {
         _regionManager = regionManager;
@@ -40,16 +52,20 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         SetSelected(ViewNames.MachineDashboard);
     }
 
+    /// <summary>导航项集合，供导航控件绑定。</summary>
     public ObservableCollection<NavigationItem> Items { get; }
 
+    /// <summary>当前选中的导航项。</summary>
     public NavigationItem? SelectedItem
     {
         get => _selectedItem;
         set => SetProperty(ref _selectedItem, value);
     }
 
+    /// <summary>执行页面跳转的命令。</summary>
     public DelegateCommand<NavigationItem?> NavigateCommand { get; }
 
+    /// <summary>页面销毁时解除导航事件订阅。</summary>
     public void Destroy()
     {
         if (_contentRegion is not null)
@@ -58,6 +74,10 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         }
     }
 
+    /// <summary>
+    /// 跳转到选中的导航项对应页面。
+    /// </summary>
+    /// <param name="item">被选中的导航项。</param>
     private void Navigate(NavigationItem? item)
     {
         if (item is null)
@@ -73,6 +93,11 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         _regionManager.RequestNavigate(RegionNames.Content, item.ViewName, parameters);
     }
 
+    /// <summary>
+    /// 内容区域导航完成回调：同步高亮当前导航项。
+    /// </summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="e">导航事件参数。</param>
     private void OnContentNavigated(object? sender, RegionNavigationEventArgs e)
     {
         var viewName = e.NavigationContext.Parameters.TryGetValue("functionKey", out string? key)
@@ -83,6 +108,10 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         SetSelected(viewName);
     }
 
+    /// <summary>
+    /// 按视图名称设置选中状态。
+    /// </summary>
+    /// <param name="viewName">视图名称。</param>
     private void SetSelected(string viewName)
     {
         foreach (var item in Items)

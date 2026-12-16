@@ -9,15 +9,27 @@ using Prism.Navigation.Regions;
 
 namespace HangRuiBendApp.Modules.Bending;
 
+/// <summary>
+/// 折弯功能模块：注册各功能页面的导航映射，并初始化导航区域。
+/// </summary>
 public sealed class BendingModule : IModule
 {
+    /// <summary>Prism 区域管理器，用于注册视图与发起导航。</summary>
     private readonly IRegionManager _regionManager;
 
+    /// <summary>
+    /// 创建模块并保存区域管理器。
+    /// </summary>
+    /// <param name="regionManager">Prism 区域管理器。</param>
     public BendingModule(IRegionManager regionManager)
     {
         _regionManager = regionManager;
     }
 
+    /// <summary>
+    /// 注册各功能页面与 ViewModel 的导航映射。
+    /// </summary>
+    /// <param name="containerRegistry">Prism 容器注册表。</param>
     public void RegisterTypes(IContainerRegistry containerRegistry)
     {
         containerRegistry.RegisterForNavigation<MachineDashboardView, MachineDashboardViewModel>(ViewNames.MachineDashboard);
@@ -31,9 +43,14 @@ public sealed class BendingModule : IModule
         containerRegistry.RegisterForNavigation<BendSimulationView, BendSimulationViewModel>(ViewNames.BendSimulation);
     }
 
+    /// <summary>
+    /// 模块初始化：注册导航区域视图，并默认跳转到设备总览页。
+    /// </summary>
+    /// <param name="containerProvider">Prism 容器提供器。</param>
     public void OnInitialized(IContainerProvider containerProvider)
     {
-        _regionManager.RegisterViewWithRegion(RegionNames.Navigation, typeof(BendingNavigationView));
+        _regionManager.RegisterViewWithRegion(RegionNames.Navigation, typeof(RemoteControlView));
+        _regionManager.RegisterViewWithRegion(RegionNames.NavigationBar, typeof(BendingNavigationView));
         _regionManager.RequestNavigate(RegionNames.Content, ViewNames.MachineDashboard);
     }
 }

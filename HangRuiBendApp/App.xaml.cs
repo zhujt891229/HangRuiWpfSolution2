@@ -13,8 +13,15 @@ using Prism.Modularity;
 
 namespace HangRuiBendApp;
 
+/// <summary>
+/// 应用入口：基于 PrismApplication 完成依赖注入注册、模块加载、主窗口创建与全局异常处理。
+/// </summary>
 public partial class App : PrismApplication
 {
+    /// <summary>
+    /// 启动入口：注册全局未处理异常处理，再执行基类启动流程。
+    /// </summary>
+    /// <param name="e">启动参数。</param>
     protected override void OnStartup(StartupEventArgs e)
     {
         Dispatcher.UnhandledException += OnDispatcherUnhandledException;
@@ -22,6 +29,10 @@ public partial class App : PrismApplication
         base.OnStartup(e);
     }
 
+    /// <summary>
+    /// 创建主窗口并注入其 ViewModel，同时实例化报警服务以订阅设备状态。
+    /// </summary>
+    /// <returns>应用主窗口。</returns>
     protected override Window CreateShell()
     {
         var shell = Container.Resolve<MainWindow>();
@@ -30,6 +41,10 @@ public partial class App : PrismApplication
         return shell;
     }
 
+    /// <summary>
+    /// 注册应用所需的服务：通信、配方、日志、限位与状态等。
+    /// </summary>
+    /// <param name="containerRegistry">Prism 容器注册表。</param>
     protected override void RegisterTypes(IContainerRegistry containerRegistry)
     {
         var tagCatalogPath = Path.Combine(AppContext.BaseDirectory, "plctags.json");
@@ -39,6 +54,7 @@ public partial class App : PrismApplication
         var authService = new AuthService();
         containerRegistry.RegisterInstance<IAuthService>(authService);
         containerRegistry.RegisterSingleton<ILoginDialogService, LoginDialogService>();
+        containerRegistry.RegisterSingleton<IMoldRadiusDialogService, MoldRadiusDialogService>();
         containerRegistry.RegisterInstance<IOperationLogService>(new FileOperationLogService(
             Path.Combine(AppContext.BaseDirectory, "logs", "operation.log"),
             authService));
@@ -55,11 +71,20 @@ public partial class App : PrismApplication
         containerRegistry.RegisterSingleton<MainWindowViewModel>();
     }
 
+    /// <summary>
+    /// 配置模块目录：加载折弯功能模块。
+    /// </summary>
+    /// <param name="moduleCatalog">Prism 模块目录。</param>
     protected override void ConfigureModuleCatalog(IModuleCatalog moduleCatalog)
     {
         moduleCatalog.AddModule<BendingModule>();
     }
 
+    /// <summary>
+    /// UI 线程未处理异常处理：记录崩溃日志并提示用户，避免程序直接退出。
+    /// </summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="e">异常事件参数。</param>
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         WriteCrashLog(e.Exception);
@@ -67,6 +92,11 @@ public partial class App : PrismApplication
         e.Handled = true;
     }
 
+    /// <summary>
+    /// AppDomain 级未处理异常处理：记录崩溃日志。
+    /// </summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="e">异常事件参数。</param>
     private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
         if (e.ExceptionObject is Exception exception)
@@ -75,6 +105,10 @@ public partial class App : PrismApplication
         }
     }
 
+    /// <summary>
+    /// 把未处理异常追加写入崩溃日志文件。
+    /// </summary>
+    /// <param name="exception">待记录的异常对象。</param>
     private static void WriteCrashLog(Exception exception)
     {
         try

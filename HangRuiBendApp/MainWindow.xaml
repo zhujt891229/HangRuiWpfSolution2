@@ -35,7 +35,7 @@
             <Setter Property="BorderBrush" Value="#CBD5E1" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="2" />
-            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="Padding" Value="5,1" />
             <Setter Property="MinWidth" Value="34" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
@@ -45,7 +45,7 @@
             <Setter Property="Foreground" Value="#334155" />
             <Setter Property="BorderBrush" Value="#CBD5E1" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="Padding" Value="8,3" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
@@ -54,7 +54,7 @@
             <Setter Property="Background" Value="#DC2626" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="Padding" Value="10,3" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
@@ -131,32 +131,51 @@
 
                             <StackPanel Grid.Row="0" Orientation="Horizontal">
                                 <TextBlock Text="弯曲模式:" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="58" Margin="4,0,0,0">
-                                    <TextBlock Text="***" Foreground="#1F2937" FontSize="12" />
-                                </Border>
-                                <Border Width="16" Height="16" Background="#FBBF24" CornerRadius="2" Margin="4,0,10,0" VerticalAlignment="Center">
-                                    <TextBlock Text="!"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               FontSize="11"
-                                               FontWeight="Bold"
-                                               Foreground="#7C2D12" />
+                                <ComboBox x:Name="BendModeComboBox"
+                                          Width="72"
+                                          Height="24"
+                                          Margin="4,0,0,0"
+                                          VerticalAlignment="Center"
+                                          FontSize="12"
+                                          ItemsSource="{Binding BendModes}"
+                                          SelectedItem="{Binding SelectedBendMode, Mode=TwoWay}"
+                                          SelectionChanged="BendModeComboBox_SelectionChanged">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style TargetType="ComboBoxItem">
+                                            <EventSetter Event="PreviewMouseLeftButtonUp"
+                                                         Handler="BendModeComboBoxItem_PreviewMouseLeftButtonUp" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="66" Margin="6,0,6,0">
+                                    <TextBlock Text="{Binding MoldRadiusText}"
+                                               Foreground="#1F2937"
+                                               FontSize="12"
+                                               HorizontalAlignment="Center" />
                                 </Border>
 
                                 <TextBlock Text="总数量:" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="48" Margin="4,0,0,0">
-                                    <TextBlock Text="0" Foreground="#1F2937" FontSize="12" />
-                                </Border>
-                                <Border Width="16" Height="16" Background="#FBBF24" CornerRadius="2" Margin="4,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="!"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               FontSize="11"
-                                               FontWeight="Bold"
-                                               Foreground="#7C2D12" />
+                                <TextBox Width="48"
+                                         Height="24"
+                                         Margin="4,0,0,0"
+                                         Padding="4,0"
+                                         VerticalAlignment="Center"
+                                         VerticalContentAlignment="Center"
+                                         FontSize="12"
+                                         Foreground="#1F2937"
+                                         Background="White"
+                                         BorderBrush="#CBD5E1"
+                                         BorderThickness="1"
+                                         MaxLength="6"
+                                         Text="{Binding TotalQuantityInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="60" Margin="4,0,0,0">
+                                    <TextBlock Text="{Binding TotalQuantityText}"
+                                               Foreground="#1F2937"
+                                               FontSize="12"
+                                               HorizontalAlignment="Center" />
                                 </Border>
 
-                                <Button Content="切换跟踪" Style="{StaticResource RedButtonStyle}" Margin="4,0,0,0" />
+                                <Button Content="开始循环" Style="{StaticResource RedButtonStyle}" Margin="4,0,0,0" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
@@ -202,20 +221,20 @@
                                 <StackPanel Margin="10,0,0,0">
                                     <DockPanel>
                                         <TextBlock Text="当前用户" Width="56" Style="{StaticResource StripLabelStyle}" />
-                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="18">
-                                            <TextBlock Text="{Binding CurrentUserName}" Foreground="#1F2937" FontSize="11" />
+                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="19">
+                                            <TextBlock Text="{Binding CurrentUserName}" Foreground="#1F2937" FontSize="12" />
                                         </Border>
                                     </DockPanel>
                                     <DockPanel Margin="0,4,0,0">
                                         <TextBlock Text="连接状态" Width="56" Style="{StaticResource StripLabelStyle}" />
-                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="18">
-                                            <TextBlock Text="??????" Foreground="#1F2937" FontSize="11" />
+                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="19">
+                                            <TextBlock Text="??????" Foreground="#1F2937" FontSize="12" />
                                         </Border>
                                     </DockPanel>
                                     <DockPanel Margin="0,4,0,0">
                                         <TextBlock Text="系统状态" Width="56" Style="{StaticResource StripLabelStyle}" />
-                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="18">
-                                            <TextBlock Text="??????" Foreground="#1F2937" FontSize="11" />
+                                        <Border Style="{StaticResource StripWhiteBoxStyle}" Width="50" Height="19">
+                                            <TextBlock Text="??????" Foreground="#1F2937" FontSize="12" />
                                         </Border>
                                     </DockPanel>
                                 </StackPanel>
@@ -230,11 +249,13 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="U型管线"
-                                       HorizontalAlignment="Right"
-                                       Foreground="#0F172A"
-                                       FontSize="15"
-                                       FontWeight="SemiBold" />
+                            <Button Content="F5停止"
+                                    Style="{StaticResource RedButtonStyle}"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    Padding="16,6" />
 
                             <StackPanel Grid.Row="1"
                                         Orientation="Horizontal"
@@ -267,14 +288,27 @@
                     Background="White"
                     BorderBrush="#E2E8F0"
                     BorderThickness="0,0,1,0">
-                <DockPanel>
-                    <ContentControl regions:RegionManager.RegionName="{x:Static infra:RegionNames.Navigation}" />
-                </DockPanel>
+                <ContentControl regions:RegionManager.RegionName="{x:Static infra:RegionNames.Navigation}" />
             </Border>
 
-            <ContentControl Grid.Column="1"
-                            Margin="20"
-                            regions:RegionManager.RegionName="{x:Static infra:RegionNames.Content}" />
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        Background="White"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="0,0,0,1"
+                        Padding="12,8">
+                    <ContentControl regions:RegionManager.RegionName="{x:Static infra:RegionNames.NavigationBar}" />
+                </Border>
+
+                <ContentControl Grid.Row="1"
+                                Margin="20"
+                                regions:RegionManager.RegionName="{x:Static infra:RegionNames.Content}" />
+            </Grid>
         </Grid>
 
         <Border Grid.Row="2"
