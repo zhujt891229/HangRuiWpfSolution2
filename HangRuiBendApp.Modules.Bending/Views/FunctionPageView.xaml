@@ -154,7 +154,7 @@
             <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,20,0,0">
                 <Button Content="应用" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ApplyCommand}" />
                 <Button Content="复位" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetCommand}" />
-                <Button Content="返回主页" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding HomeCommand}" />
+                <Button Content="返回运行总览" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding HomeCommand}" />
                 <TextBlock Text="{Binding StatusMessage}"
                            MaxWidth="620"
                            Margin="10,0,0,0"

@@ -26,13 +26,8 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
             new("手动控制", "点动与夹紧控制", ViewNames.ManualControl, "手"),
             new("报警列表", "当前与历史报警", ViewNames.AlarmList, "警"),
             new("通信诊断", "点位监视与连接诊断", ViewNames.CommunicationDiagnostics, "通"),
-            new("主页", "设备概览与快捷入口", ViewNames.Home, "主"),
-            new("弯曲调试", "弯曲过程调试", ViewNames.BendDebug, "调"),
-            new("速度设置", "各轴速度参数", ViewNames.SpeedSettings, "速"),
-            new("测量界面", "尺寸测量与修正", ViewNames.Measurement, "测"),
             new("系统设置", "语言、权限与日志", ViewNames.SystemSettings, "系"),
-            new("功率监测", "伺服负载与能耗", ViewNames.PowerMonitor, "功"),
-            new("使能", "伺服与循环使能", ViewNames.Enable, "使")
+            new("功率监测", "伺服负载与能耗", ViewNames.PowerMonitor, "功")
         };
         NavigateCommand = new DelegateCommand<NavigationItem?>(Navigate);
 
@@ -42,7 +37,7 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
             _contentRegion.NavigationService.Navigated += OnContentNavigated;
         }
 
-        SetSelected(ViewNames.Home);
+        SetSelected(ViewNames.MachineDashboard);
     }
 
     public ObservableCollection<NavigationItem> Items { get; }

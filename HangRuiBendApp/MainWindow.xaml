@@ -155,25 +155,37 @@
                                                FontWeight="Bold"
                                                Foreground="#7C2D12" />
                                 </Border>
+
+                                <Button Content="切换跟踪" Style="{StaticResource RedButtonStyle}" Margin="4,0,0,0" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
                                 <TextBlock Text="材质:" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="55" Margin="4,0,0,0">
+                                    <TextBlock Text="***" Foreground="#1F2937" FontSize="12" />
+                                </Border>
 
                                 <TextBlock Text="管径:" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="55" Margin="4,0,0,0">
+                                    <TextBlock Text="***" Foreground="#1F2937" FontSize="12" />
+                                </Border>
 
                                 <TextBlock Text="壁厚:" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="55" Margin="4,0,0,0">
+                                    <TextBlock Text="***" Foreground="#1F2937" FontSize="12" />
+                                </Border>
 
                                 <TextBlock Text="半径:" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="55" Margin="4,0,0,0">
+                                    <TextBlock Text="***" Foreground="#1F2937" FontSize="12" />
+                                </Border>
 
                                 <TextBlock Text="腿长:" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripWhiteBoxStyle}" Width="34" Margin="4,0,8,0" />
+                                <Border Style="{StaticResource StripGrayBoxStyle}" Width="55" Margin="4,0,0,0">
+                                    <TextBlock Text="***" Foreground="#1F2937" FontSize="12" />
+                                </Border>
 
-                                <Button Content="切换跟踪" Style="{StaticResource RedButtonStyle}" Margin="4,0,0,0" />
+
                             </StackPanel>
                         </Grid>
 

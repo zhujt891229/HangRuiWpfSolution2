@@ -14,8 +14,8 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
     private readonly ITubeProgramService _programService;
     private readonly IMachineService _machineService;
     private readonly IRegionManager _regionManager;
-    private string _functionKey = ViewNames.Home;
-    private string _title = "主页";
+    private string _functionKey = ViewNames.SystemSettings;
+    private string _title = "系统设置";
     private string _subtitle = string.Empty;
     private string _statusMessage = "参数未应用。";
 
@@ -36,7 +36,7 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
         ResetCommand = new DelegateCommand(Reset);
         HomeCommand = new DelegateCommand(GoHome);
 
-        ApplyPreset(ViewNames.Home);
+        ApplyPreset(ViewNames.SystemSettings);
     }
 
     public ObservableCollection<FunctionMetric> Metrics { get; }
@@ -96,98 +96,21 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
 
         switch (key)
         {
-            case ViewNames.BendDebug:
-                BuildBendDebug();
-                break;
-            case ViewNames.SpeedSettings:
-                BuildSpeedSettings();
-                break;
             case ViewNames.ManualControl:
                 BuildManualControl();
-                break;
-            case ViewNames.Measurement:
-                BuildMeasurement();
                 break;
             case ViewNames.AlarmList:
                 BuildAlarmList();
                 break;
-            case ViewNames.SystemSettings:
-                BuildSystemSettings();
-                break;
             case ViewNames.PowerMonitor:
                 BuildPowerMonitor();
                 break;
-            case ViewNames.Enable:
-                BuildEnable();
-                break;
             default:
-                BuildHome();
+                BuildSystemSettings();
                 break;
         }
 
         StatusMessage = $"已打开{Title}，当前显示模拟数据。";
-    }
-
-    private void BuildHome()
-    {
-        var program = _programService.GetCurrentProgram().Parameters;
-        var status = _machineService.GetStatus();
-
-        SetHeader("主页", "设备概览与快捷入口");
-        AddMetric("设备状态", status.State);
-        AddMetric("当前程序", $"P{program.PartNumber}");
-        AddMetric("完成计数", $"{program.CompletedCount}/6");
-        AddMetric("连接方式", "模拟");
-
-        AddParameter("弯曲速度", program.BendSpeed, 100, "%");
-        AddParameter("送料速度", 80, 100, "%");
-        AddParameter("回退速度", 60, 100, "%");
-        AddParameter("加速度", program.Acceleration, 100, "%");
-
-        AddStatus("程序路径", program.ProgramPath);
-        AddStatus("管半径", $"{program.TubeRadius:F2} mm");
-        AddStatus("报警数", "0");
-        AddStatus("安全阀", "正常");
-    }
-
-    private void BuildBendDebug()
-    {
-        var program = _programService.GetCurrentProgram().Parameters;
-
-        SetHeader("弯曲调试", "弯曲过程调试与单次动作验证");
-        AddMetric("目标弯角", $"{program.TargetAngle:F0}°");
-        AddMetric("角度修正", $"{program.AngleAdjustment:F1}°");
-        AddMetric("调试模式", "点动");
-        AddMetric("循环状态", "停止");
-
-        AddParameter("目标角度", program.TargetAngle, 180, "°");
-        AddParameter("角度修正", program.AngleAdjustment, 10, "°");
-        AddParameter("单次步进", 5, 30, "mm");
-        AddParameter("保持时间", 0, 5, "s");
-
-        AddStatus("轴状态", "就绪");
-        AddStatus("当前模具", "弯曲模");
-        AddStatus("CLR", "417.75 mm");
-        AddStatus("上次结果", "未执行");
-    }
-
-    private void BuildSpeedSettings()
-    {
-        SetHeader("速度设置", "弯曲、送料及回退速度参数");
-        AddMetric("弯曲速度", "100%");
-        AddMetric("送料速度", "80%");
-        AddMetric("回退速度", "60%");
-        AddMetric("加速度", "100%");
-
-        AddParameter("弯曲速度", 100, 100, "%");
-        AddParameter("送料速度", 80, 100, "%");
-        AddParameter("回退速度", 60, 100, "%");
-        AddParameter("加速度", 100, 100, "%");
-
-        AddStatus("速度上限", "100%");
-        AddStatus("低速比例", "20%");
-        AddStatus("急停降速", "启用");
-        AddStatus("应用状态", "待应用");
     }
 
     private void BuildManualControl()
@@ -207,25 +130,6 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
         AddStatus("安全门", "关闭");
         AddStatus("急停", "未按下");
         AddStatus("提示", "请先开启使能");
-    }
-
-    private void BuildMeasurement()
-    {
-        SetHeader("测量界面", "尺寸测量、D1/D2 与角度修正");
-        AddMetric("CLR", "417.75 mm");
-        AddMetric("D1", "734.9 mm");
-        AddMetric("D2", "734.9 mm");
-        AddMetric("角度偏差", "0.0°");
-
-        AddParameter("D1", 734.9, 1500, "mm");
-        AddParameter("D2", 734.9, 1500, "mm");
-        AddParameter("两测点距离", 1000, 2000, "mm");
-        AddParameter("角度修正", 0, 10, "°");
-
-        AddStatus("测量方式", "手动输入");
-        AddStatus("单位", "mm / °");
-        AddStatus("修正状态", "未应用");
-        AddStatus("关联程序", "P342.5");
     }
 
     private void BuildAlarmList()
@@ -285,25 +189,6 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
         AddStatus("告警", "无");
     }
 
-    private void BuildEnable()
-    {
-        SetHeader("使能", "伺服、循环与自动模式使能");
-        AddMetric("伺服使能", "关闭");
-        AddMetric("循环使能", "关闭");
-        AddMetric("安全门", "关闭");
-        AddMetric("急停", "未按下");
-
-        AddParameter("伺服使能", 0, 1, "");
-        AddParameter("循环使能", 0, 1, "");
-        AddParameter("自动使能", 0, 1, "");
-        AddParameter("调试使能", 0, 1, "");
-
-        AddStatus("操作提示", "请先打开伺服使能");
-        AddStatus("权限检查", "通过");
-        AddStatus("安全链路", "正常");
-        AddStatus("下发状态", "未下发");
-    }
-
     private void SetHeader(string title, string subtitle)
     {
         Title = title;
@@ -339,10 +224,6 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
 
     private void GoHome()
     {
-        var parameters = new NavigationParameters
-        {
-            { "functionKey", ViewNames.Home }
-        };
-        _regionManager.RequestNavigate(RegionNames.Content, ViewNames.Home, parameters);
+        _regionManager.RequestNavigate(RegionNames.Content, ViewNames.MachineDashboard);
     }
 }
