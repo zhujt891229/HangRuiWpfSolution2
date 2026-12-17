@@ -11,8 +11,17 @@ namespace HangRuiBendApp.Communication.Services;
 /// </summary>
 public sealed class PlcService : IPlcService
 {
-    /// <summary>点位目录服务，提供连接参数与点位清单。</summary>
+    /// <summary>点位目录服务，提供连接参数与关键工艺点位清单。</summary>
     private readonly ITagCatalogService _tagCatalog;
+
+    /// <summary>全量点位资产库服务（可选），提供 1309 点及分组。</summary>
+    private readonly ITagLibraryService? _tagLibrary;
+
+    /// <summary>已订阅分组集合。</summary>
+    private readonly HashSet<string> _subscribedGroups = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>上一次采集到的原始值，用于变化检测。</summary>
+    private readonly Dictionary<string, object?> _lastValues = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>串行化 PLC 访问的信号量。</summary>
     private readonly SemaphoreSlim _sync = new(1, 1);
@@ -35,11 +44,18 @@ public sealed class PlcService : IPlcService
     /// <summary>
     /// 创建 PLC 服务并建立通信对象。
     /// </summary>
-    /// <param name="tagCatalog">点位目录服务。</param>
-    public PlcService(ITagCatalogService tagCatalog)
+    /// <param name="tagCatalog">关键工艺点位目录服务。</param>
+    /// <param name="tagLibrary">全量点位资产库服务，可为空。</param>
+    public PlcService(ITagCatalogService tagCatalog, ITagLibraryService? tagLibrary = null)
     {
         _tagCatalog = tagCatalog;
+        _tagLibrary = tagLibrary;
         Settings = tagCatalog.Options.Connection;
+        if (_tagLibrary?.Connection is not null)
+        {
+            Settings = _tagLibrary.Connection;
+        }
+
         _reconnectDelayMs = Math.Max(500, Settings.ReconnectBaseDelayMs);
         _plc = CreatePlc();
     }
@@ -53,14 +69,23 @@ public sealed class PlcService : IPlcService
     /// <summary>当前使用的 PLC 连接参数。</summary>
     public PlcConnectionSettings Settings { get; }
 
-    /// <summary>已配置的点位目录。</summary>
+    /// <summary>关键工艺点位目录（兼容现有页面）。</summary>
     public IReadOnlyList<TagDescriptor> Tags => _tagCatalog.Tags;
+
+    /// <summary>全量点位资产库；资产库未加载时返回关键工艺点位目录。</summary>
+    public IReadOnlyList<TagDescriptor> AllTags => _tagLibrary?.Tags ?? _tagCatalog.Tags;
+
+    /// <summary>当前订阅的分组。</summary>
+    public IReadOnlyCollection<string> SubscribedGroups => _subscribedGroups;
 
     /// <summary>连接状态变化时触发的事件。</summary>
     public event EventHandler<PlcConnectionStateChangedEventArgs>? ConnectionChanged;
 
     /// <summary>一轮采集完成后触发的事件。</summary>
     public event EventHandler<IReadOnlyList<PlcTagReadResult>>? TagsUpdated;
+
+    /// <summary>点位发生变化时触发的事件。</summary>
+    public event EventHandler<IReadOnlyList<PlcTagReadResult>>? TagsChanged;
 
     /// <summary>
     /// 异步连接 PLC；已连接时直接返回。
@@ -91,6 +116,74 @@ public sealed class PlcService : IPlcService
         finally
         {
             _sync.Release();
+        }
+    }
+
+    /// <summary>应用新的连接参数；若原先已连接则会自动重连。</summary>
+    /// <param name="settings">新的连接参数。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>表示应用过程的任务。</returns>
+    public async Task ApplyConnectionSettingsAsync(
+        PlcConnectionSettings settings,
+        CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        await _sync.WaitAsync(cancellationToken);
+
+        bool wasConnected;
+        bool wasPolling;
+        try
+        {
+            wasConnected = _plc.IsConnected;
+            wasPolling = _pollingCts is not null;
+            StopPolling();
+            if (_plc.IsConnected)
+            {
+                _plc.Close();
+            }
+
+            Settings.Ip = settings.Ip;
+            Settings.CpuType = settings.CpuType;
+            Settings.Rack = settings.Rack;
+            Settings.Slot = settings.Slot;
+            Settings.Port = settings.Port;
+            Settings.PollIntervalMs = settings.PollIntervalMs;
+            Settings.ReadTimeoutMs = settings.ReadTimeoutMs;
+            Settings.WriteTimeoutMs = settings.WriteTimeoutMs;
+            Settings.AutoReconnect = settings.AutoReconnect;
+            Settings.ReconnectBaseDelayMs = settings.ReconnectBaseDelayMs;
+            Settings.ReconnectMaxDelayMs = settings.ReconnectMaxDelayMs;
+            Settings.SourceConnectionName = settings.SourceConnectionName;
+            Settings.Remark = settings.Remark;
+
+            _reconnectDelayMs = Math.Max(500, Settings.ReconnectBaseDelayMs);
+            _manualDisconnect = true;
+            _lastValues.Clear();
+            _plc = CreatePlc();
+            RaiseConnectionChanged(false, $"连接参数已更新：{Settings.Ip}:{Settings.Port}，准备重新连接。");
+        }
+        finally
+        {
+            _sync.Release();
+        }
+
+        if (!wasConnected && !wasPolling)
+        {
+            return;
+        }
+
+        try
+        {
+            await ConnectAsync(cancellationToken);
+            StartPolling();
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            // ConnectAsync 已触发连接失败事件，这里保留错误状态供界面显示。
         }
     }
 
@@ -217,7 +310,9 @@ public sealed class PlcService : IPlcService
                     raw,
                     ToEngineeringValue(tag, raw),
                     tag.Unit,
-                    timestamp));
+                    timestamp,
+                    tag.Group,
+                    true));
             }
 
             return readings;
@@ -226,6 +321,77 @@ public sealed class PlcService : IPlcService
         {
             _sync.Release();
         }
+    }
+
+    /// <summary>订阅一个或多个点位分组。</summary>
+    /// <param name="groups">分组名称集合。</param>
+    public void SubscribeGroups(IEnumerable<string> groups)
+    {
+        foreach (var group in groups.Where(g => !string.IsNullOrWhiteSpace(g)))
+        {
+            _subscribedGroups.Add(group);
+        }
+    }
+
+    /// <summary>取消订阅一个或多个点位分组。</summary>
+    /// <param name="groups">分组名称集合。</param>
+    public void UnsubscribeGroups(IEnumerable<string> groups)
+    {
+        foreach (var group in groups)
+        {
+            _subscribedGroups.Remove(group);
+        }
+    }
+
+    /// <summary>清空分组订阅，恢复读取关键工艺点位。</summary>
+    public void ClearSubscriptions()
+    {
+        _subscribedGroups.Clear();
+    }
+
+    /// <summary>按分组读取点位。</summary>
+    /// <param name="group">分组名称。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>该分组的点位读取结果。</returns>
+    public Task<IReadOnlyList<PlcTagReadResult>> ReadGroupAsync(
+        string group,
+        CancellationToken cancellationToken = default)
+    {
+        var tags = AllTags.Where(tag =>
+            string.Equals(tag.Group, group, StringComparison.OrdinalIgnoreCase)
+            && tag.IsPollingEnabled).ToList();
+        return ReadBatchAsync(tags, cancellationToken);
+    }
+
+    /// <summary>按多个分组一次性读取点位。</summary>
+    /// <param name="groups">分组名称集合。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>这些分组的点位读取结果。</returns>
+    public Task<IReadOnlyList<PlcTagReadResult>> ReadGroupsAsync(
+        IEnumerable<string> groups,
+        CancellationToken cancellationToken = default)
+    {
+        var groupSet = new HashSet<string>(groups.Where(g => !string.IsNullOrWhiteSpace(g)), StringComparer.OrdinalIgnoreCase);
+        var tags = AllTags.Where(tag =>
+            tag.IsPollingEnabled && groupSet.Contains(tag.Group)).ToList();
+        return ReadBatchAsync(tags, cancellationToken);
+    }
+
+    /// <summary>
+    /// 获取本轮周期采集应读取的点位：
+    /// 有分组订阅时读取订阅组的点位；否则读取关键工艺点位（兼容旧行为）。
+    /// </summary>
+    /// <returns>待读取点位列表。</returns>
+    private List<TagDescriptor> GetActiveTags()
+    {
+        if (_subscribedGroups.Count == 0)
+        {
+            return Tags.Where(tag => tag.IsPollingEnabled).ToList();
+        }
+
+        return AllTags
+            .Where(tag => tag.IsPollingEnabled && _subscribedGroups.Contains(tag.Group))
+            .ToList();
     }
 
     /// <summary>启动周期采集任务（重复调用不会重复启动）。</summary>
@@ -335,8 +501,31 @@ public sealed class PlcService : IPlcService
                     continue;
                 }
 
-                var readings = await ReadBatchAsync(Tags, cancellationToken);
-                TagsUpdated?.Invoke(this, readings);
+                var activeTags = GetActiveTags();
+                var readings = await ReadBatchAsync(activeTags, cancellationToken);
+
+                var changed = new List<PlcTagReadResult>();
+                var allReadings = new List<PlcTagReadResult>(readings.Count);
+                foreach (var reading in readings)
+                {
+                    var isChanged = !_lastValues.TryGetValue(reading.Name, out var previous)
+                                    || !Equals(previous, reading.RawValue);
+                    var normalized = reading with { IsChanged = isChanged };
+                    allReadings.Add(normalized);
+
+                    if (isChanged)
+                    {
+                        _lastValues[reading.Name] = reading.RawValue;
+                        changed.Add(normalized);
+                    }
+                }
+
+                TagsUpdated?.Invoke(this, allReadings);
+                if (changed.Count > 0)
+                {
+                    TagsChanged?.Invoke(this, changed);
+                }
+
                 _reconnectDelayMs = Math.Max(500, Settings.ReconnectBaseDelayMs);
                 await Task.Delay(Math.Max(50, Settings.PollIntervalMs), cancellationToken);
             }

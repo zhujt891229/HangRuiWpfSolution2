@@ -190,10 +190,12 @@ public sealed class ManualControlViewModel : BindableBase, IDestructible
     /// <returns>允许返回 true。</returns>
     private bool CanDisableServo() => HasControlPermission() && IsConnected;
 
-    /// <summary>是否允许开启循环使能（需已使能伺服且无故障）。</summary>
+    /// <summary>是否允许开启循环使能（危险操作，需细粒度权限且设备安全）。</summary>
     /// <returns>允许返回 true。</returns>
     private bool CanEnableCycle() =>
-        HasControlPermission() && IsConnected && Snapshot.ServoEnabled && !Snapshot.CycleEnabled && !Snapshot.FaultActive && !Snapshot.EmergencyStop;
+        HasControlPermission()
+        && _authService.HasPermission(Permission.WriteDangerousAction)
+        && IsConnected && Snapshot.ServoEnabled && !Snapshot.CycleEnabled && !Snapshot.FaultActive && !Snapshot.EmergencyStop;
 
     /// <summary>是否允许关闭循环使能。</summary>
     /// <returns>允许返回 true。</returns>
@@ -208,9 +210,12 @@ public sealed class ManualControlViewModel : BindableBase, IDestructible
     /// <returns>允许返回 true。</returns>
     private bool CanStop() => HasControlPermission() && IsConnected;
 
-    /// <summary>是否允许执行故障复位（急停状态下禁止）。</summary>
+    /// <summary>是否允许故障复位（危险操作，急停状态下禁止）。</summary>
     /// <returns>允许返回 true。</returns>
-    private bool CanResetFault() => HasControlPermission() && IsConnected && Snapshot.FaultActive && !Snapshot.EmergencyStop;
+    private bool CanResetFault() =>
+        HasControlPermission()
+        && _authService.HasPermission(Permission.WriteDangerousAction)
+        && IsConnected && Snapshot.FaultActive && !Snapshot.EmergencyStop;
 
     /// <summary>开启伺服使能。</summary>
     private async Task SetServoEnableAsync()

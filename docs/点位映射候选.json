@@ -1,0 +1,317 @@
+{
+  "connection": {
+    "ip": "192.168.0.1",
+    "cpuType": "S71500",
+    "rack": 0,
+    "slot": 1,
+    "port": 102,
+    "pollIntervalMs": 200,
+    "readTimeoutMs": 2000,
+    "writeTimeoutMs": 2000,
+    "autoReconnect": true,
+    "reconnectBaseDelayMs": 1000,
+    "reconnectMaxDelayMs": 30000
+  },
+  "tags": [
+    {
+      "name": "伺服使能",
+      "address": "DB12.DBX0.2",
+      "dataType": "Bit",
+      "access": "ReadWrite",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：使能激活（WinCC DB12,D0.2）"
+    },
+    {
+      "name": "伺服使能取消",
+      "address": "DB12.DBX0.3",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：使能激活取消（WinCC DB12,D0.3）"
+    },
+    {
+      "name": "循环使能",
+      "address": "DB12.DBX0.5",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "候选：推弯激活（WinCC DB12,D0.5），实际启动工序待确认"
+    },
+    {
+      "name": "模弯激活",
+      "address": "DB12.DBX0.4",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：模弯激活（WinCC DB12,D0.4）"
+    },
+    {
+      "name": "支撑跟随",
+      "address": "M205.1",
+      "dataType": "Bit",
+      "access": "ReadWrite",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：支撑跟随（接料台跟随）"
+    },
+    {
+      "name": "总使能反馈",
+      "address": "DB96.DBX90.2",
+      "dataType": "Bit",
+      "access": "Read",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：总使能反馈（WinCC DB96,D90.2）"
+    },
+    {
+      "name": "急停",
+      "address": "DB1000.DBX0.1",
+      "dataType": "Bit",
+      "access": "Read",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：操作台急停信号（WinCC DB1000,D0.1）"
+    },
+    {
+      "name": "系统故障",
+      "address": "DB1004.DBX35.3",
+      "dataType": "Bit",
+      "access": "Read",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "候选：控制选择模块故障信号，主故障汇总点待确认"
+    },
+    {
+      "name": "故障复位",
+      "address": "DB1000.DBX3.1",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：安全模块复位（WinCC DB1000,D3.1）"
+    },
+    {
+      "name": "回零",
+      "address": "DB12.DBX0.1",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：回原点软按钮（WinCC DB12,D0.1）"
+    },
+    {
+      "name": "停止",
+      "address": "DB1004.DBX7.6",
+      "dataType": "Bit",
+      "access": "Read",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "候选：管脚检测停止信号，实际停止命令待确认"
+    },
+    {
+      "name": "滑块点动上行",
+      "address": "DB12.DBX132.0",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：弯曲轴JOP+（WinCC DB12,D132.0）"
+    },
+    {
+      "name": "滑块点动下行",
+      "address": "DB12.DBX132.1",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：弯曲轴JOP-（WinCC DB12,D132.1）"
+    },
+    {
+      "name": "滑块行程Y1",
+      "address": "DB12.DBD148",
+      "dataType": "LReal",
+      "access": "Read",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：弯曲轴当前位置反馈（WinCC DB12,DD148），单位待确认"
+    },
+    {
+      "name": "X轴点动前进",
+      "address": "DB96.DBX18.0",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：X轴_JOP+（WinCC DB96,D18.0）"
+    },
+    {
+      "name": "X轴点动后退",
+      "address": "DB96.DBX18.1",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：X轴_JOP-（WinCC DB96,D18.1）"
+    },
+    {
+      "name": "X轴后挡料位置",
+      "address": "DB96.DBD34",
+      "dataType": "LReal",
+      "access": "Read",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：X轴当前位置反馈（WinCC DB96,DD34），单位待确认"
+    },
+    {
+      "name": "夹紧反馈",
+      "address": "DB1002.DBX19.5",
+      "dataType": "Bit",
+      "access": "Read",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：夹模夹紧信号（WinCC DB1002,D19.5）"
+    },
+    {
+      "name": "夹紧",
+      "address": "DB12.DBX128.0",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "候选：夹模夹紧启动（WinCC DB12,D128.0），松开动作未找到待确认"
+    },
+    {
+      "name": "单步执行",
+      "address": "M204.7",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "候选：测量单步（测试），是否为通用单步待确认"
+    },
+    {
+      "name": "当前弯曲角度",
+      "address": "DB12.DBD148",
+      "dataType": "LReal",
+      "access": "Read",
+      "unit": "°",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "候选：弯曲轴当前位置反馈，单位（度/毫米）待现场确认"
+    },
+    {
+      "name": "目标弯曲角度",
+      "address": "DB12.DBD576",
+      "dataType": "Real",
+      "access": "ReadWrite",
+      "unit": "°",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：模弯弯曲度数（WinCC DB12,DD576）"
+    },
+    {
+      "name": "角度补偿",
+      "address": "DB12.DBD580",
+      "dataType": "Real",
+      "access": "ReadWrite",
+      "unit": "°",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：模弯补偿度数（WinCC DB12,DD580）"
+    },
+    {
+      "name": "弯曲半径",
+      "address": "DB12.DBD584",
+      "dataType": "Real",
+      "access": "ReadWrite",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：模弯半径（WinCC DB12,DD584）"
+    },
+    {
+      "name": "推弯半径",
+      "address": "DB12.DBD588",
+      "dataType": "Real",
+      "access": "ReadWrite",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：推弯半径（WinCC DB12,DD588）"
+    },
+    {
+      "name": "管料长度",
+      "address": "DB12.DBD2",
+      "dataType": "Real",
+      "access": "ReadWrite",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：管子长度（WinCC DB12,DD2）"
+    },
+    {
+      "name": "管料直径",
+      "address": "DB12.DBD600",
+      "dataType": "Real",
+      "access": "ReadWrite",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：管子直径（WinCC DB12,DD600）"
+    },
+    {
+      "name": "管料壁厚",
+      "address": "DB12.DBD596",
+      "dataType": "Real",
+      "access": "ReadWrite",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：管子壁厚（WinCC DB12,DD596）"
+    },
+    {
+      "name": "系统压力",
+      "address": "DB12.DBD280",
+      "dataType": "Real",
+      "access": "Read",
+      "unit": "MPa",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "候选：BMH_反馈速度被暂用为系统压力，真实压力点待确认"
+    },
+    {
+      "name": "生产数量",
+      "address": "DB12.DBD10",
+      "dataType": "DWord",
+      "access": "Read",
+      "unit": "件",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "真实点位：生产数量（WinCC DB12,DD10）"
+    }
+  ]
+}

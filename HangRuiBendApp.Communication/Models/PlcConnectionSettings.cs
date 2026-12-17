@@ -37,4 +37,10 @@ public sealed class PlcConnectionSettings
 
     /// <summary>自动重连的最大退避延时（毫秒）。</summary>
     public int ReconnectMaxDelayMs { get; set; } = 30000;
+
+    /// <summary>原始 WinCC 连接名称，仅用于追溯。</summary>
+    public string SourceConnectionName { get; set; } = string.Empty;
+
+    /// <summary>连接参数备注。</summary>
+    public string Remark { get; set; } = string.Empty;
 }

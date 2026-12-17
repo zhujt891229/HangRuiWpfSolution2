@@ -1,0 +1,217 @@
+{
+  "connection": {
+    "ip": "192.168.0.1",
+    "cpuType": "S71500",
+    "rack": 0,
+    "slot": 1,
+    "port": 102,
+    "pollIntervalMs": 200,
+    "readTimeoutMs": 2000,
+    "writeTimeoutMs": 2000,
+    "autoReconnect": true,
+    "reconnectBaseDelayMs": 1000,
+    "reconnectMaxDelayMs": 30000
+  },
+  "tags": [
+    {
+      "name": "滑块行程Y1",
+      "address": "DB1.DBD20",
+      "dataType": "Real",
+      "access": "Read",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "上模滑块实时位置"
+    },
+    {
+      "name": "X轴后挡料位置",
+      "address": "DB1.DBD24",
+      "dataType": "Real",
+      "access": "Read",
+      "unit": "mm",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "后挡料当前位置"
+    },
+    {
+      "name": "系统压力",
+      "address": "DB1.DBD28",
+      "dataType": "Real",
+      "access": "Read",
+      "unit": "MPa",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "液压系统当前压力"
+    },
+    {
+      "name": "当前弯曲角度",
+      "address": "DB1.DBW40",
+      "dataType": "Int",
+      "access": "Read",
+      "unit": "°",
+      "scale": 0.1,
+      "offset": 0.0,
+      "description": "当前弯曲角度，PLC 值为实际角度乘以 10"
+    },
+    {
+      "name": "伺服使能",
+      "address": "DB1.DBX0.0",
+      "dataType": "Bit",
+      "access": "ReadWrite",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "伺服使能状态"
+    },
+    {
+      "name": "循环使能",
+      "address": "DB1.DBX0.1",
+      "dataType": "Bit",
+      "access": "ReadWrite",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "自动循环使能状态"
+    },
+    {
+      "name": "急停",
+      "address": "DB1.DBX0.3",
+      "dataType": "Bit",
+      "access": "Read",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "急停按钮状态"
+    },
+    {
+      "name": "系统故障",
+      "address": "DB1.DBX0.2",
+      "dataType": "Bit",
+      "access": "Read",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "系统故障总标志"
+    },
+    {
+      "name": "故障代码",
+      "address": "DB1.DBW50",
+      "dataType": "Int",
+      "access": "Read",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "当前故障代码"
+    },
+    {
+      "name": "目标弯曲角度",
+      "address": "DB1.DBD60",
+      "dataType": "Real",
+      "access": "ReadWrite",
+      "unit": "°",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "目标弯曲角度设定值"
+    },
+    {
+      "name": "滑块点动上行",
+      "address": "DB1.DBX1.0",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "滑块手动上行脉冲指令"
+    },
+    {
+      "name": "滑块点动下行",
+      "address": "DB1.DBX1.1",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "滑块手动下行脉冲指令"
+    },
+    {
+      "name": "X轴点动前进",
+      "address": "DB1.DBX1.2",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "后挡料手动前进脉冲指令"
+    },
+    {
+      "name": "X轴点动后退",
+      "address": "DB1.DBX1.3",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "后挡料手动后退脉冲指令"
+    },
+    {
+      "name": "夹紧",
+      "address": "DB1.DBX1.4",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "工件夹紧指令"
+    },
+    {
+      "name": "松开",
+      "address": "DB1.DBX1.5",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "工件松开指令"
+    },
+    {
+      "name": "单步执行",
+      "address": "DB1.DBX1.6",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "手动单步执行指令"
+    },
+    {
+      "name": "回零",
+      "address": "DB1.DBX1.7",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "轴回零指令"
+    },
+    {
+      "name": "停止",
+      "address": "DB1.DBX2.0",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "立即停止指令"
+    },
+    {
+      "name": "故障复位",
+      "address": "DB1.DBX2.1",
+      "dataType": "Bit",
+      "access": "Write",
+      "unit": "",
+      "scale": 1.0,
+      "offset": 0.0,
+      "description": "故障复位脉冲指令"
+    }
+  ]
+}

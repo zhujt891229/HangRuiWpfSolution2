@@ -17,12 +17,14 @@
     <ProjectReference Include="..\HangRuiBendApp.Communication\HangRuiBendApp.Communication.csproj" />
     <ProjectReference Include="..\HangRuiBendApp.Core\HangRuiBendApp.Core.csproj" />
     <ProjectReference Include="..\HangRuiBendApp.Infrastructure\HangRuiBendApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\HangRuiBendApp.Localization\HangRuiBendApp.Localization.csproj" />
     <ProjectReference Include="..\HangRuiBendApp.Modules.Bending\HangRuiBendApp.Modules.Bending.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="plctags.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="limits.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="taglibrary\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

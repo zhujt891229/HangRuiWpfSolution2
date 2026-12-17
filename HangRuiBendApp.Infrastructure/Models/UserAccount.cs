@@ -1,10 +1,17 @@
+using System.Text.Json.Serialization;
+
 namespace HangRuiBendApp.Infrastructure.Models;
 
 /// <summary>
-/// 用户账户：包含登录名、显示名、密码与角色，并按角色推导可用权限集合。
+/// 用户账户：包含登录名、显示名、密码、角色与启用状态，并按角色推导可用权限集合。
 /// </summary>
 public sealed class UserAccount
 {
+    /// <summary>创建空白用户账户，用于 JSON 反序列化。</summary>
+    public UserAccount()
+    {
+    }
+
     /// <summary>
     /// 创建用户账户。
     /// </summary>
@@ -21,23 +28,45 @@ public sealed class UserAccount
     }
 
     /// <summary>登录名。</summary>
-    public string UserName { get; }
+    public string UserName { get; set; } = string.Empty;
 
     /// <summary>显示名称，用于日志记录。</summary>
-    public string DisplayName { get; }
+    public string DisplayName { get; set; } = string.Empty;
 
     /// <summary>登录密码。</summary>
-    public string Password { get; }
+    public string Password { get; set; } = string.Empty;
 
     /// <summary>用户角色。</summary>
-    public UserRole Role { get; }
+    public UserRole Role { get; set; } = UserRole.Operator;
 
-    /// <summary>按角色推导出的权限集合。</summary>
+    /// <summary>账户是否启用；禁用后不能登录。</summary>
+    public bool IsEnabled { get; set; } = true;
+
+    /// <summary>按角色推导出的权限集合（不写入 JSON）。</summary>
+    [JsonIgnore]
     public Permission Permissions => Role switch
     {
         UserRole.Administrator => Permission.All,
-        UserRole.Engineer => Permission.ManualControl | Permission.EditRecipe |
-                             Permission.DownloadRecipe | Permission.AlarmAcknowledge,
+        UserRole.Engineer => Permission.ManualControl | Permission.EditRecipe
+                             | Permission.DownloadRecipe | Permission.AlarmAcknowledge
+                             | Permission.ViewMachine | Permission.ViewMonitor | Permission.ViewHistory
+                             | Permission.WriteParameter | Permission.WriteCriticalParameter
+                             | Permission.WriteMotion,
         _ => Permission.ManualControl | Permission.AlarmAcknowledge
+             | Permission.ViewMachine | Permission.ViewMonitor
     };
+
+    /// <summary>创建当前账户的副本，避免界面直接修改已持久化对象。</summary>
+    /// <returns>账户副本。</returns>
+    public UserAccount Clone()
+    {
+        return new UserAccount
+        {
+            UserName = UserName,
+            DisplayName = DisplayName,
+            Password = Password,
+            Role = Role,
+            IsEnabled = IsEnabled
+        };
+    }
 }

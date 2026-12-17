@@ -14,6 +14,8 @@
         WindowStartupLocation="CenterScreen"
         Background="#F4F6FA">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
         <Style x:Key="StripLabelStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#334155" />
             <Setter Property="FontSize" Value="12" />
@@ -326,6 +328,62 @@
                            Foreground="#94A3B8"
                            Margin="18,0,0,0" />
             </DockPanel>
+        </Border>
+
+        <Border Grid.Row="0"
+                Grid.RowSpan="3"
+                Panel.ZIndex="100"
+                Width="380"
+                Margin="0,86,24,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Background="{Binding AlarmNoticeBackground}"
+                BorderBrush="{Binding AlarmNoticeBorder}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="14"
+                Visibility="{Binding IsAlarmNoticeVisible, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <DockPanel>
+                    <Border Width="28"
+                            Height="28"
+                            CornerRadius="14"
+                            Background="{Binding AlarmNoticeBorder}"
+                            Margin="0,0,10,0"
+                            DockPanel.Dock="Left">
+                        <TextBlock Text="{Binding AlarmNoticeBadge}"
+                                   Foreground="White"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="{Binding AlarmNoticeTitle}"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="{Binding AlarmNoticeForeground}" />
+                        <TextBlock Text="{Binding AlarmNoticeTime}"
+                                   FontSize="11"
+                                   Foreground="{Binding AlarmNoticeForeground}"
+                                   Opacity="0.8" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Text="{Binding AlarmNoticeMessage}"
+                           Margin="0,10,0,12"
+                           Foreground="{Binding AlarmNoticeForeground}"
+                           TextWrapping="Wrap" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="确认报警"
+                            Width="86"
+                            Margin="0,0,8,0"
+                            Command="{Binding AcknowledgeAlarmNoticeCommand}" />
+                    <Button Content="关闭"
+                            Width="70"
+                            Command="{Binding DismissAlarmNoticeCommand}" />
+                </StackPanel>
+            </StackPanel>
         </Border>
     </Grid>
 </Window>

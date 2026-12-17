@@ -1,118 +1,293 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using HangRuiBendApp.Core.Models;
 
 namespace HangRuiBendApp.Core.Services;
 
 /// <summary>
-/// 报警服务实现：监听设备状态变化，在进入/离开故障状态时自动生成或清除报警记录。
+/// 报警服务实现：监听设备状态变化生成报警，并把报警历史按天写入 JSON 文件。
+/// 支持历史查询、确认审计与统计。
 /// </summary>
 public sealed class AlarmService : IAlarmService
 {
-    /// <summary>设备状态服务，用于感知故障状态的变化。</summary>
+    /// <summary>JSON 序列化配置。</summary>
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    /// <summary>设备状态服务。</summary>
     private readonly IMachineStateService _machineStateService;
 
-    /// <summary>当前激活的报警集合。</summary>
+    /// <summary>当前用户名称提供者，用于记录确认人；可为空。</summary>
+    private readonly Func<string>? _currentUserProvider;
+
+    /// <summary>报警历史文件目录。</summary>
+    private readonly string _historyDirectory;
+
+    /// <summary>内存锁，保护报警集合的并发访问。</summary>
+    private readonly object _sync = new();
+
+    /// <summary>当前激活报警。</summary>
     private readonly List<AlarmRecord> _active = new();
 
-    /// <summary>历史报警集合，最新的记录排在最前面。</summary>
+    /// <summary>最近一段时间的报警历史（内存缓存）。</summary>
     private readonly List<AlarmRecord> _history = new();
 
-    /// <summary>上一次处理时的设备状态，用于识别故障的“进入”与“离开”边沿。</summary>
+    /// <summary>上一次设备状态，用于识别故障进入/离开边沿。</summary>
     private MachineOperatingState _lastState = MachineOperatingState.Disconnected;
 
     /// <summary>
-    /// 创建报警服务并订阅设备状态变化。
+    /// 创建报警服务。
     /// </summary>
     /// <param name="machineStateService">设备状态服务。</param>
-    public AlarmService(IMachineStateService machineStateService)
+    /// <param name="historyDirectory">报警历史文件目录，可为空。</param>
+    /// <param name="currentUserProvider">当前用户名称提供者，可为空。</param>
+    public AlarmService(
+        IMachineStateService machineStateService,
+        string? historyDirectory = null,
+        Func<string>? currentUserProvider = null)
     {
         _machineStateService = machineStateService;
+        _currentUserProvider = currentUserProvider;
+        _historyDirectory = historyDirectory ?? Path.Combine(AppContext.BaseDirectory, "logs", "alarms");
+
+        Directory.CreateDirectory(_historyDirectory);
+        LoadRecentHistory();
+
         _machineStateService.StateChanged += OnMachineStateChanged;
     }
 
-    /// <summary>当前仍处于激活状态的报警集合。</summary>
-    public IReadOnlyList<AlarmRecord> ActiveAlarms => _active;
+    /// <summary>当前活动报警。</summary>
+    public IReadOnlyList<AlarmRecord> ActiveAlarms
+    {
+        get { lock (_sync) { return _active.ToList(); } }
+    }
 
-    /// <summary>历史报警集合（最新在前）。</summary>
-    public IReadOnlyList<AlarmRecord> History => _history;
+    /// <summary>历史报警（最新在前）。</summary>
+    public IReadOnlyList<AlarmRecord> History
+    {
+        get { lock (_sync) { return _history.OrderByDescending(item => item.OccurredAt).ToList(); } }
+    }
 
-    /// <summary>报警集合发生变化时触发的事件。</summary>
+    /// <summary>报警变化事件。</summary>
     public event EventHandler? Changed;
 
-    /// <summary>
-    /// 确认指定报警，表示操作员已知悉该报警。
-    /// </summary>
-    /// <param name="id">报警记录的唯一标识。</param>
+    /// <summary>确认指定报警。</summary>
+    /// <param name="id">报警唯一标识。</param>
     public void Acknowledge(Guid id)
     {
-        var alarm = _active.FirstOrDefault(item => item.Id == id);
-        if (alarm is not null && alarm.AcknowledgedAt is null)
+        lock (_sync)
         {
-            alarm.AcknowledgedAt = DateTime.Now;
-            RaiseChanged();
+            var alarm = _active.Concat(_history).FirstOrDefault(item => item.Id == id);
+            if (alarm is not null && alarm.AcknowledgedAt is null)
+            {
+                alarm.AcknowledgedAt = DateTime.Now;
+                alarm.AcknowledgedBy = _currentUserProvider?.Invoke() ?? "系统";
+                PersistAlarm(alarm);
+            }
         }
+
+        RaiseChanged();
     }
 
-    /// <summary>批量确认所有尚未确认的激活报警。</summary>
+    /// <summary>确认全部活动报警。</summary>
     public void AcknowledgeAllActive()
     {
-        foreach (var alarm in _active.Where(item => item.AcknowledgedAt is null))
+        lock (_sync)
         {
-            alarm.AcknowledgedAt = DateTime.Now;
+            foreach (var alarm in _active.Where(item => item.AcknowledgedAt is null))
+            {
+                alarm.AcknowledgedAt = DateTime.Now;
+                alarm.AcknowledgedBy = _currentUserProvider?.Invoke() ?? "系统";
+                PersistAlarm(alarm);
+            }
         }
 
         RaiseChanged();
     }
 
-    /// <summary>清除历史记录中已经不再激活的报警。</summary>
+    /// <summary>清除已恢复的历史报警（仅清内存缓存，不删除文件）。</summary>
     public void ClearHistory()
     {
-        _history.RemoveAll(item => !item.IsActive);
+        lock (_sync)
+        {
+            _history.RemoveAll(item => !item.IsActive);
+        }
+
         RaiseChanged();
     }
 
-    /// <summary>
-    /// 设备状态变化回调：进入故障时新增报警，离开故障时把报警标记为已清除。
-    /// </summary>
-    /// <param name="sender">事件发送方。</param>
-    /// <param name="snapshot">最新的设备状态快照。</param>
-    private void OnMachineStateChanged(object? sender, MachineStateSnapshot snapshot)
+    /// <summary>按条件查询历史报警。</summary>
+    /// <param name="from">起始时间。</param>
+    /// <param name="to">结束时间。</param>
+    /// <param name="level">级别筛选。</param>
+    /// <param name="keyword">关键字筛选。</param>
+    /// <returns>查询结果，最新在前。</returns>
+    public IReadOnlyList<AlarmRecord> Query(DateTime? from, DateTime? to, AlarmLevel? level, string? keyword)
     {
-        if (snapshot.State == MachineOperatingState.Fault && _lastState != MachineOperatingState.Fault)
+        lock (_sync)
         {
-            var code = string.IsNullOrWhiteSpace(snapshot.FaultCode)
-                ? snapshot.EmergencyStop ? "E-STOP" : "FAULT"
-                : snapshot.FaultCode;
+            var query = _history.Where(item => item.OccurredAt >= (from ?? DateTime.MinValue))
+                                .Where(item => item.OccurredAt <= (to ?? DateTime.MaxValue));
 
-            var alarm = new AlarmRecord
+            if (level.HasValue)
             {
-                Code = code,
-                Level = AlarmLevel.Fault,
-                Message = string.IsNullOrWhiteSpace(snapshot.FaultReason)
-                    ? snapshot.OperationStep
-                    : snapshot.FaultReason
-            };
-
-            _active.Add(alarm);
-            _history.Insert(0, alarm);
-            RaiseChanged();
-        }
-        else if (snapshot.State != MachineOperatingState.Fault && _lastState == MachineOperatingState.Fault)
-        {
-            var now = DateTime.Now;
-            foreach (var alarm in _active)
-            {
-                alarm.IsActive = false;
-                alarm.ClearedAt = now;
+                query = query.Where(item => item.Level == level.Value);
             }
 
-            _active.Clear();
-            RaiseChanged();
-        }
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                query = query.Where(item =>
+                    item.Code.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                    || item.Message.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+            }
 
-        _lastState = snapshot.State;
+            return query.OrderByDescending(item => item.OccurredAt).ToList();
+        }
     }
 
-    /// <summary>触发 <see cref="Changed"/> 事件，通知界面刷新报警列表。</summary>
+    /// <summary>获取报警统计。</summary>
+    /// <returns>报警统计信息。</returns>
+    public AlarmStatistics GetStatistics()
+    {
+        lock (_sync)
+        {
+            return new AlarmStatistics
+            {
+                ActiveCount = _active.Count,
+                TotalCount = _history.Count,
+                InfoCount = _history.Count(item => item.Level == AlarmLevel.Info),
+                WarningCount = _history.Count(item => item.Level == AlarmLevel.Warning),
+                FaultCount = _history.Count(item => item.Level == AlarmLevel.Fault),
+                UnacknowledgedCount = _active.Count(item => item.AcknowledgedAt is null)
+            };
+        }
+    }
+
+    /// <summary>设备状态变化回调。</summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="snapshot">设备状态快照。</param>
+    private void OnMachineStateChanged(object? sender, MachineStateSnapshot snapshot)
+    {
+        lock (_sync)
+        {
+            if (snapshot.State == MachineOperatingState.Fault && _lastState != MachineOperatingState.Fault)
+            {
+                var alarm = new AlarmRecord
+                {
+                    Code = string.IsNullOrWhiteSpace(snapshot.FaultCode)
+                        ? snapshot.EmergencyStop ? "E-STOP" : "FAULT"
+                        : snapshot.FaultCode,
+                    Level = AlarmLevel.Fault,
+                    Message = string.IsNullOrWhiteSpace(snapshot.FaultReason)
+                        ? snapshot.OperationStep
+                        : snapshot.FaultReason,
+                    Area = snapshot.EmergencyStop ? "安全回路" : "设备",
+                    Source = "PLC"
+                };
+
+                _active.Add(alarm);
+                _history.Insert(0, alarm);
+                PersistAlarm(alarm);
+            }
+            else if (snapshot.State != MachineOperatingState.Fault
+                     && _active.Count > 0
+                     && (_lastState == MachineOperatingState.Fault
+                         || _lastState == MachineOperatingState.Disconnected))
+            {
+                // 设备从故障或未连接恢复到正常状态时，把残留的活动报警标记为已恢复。
+                var now = DateTime.Now;
+                foreach (var alarm in _active)
+                {
+                    alarm.IsActive = false;
+                    alarm.ClearedAt = now;
+                    PersistAlarm(alarm);
+                }
+
+                _active.Clear();
+            }
+
+            _lastState = snapshot.State;
+        }
+
+        RaiseChanged();
+    }
+
+    /// <summary>加载最近 7 天的报警历史到内存。</summary>
+    private void LoadRecentHistory()
+    {
+        if (!Directory.Exists(_historyDirectory))
+        {
+            return;
+        }
+
+        var files = Directory.GetFiles(_historyDirectory, "alarms-*.json")
+            .Where(file => File.GetLastWriteTime(file) >= DateTime.Now.AddDays(-7))
+            .OrderByDescending(file => file);
+
+        foreach (var file in files)
+        {
+            try
+            {
+                var records = JsonSerializer.Deserialize<List<AlarmRecord>>(File.ReadAllText(file), JsonOptions);
+                if (records is null)
+                {
+                    continue;
+                }
+
+                foreach (var record in records)
+                {
+                    _history.Add(record);
+                    if (record.IsActive)
+                    {
+                        _active.Add(record);
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                // 单个历史文件损坏时跳过，不影响程序启动。
+            }
+        }
+    }
+
+    /// <summary>把单个报警写入按天分片的文件。</summary>
+    /// <param name="alarm">待写入报警。</param>
+    private void PersistAlarm(AlarmRecord alarm)
+    {
+        try
+        {
+            var path = Path.Combine(_historyDirectory, $"alarms-{alarm.OccurredAt:yyyyMMdd}.json");
+            List<AlarmRecord> records;
+
+            if (File.Exists(path))
+            {
+                records = JsonSerializer.Deserialize<List<AlarmRecord>>(File.ReadAllText(path), JsonOptions)
+                          ?? new List<AlarmRecord>();
+            }
+            else
+            {
+                records = new List<AlarmRecord>();
+            }
+
+            var existing = records.FirstOrDefault(item => item.Id == alarm.Id);
+            if (existing is not null)
+            {
+                records.Remove(existing);
+            }
+
+            records.Add(alarm);
+            File.WriteAllText(path, JsonSerializer.Serialize(records, JsonOptions));
+        }
+        catch (Exception)
+        {
+            // 历史写入失败不影响生产运行。
+        }
+    }
+
+    /// <summary>触发报警变化事件。</summary>
     private void RaiseChanged()
     {
         Changed?.Invoke(this, EventArgs.Empty);

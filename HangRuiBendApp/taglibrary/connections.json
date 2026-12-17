@@ -1,0 +1,15 @@
+{
+    "ip":  "192.168.0.1",
+    "cpuType":  "S71500",
+    "rack":  0,
+    "slot":  1,
+    "port":  102,
+    "pollIntervalMs":  500,
+    "readTimeoutMs":  2000,
+    "writeTimeoutMs":  2000,
+    "autoReconnect":  true,
+    "reconnectBaseDelayMs":  1000,
+    "reconnectMaxDelayMs":  30000,
+    "sourceConnectionName":  "1500PLC",
+    "remark":  "IP/CPU/Rack/Slot are defaults. Verify on site."
+}

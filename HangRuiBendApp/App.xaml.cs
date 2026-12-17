@@ -4,6 +4,7 @@ using System.Windows.Threading;
 using HangRuiBendApp.Communication.Services;
 using HangRuiBendApp.Core.Services;
 using HangRuiBendApp.Infrastructure.Services;
+using HangRuiBendApp.Localization;
 using HangRuiBendApp.Modules.Bending;
 using HangRuiBendApp.Services;
 using HangRuiBendApp.ViewModels;
@@ -38,6 +39,7 @@ public partial class App : PrismApplication
         var shell = Container.Resolve<MainWindow>();
         shell.DataContext = Container.Resolve<MainWindowViewModel>();
         Container.Resolve<IAlarmService>();
+        Container.Resolve<HistoryBridge>();
         return shell;
     }
 
@@ -47,11 +49,19 @@ public partial class App : PrismApplication
     /// <param name="containerRegistry">Prism 容器注册表。</param>
     protected override void RegisterTypes(IContainerRegistry containerRegistry)
     {
+        var localizationService = new LocalizationService(
+            Path.Combine(AppContext.BaseDirectory, "ui-settings.json"));
+        LocalizationManager.Initialize(localizationService);
+        containerRegistry.RegisterInstance<ILocalizationService>(localizationService);
+
         var tagCatalogPath = Path.Combine(AppContext.BaseDirectory, "plctags.json");
         containerRegistry.RegisterInstance<ITagCatalogService>(new JsonTagCatalogService(tagCatalogPath));
+
+        var tagLibraryPath = Path.Combine(AppContext.BaseDirectory, "taglibrary");
+        containerRegistry.RegisterInstance<ITagLibraryService>(new JsonTagLibraryService(tagLibraryPath));
         containerRegistry.RegisterSingleton<IPlcService, PlcService>();
 
-        var authService = new AuthService();
+        var authService = new AuthService(Path.Combine(AppContext.BaseDirectory, "users.json"));
         containerRegistry.RegisterInstance<IAuthService>(authService);
         containerRegistry.RegisterSingleton<ILoginDialogService, LoginDialogService>();
         containerRegistry.RegisterSingleton<IMoldRadiusDialogService, MoldRadiusDialogService>();
@@ -62,12 +72,23 @@ public partial class App : PrismApplication
         containerRegistry.RegisterInstance<ILimitSettingsService>(
             new JsonLimitSettingsService(Path.Combine(AppContext.BaseDirectory, "limits.json")));
         containerRegistry.RegisterSingleton<IMachineStateService, MachineStateService>();
-        containerRegistry.RegisterSingleton<IAlarmService, AlarmService>();
+        containerRegistry.RegisterSingleton<IAlarmService>(provider => new AlarmService(
+            provider.Resolve<IMachineStateService>(),
+            Path.Combine(AppContext.BaseDirectory, "logs", "alarms"),
+            () => provider.Resolve<IAuthService>().CurrentUser?.DisplayName ?? "系统"));
         containerRegistry.RegisterInstance<IRecipeService>(
             new JsonRecipeService(Path.Combine(AppContext.BaseDirectory, "recipes.json")));
         containerRegistry.RegisterSingleton<ITubePathCalculator, TubePathCalculator>();
         containerRegistry.RegisterSingleton<IMachineService, MockMachineService>();
         containerRegistry.RegisterSingleton<ITubeProgramService, MockTubeProgramService>();
+        containerRegistry.RegisterInstance<IHistoryService>(
+            new JsonHistoryService(Path.Combine(AppContext.BaseDirectory, "logs", "history")));
+        containerRegistry.RegisterSingleton<HistoryBridge>();
+        containerRegistry.RegisterSingleton<ISimulationService, SimulationService>();
+        containerRegistry.RegisterSingleton<IReportService>(provider => new CsvReportService(
+            provider.Resolve<IAlarmService>(),
+            provider.Resolve<IHistoryService>(),
+            Path.Combine(AppContext.BaseDirectory, "reports")));
         containerRegistry.RegisterSingleton<MainWindowViewModel>();
     }
 
@@ -88,7 +109,11 @@ public partial class App : PrismApplication
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         WriteCrashLog(e.Exception);
-        MessageBox.Show($"发生未处理异常：{e.Exception.Message}", "系统错误", MessageBoxButton.OK, MessageBoxImage.Error);
+        MessageBox.Show(
+            LocalizationManager.Translate($"发生未处理异常：{e.Exception.Message}"),
+            LocalizationManager.Translate("系统错误"),
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
         e.Handled = true;
     }
 

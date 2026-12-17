@@ -1,4 +1,8 @@
+using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
+using HangRuiBendApp.Core.Models;
+using HangRuiBendApp.Core.Services;
 using HangRuiBendApp.Infrastructure.Events;
 using HangRuiBendApp.Infrastructure.Models;
 using HangRuiBendApp.Infrastructure.Services;
@@ -32,6 +36,16 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     private static readonly Brush FaultForeground = new SolidColorBrush(Color.FromRgb(153, 27, 27));
     private static readonly Brush FaultIndicator = new SolidColorBrush(Color.FromRgb(239, 68, 68));
 
+    // 报警弹窗警告级配色。
+    private static readonly Brush NoticeWarningBackground = new SolidColorBrush(Color.FromRgb(254, 243, 199));
+    private static readonly Brush NoticeWarningBorder = new SolidColorBrush(Color.FromRgb(245, 158, 11));
+    private static readonly Brush NoticeWarningForeground = new SolidColorBrush(Color.FromRgb(146, 64, 14));
+
+    // 报警弹窗故障级配色。
+    private static readonly Brush NoticeFaultBackground = new SolidColorBrush(Color.FromRgb(254, 226, 226));
+    private static readonly Brush NoticeFaultBorder = new SolidColorBrush(Color.FromRgb(239, 68, 68));
+    private static readonly Brush NoticeFaultForeground = new SolidColorBrush(Color.FromRgb(153, 27, 27));
+
     /// <summary>Prism 事件总线，用于订阅设备状态变化。</summary>
     private readonly IEventAggregator _eventAggregator;
 
@@ -47,8 +61,44 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     /// <summary>操作日志服务，用于记录登录与注销行为。</summary>
     private readonly IOperationLogService _operationLogService;
 
+    /// <summary>报警服务，用于实时报警弹窗提醒。</summary>
+    private readonly IAlarmService _alarmService;
+
+    /// <summary>已经弹窗提醒过的报警 ID，避免重复弹出。</summary>
+    private readonly HashSet<Guid> _notifiedAlarmIds = new();
+
+    /// <summary>非故障级报警弹窗自动关闭计时器。</summary>
+    private readonly DispatcherTimer _alarmNoticeTimer;
+
     /// <summary>设备状态事件的订阅令牌，销毁时用于退订。</summary>
     private readonly SubscriptionToken _statusToken;
+
+    /// <summary>当前弹窗对应的报警 ID。</summary>
+    private Guid? _noticeAlarmId;
+
+    /// <summary>报警弹窗是否可见。</summary>
+    private bool _isAlarmNoticeVisible;
+
+    /// <summary>报警弹窗标题。</summary>
+    private string _alarmNoticeTitle = string.Empty;
+
+    /// <summary>报警弹窗内容。</summary>
+    private string _alarmNoticeMessage = string.Empty;
+
+    /// <summary>报警弹窗时间文字。</summary>
+    private string _alarmNoticeTime = string.Empty;
+
+    /// <summary>报警弹窗角标文字。</summary>
+    private string _alarmNoticeBadge = "!";
+
+    /// <summary>报警弹窗背景画刷。</summary>
+    private Brush _alarmNoticeBackground = NoticeFaultBackground;
+
+    /// <summary>报警弹窗边框画刷。</summary>
+    private Brush _alarmNoticeBorder = NoticeFaultBorder;
+
+    /// <summary>报警弹窗文字画刷。</summary>
+    private Brush _alarmNoticeForeground = NoticeFaultForeground;
 
     /// <summary>当前选中的弯管模式（推弯 / 拉弯）。</summary>
     private string? _selectedBendMode;
@@ -95,28 +145,46 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     /// <param name="loginDialogService">登录对话框服务。</param>
     /// <param name="moldRadiusDialogService">弯模半径对话框服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
+    /// <param name="alarmService">报警服务。</param>
     public MainWindowViewModel(
         IEventAggregator eventAggregator,
         IDeviceStatusService deviceStatusService,
         IAuthService authService,
         ILoginDialogService loginDialogService,
         IMoldRadiusDialogService moldRadiusDialogService,
-        IOperationLogService operationLogService)
+        IOperationLogService operationLogService,
+        IAlarmService alarmService)
     {
         _eventAggregator = eventAggregator;
         _authService = authService;
         _loginDialogService = loginDialogService;
         _moldRadiusDialogService = moldRadiusDialogService;
         _operationLogService = operationLogService;
+        _alarmService = alarmService;
         BendModes = new[] { "推弯", "拉弯" };
 
         LoginCommand = new DelegateCommand(Login);
         LogoutCommand = new DelegateCommand(Logout, () => _authService.IsLoggedIn);
+        AcknowledgeAlarmNoticeCommand = new DelegateCommand(AcknowledgeAlarmNotice, CanAcknowledgeAlarmNotice);
+        DismissAlarmNoticeCommand = new DelegateCommand(DismissAlarmNotice);
+
+        _alarmNoticeTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(10)
+        };
+        _alarmNoticeTimer.Tick += OnAlarmNoticeTimerTick;
 
         ApplyStatus(deviceStatusService.GetCurrent());
         _statusToken = eventAggregator.GetEvent<DeviceStatusChangedEvent>()
             .Subscribe(ApplyStatus, ThreadOption.UIThread, false);
         _authService.AuthChanged += OnAuthChanged;
+        _alarmService.Changed += OnAlarmsChanged;
+
+        // 启动时已存在的历史活动报警不在本次启动弹窗，只对运行中新增的报警提醒。
+        foreach (var existing in _alarmService.ActiveAlarms)
+        {
+            _notifiedAlarmIds.Add(existing.Id);
+        }
     }
 
     /// <summary>登录命令：弹出登录对话框并记录登录日志。</summary>
@@ -124,6 +192,12 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
 
     /// <summary>注销命令：仅在已登录时可用。</summary>
     public DelegateCommand LogoutCommand { get; }
+
+    /// <summary>确认当前弹窗报警的命令。</summary>
+    public DelegateCommand AcknowledgeAlarmNoticeCommand { get; }
+
+    /// <summary>关闭当前报警弹窗的命令。</summary>
+    public DelegateCommand DismissAlarmNoticeCommand { get; }
 
     /// <summary>可选弯管模式列表（推弯、拉弯）。</summary>
     public string[] BendModes { get; }
@@ -195,6 +269,62 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     /// <summary>当前是否已登录。</summary>
     public bool IsLoggedIn => _authService.IsLoggedIn;
 
+    /// <summary>报警弹窗是否可见。</summary>
+    public bool IsAlarmNoticeVisible
+    {
+        get => _isAlarmNoticeVisible;
+        private set => SetProperty(ref _isAlarmNoticeVisible, value);
+    }
+
+    /// <summary>报警弹窗标题。</summary>
+    public string AlarmNoticeTitle
+    {
+        get => _alarmNoticeTitle;
+        private set => SetProperty(ref _alarmNoticeTitle, value);
+    }
+
+    /// <summary>报警弹窗内容。</summary>
+    public string AlarmNoticeMessage
+    {
+        get => _alarmNoticeMessage;
+        private set => SetProperty(ref _alarmNoticeMessage, value);
+    }
+
+    /// <summary>报警弹窗时间文字。</summary>
+    public string AlarmNoticeTime
+    {
+        get => _alarmNoticeTime;
+        private set => SetProperty(ref _alarmNoticeTime, value);
+    }
+
+    /// <summary>报警弹窗角标文字。</summary>
+    public string AlarmNoticeBadge
+    {
+        get => _alarmNoticeBadge;
+        private set => SetProperty(ref _alarmNoticeBadge, value);
+    }
+
+    /// <summary>报警弹窗背景画刷。</summary>
+    public Brush AlarmNoticeBackground
+    {
+        get => _alarmNoticeBackground;
+        private set => SetProperty(ref _alarmNoticeBackground, value);
+    }
+
+    /// <summary>报警弹窗边框画刷。</summary>
+    public Brush AlarmNoticeBorder
+    {
+        get => _alarmNoticeBorder;
+        private set => SetProperty(ref _alarmNoticeBorder, value);
+    }
+
+    /// <summary>报警弹窗文字画刷。</summary>
+    public Brush AlarmNoticeForeground
+    {
+        get => _alarmNoticeForeground;
+        private set => SetProperty(ref _alarmNoticeForeground, value);
+    }
+
     /// <summary>状态条背景画刷。</summary>
     public Brush StatusBackground
     {
@@ -249,6 +379,9 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     {
         _eventAggregator.GetEvent<DeviceStatusChangedEvent>().Unsubscribe(_statusToken);
         _authService.AuthChanged -= OnAuthChanged;
+        _alarmService.Changed -= OnAlarmsChanged;
+        _alarmNoticeTimer.Stop();
+        _alarmNoticeTimer.Tick -= OnAlarmNoticeTimerTick;
     }
 
     /// <summary>弹出弯模半径输入对话框并回填显示文字。</summary>
@@ -287,6 +420,105 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
         RaisePropertyChanged(nameof(CurrentUserRole));
         RaisePropertyChanged(nameof(IsLoggedIn));
         LogoutCommand.RaiseCanExecuteChanged();
+        AcknowledgeAlarmNoticeCommand.RaiseCanExecuteChanged();
+    }
+
+    /// <summary>报警变化回调：在新报警出现时弹出提醒。</summary>
+    private void OnAlarmsChanged(object? sender, EventArgs e)
+    {
+        Application.Current.Dispatcher.Invoke(RefreshAlarmNotice);
+    }
+
+    /// <summary>查找尚未提醒的未确认活动报警并显示弹窗。</summary>
+    private void RefreshAlarmNotice()
+    {
+        var alarm = _alarmService.ActiveAlarms
+            .Where(item => item.AcknowledgedAt is null && !_notifiedAlarmIds.Contains(item.Id))
+            .OrderByDescending(item => item.OccurredAt)
+            .FirstOrDefault();
+
+        if (alarm is null)
+        {
+            return;
+        }
+
+        _notifiedAlarmIds.Add(alarm.Id);
+        _noticeAlarmId = alarm.Id;
+
+        if (alarm.Level == AlarmLevel.Fault)
+        {
+            AlarmNoticeBackground = NoticeFaultBackground;
+            AlarmNoticeBorder = NoticeFaultBorder;
+            AlarmNoticeForeground = NoticeFaultForeground;
+            AlarmNoticeBadge = "!";
+        }
+        else
+        {
+            AlarmNoticeBackground = NoticeWarningBackground;
+            AlarmNoticeBorder = NoticeWarningBorder;
+            AlarmNoticeForeground = NoticeWarningForeground;
+            AlarmNoticeBadge = "警";
+        }
+
+        AlarmNoticeTitle = $"{FormatAlarmLevel(alarm.Level)}报警 · {alarm.Code}";
+        AlarmNoticeMessage = alarm.Message;
+        AlarmNoticeTime = alarm.OccurredAt.ToString("yyyy-MM-dd HH:mm:ss");
+        IsAlarmNoticeVisible = true;
+        AcknowledgeAlarmNoticeCommand.RaiseCanExecuteChanged();
+
+        _alarmNoticeTimer.Stop();
+        if (alarm.Level != AlarmLevel.Fault)
+        {
+            _alarmNoticeTimer.Start();
+        }
+    }
+
+    /// <summary>确认弹窗对应的报警并关闭弹窗。</summary>
+    private void AcknowledgeAlarmNotice()
+    {
+        if (_noticeAlarmId is Guid id && _authService.HasPermission(Permission.AlarmAcknowledge))
+        {
+            _alarmService.Acknowledge(id);
+            _operationLogService.Log("报警", $"通过弹窗确认报警 {AlarmNoticeTitle}。");
+        }
+
+        DismissAlarmNotice();
+    }
+
+    /// <summary>把报警级别转换为中文显示文字。</summary>
+    /// <param name="level">报警级别。</param>
+    /// <returns>中文级别名称。</returns>
+    private static string FormatAlarmLevel(AlarmLevel level)
+    {
+        return level switch
+        {
+            AlarmLevel.Fault => "故障",
+            AlarmLevel.Warning => "警告",
+            _ => "提示"
+        };
+    }
+
+    /// <summary>是否允许确认弹窗报警。</summary>
+    private bool CanAcknowledgeAlarmNotice() =>
+        _noticeAlarmId.HasValue && _authService.HasPermission(Permission.AlarmAcknowledge);
+
+    /// <summary>关闭报警弹窗但不确认报警。</summary>
+    private void DismissAlarmNotice()
+    {
+        _alarmNoticeTimer.Stop();
+        IsAlarmNoticeVisible = false;
+        _noticeAlarmId = null;
+        AcknowledgeAlarmNoticeCommand.RaiseCanExecuteChanged();
+    }
+
+    /// <summary>非故障级报警弹窗自动关闭。</summary>
+    private void OnAlarmNoticeTimerTick(object? sender, EventArgs e)
+    {
+        _alarmNoticeTimer.Stop();
+        if (_noticeAlarmId is not null)
+        {
+            DismissAlarmNotice();
+        }
     }
 
     /// <summary>

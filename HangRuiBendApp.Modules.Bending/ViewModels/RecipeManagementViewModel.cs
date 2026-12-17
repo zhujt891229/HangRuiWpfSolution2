@@ -242,6 +242,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     private bool CanDownload()
     {
         return _authService.HasPermission(Permission.DownloadRecipe)
+               && _authService.HasPermission(Permission.WriteCriticalParameter)
                && IsConnected
                && !Snapshot.FaultActive
                && !Snapshot.EmergencyStop

@@ -73,4 +73,16 @@ public sealed class TagDescriptor
 
     /// <summary>点位说明文字，用于界面展示。</summary>
     public string Description { get; set; } = string.Empty;
+
+    /// <summary>点位所属功能分组，例如“弯曲数值”“P1IO表”。未分组点位为“默认”。</summary>
+    public string Group { get; set; } = "默认";
+
+    /// <summary>该点位的建议轮询周期（毫秒）；0 表示使用全局轮询周期。</summary>
+    public int PollIntervalMs { get; set; }
+
+    /// <summary>是否为高频关键点位（急停、故障等）；高频点位可单独加快采集。</summary>
+    public bool IsCritical { get; set; }
+
+    /// <summary>是否参与周期采集；只写点位通常不需要周期读取。</summary>
+    public bool IsPollingEnabled { get; set; } = true;
 }

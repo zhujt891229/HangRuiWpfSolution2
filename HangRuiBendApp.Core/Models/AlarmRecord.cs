@@ -28,4 +28,13 @@ public sealed class AlarmRecord
 
     /// <summary>报警被确认（人工知悉）的时间；未确认时为 null。</summary>
     public DateTime? AcknowledgedAt { get; set; }
+
+    /// <summary>确认该报警的操作员名称。</summary>
+    public string AcknowledgedBy { get; set; } = string.Empty;
+
+    /// <summary>报警所属区域/设备部件，例如“弯曲轴”“上料”。</summary>
+    public string Area { get; set; } = string.Empty;
+
+    /// <summary>报警来源，例如“PLC”“系统”。</summary>
+    public string Source { get; set; } = "PLC";
 }

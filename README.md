@@ -1,0 +1,446 @@
+# 航锐折弯机上位机（HangRuiBendApp）
+
+> 项目目标：替代原 WinCC，建设金属圆管折弯机的全功能上位机，覆盖 PLC 通信、设备监控、报警归档、历史趋势、报表、用户权限、3D 折弯演示与现场联调能力。
+>
+> 当前技术栈：WPF（.NET 10）+ Prism 9（DryIoc）+ S7.Net Plus + HelixToolkit.WPF。
+>
+> 文档更新时间：2026-12-17
+>
+> **文档维护约定：每次新增/修改功能、页面、配置、数据文件或依赖后，必须同步更新本文件，并视情况更新 `docs/` 下的相关文档。**
+
+---
+
+## 1. 项目概览
+
+| 项目 | 说明 |
+|---|---|
+| 解决方案 | `HangRuiWpfSolution2.slnx` |
+| 主程序 | `HangRuiBendApp`（WPF，`net10.0-windows`） |
+| PLC 类型 | 西门子 S7 系列，默认 S7-1500，ISO-TCP 102 端口 |
+| 通信库 | `S7netplus` 0.20.0 |
+| UI 框架 | Prism 9.0.537（模块化、区域导航、MVVM、事件总线） |
+| 3D 可视化 | HelixToolkit.Wpf 2.27.3 |
+| 数据存储 | JSON 文件为主（点位库、限位、配方、用户、报警、历史、日志） |
+| 报表格式 | CSV（UTF-8 带 BOM，Excel 可直接打开） |
+
+### 当前已实现能力
+
+- PLC 连接、断开、自动重连、周期采集、批量/分组读取与参数热更新
+- 点位资产库：全部点位 1309 点、29 个分组，当前运行加载 30 个折弯相关点位
+- 设备总览、弯管参数、配方管理、3D 折弯演示、手动控制
+- 报警列表、报警中心（实时/历史查询、确认审计、清理历史）
+- 报警统计（时段 KPI、MTTR、MTBF、按代码/区域频次分布）
+- 历史数据采集、历史趋势查询与曲线
+- 分系统监控（上料/弯曲/测量/平台）
+- 报表中心（报警报表、历史数据 CSV 导出）
+- 用户管理与细粒度权限控制
+- 系统设置（PLC 参数、存储统计与清理、操作日志、离线模拟、界面语言）
+- 离线模拟数据源（正常运行/急停/系统故障/恢复正常）
+- 主窗口实时报警弹窗提醒（故障级手动处理、警告/提示级自动关闭）
+- 通信诊断、IO 监控、轴状态监控、功率监测
+- 全局中英文界面切换（包含静态页面、动态状态、报警弹窗、下拉选项与点位名称兜底翻译）
+- 全局异常捕获与崩溃日志
+
+---
+
+## 2. 解决方案结构
+
+```
+HangRuiWpfSolution2/
+├─ HangRuiBendApp/                     # 启动程序、主窗口、全局服务注册
+├─ HangRuiBendApp.Communication/       # PLC 通信、点位资产库读取、连接参数
+├─ HangRuiBendApp.Core/                # 设备状态、报警、历史、报表、配方、仿真、路径算法
+├─ HangRuiBendApp.Infrastructure/      # 认证权限、操作日志、事件、用户/管件模型、Mock 服务
+├─ HangRuiBendApp.Localization/        # 中英文切换、翻译词典与全局界面文本翻译管理器
+├─ HangRuiBendApp.Modules.Bending/     # 业务页面与 ViewModel（Prism 模块）
+├─ HangRuiBendApp.Visualization/       # 3D 折弯场景与动画
+├─ tools/Import-TagLibrary.ps1         # 点位资产库导入工具脚本
+└─ docs/                               # 规划、架构、需求假设、联调检查等文档
+```
+
+### 2.1 项目依赖关系
+
+| 项目 | 目标框架 | 主要依赖 | 引用项目 |
+|---|---|---|---|
+| `HangRuiBendApp` | `net10.0-windows`（WPF） | Prism.DryIoc 9.0.537、S7netplus 0.20.0 | Communication / Core / Infrastructure / Localization / Modules.Bending |
+| `HangRuiBendApp.Modules.Bending` | `net10.0-windows`（WPF） | Prism.Wpf 9.0.537 | Communication / Core / Infrastructure / Localization / Visualization |
+| `HangRuiBendApp.Localization` | `net10.0-windows`（WPF） | — | — |
+| `HangRuiBendApp.Visualization` | `net10.0-windows`（WPF） | HelixToolkit.Wpf 2.27.3、Prism.Wpf 9.0.537 | Core |
+| `HangRuiBendApp.Core` | `net10.0` | — | Communication / Infrastructure |
+| `HangRuiBendApp.Communication` | `net10.0` | S7netplus 0.20.0 | — |
+| `HangRuiBendApp.Infrastructure` | `net10.0` | Prism.Core 9.0.537 | — |
+
+调用方向：App → Modules.Bending / Visualization / Core / Communication / Infrastructure；业务模块不反向依赖 App。
+
+---
+
+## 3. 分层与核心模块
+
+### 3.1 `HangRuiBendApp.Communication`
+
+| 组件 | 职责 |
+|---|---|
+| `IPlcService` / `PlcService` | 连接 PLC、读写点位、批量读取、多分组读取、周期采集、自动重连、连接参数热更新 |
+| `ITagCatalogService` / `JsonTagCatalogService` | 读取运行点位 `plctags.json` |
+| `ITagLibraryService` / `JsonTagLibraryService` | 读取 `taglibrary/` 资产库与保存 `connections.json` |
+| `PlcConnectionSettings` | IP、端口、CPU 型号、机架/槽位、轮询周期、超时、重连退避、原始连接名、备注 |
+| `PlcTagReadResult` | 点位读取结果（原始值、工程值、单位、时间、变化标志） |
+| `TagDescriptor` / `TagGroupInfo` | 点位描述与分组信息 |
+
+通信行为：
+
+- 默认连接参数来自 `taglibrary/connections.json`
+- 连接失败或断线后按 `ReconnectBaseDelayMs` 指数退避到 `ReconnectMaxDelayMs`
+- 手动 `Disconnect()` 后不自动重连
+- `ApplyConnectionSettingsAsync()` 支持运行时修改 IP/端口/CPU/机架/槽位/轮询周期等并重建通信对象，必要时自动重连
+- `ReadGroupsAsync()` 支持分系统监控一次性读取多个点位组
+
+### 3.2 `HangRuiBendApp.Core`
+
+| 组件 | 职责 |
+|---|---|
+| `MachineStateService` | 根据点位读数判定设备状态（运行/待机/就绪/故障/断开），校验压力、行程、角度限位 |
+| `AlarmService` | 活动报警、历史报警、按天归档、确认审计、启动对账 |
+| `JsonHistoryService` | 按天 JSON 分片保存历史采样点，支持单点/全量查询、清理过期文件 |
+| `CsvReportService` | 导出报警报表与历史数据 CSV |
+| `SimulationService` | 离线模拟数据源，驱动设备状态、报警与历史 |
+| `JsonRecipeService` / `IRecipeService` | 配方 JSON 加载与保存 |
+| `TubePathCalculator` / `ITubePathCalculator` | 根据配方和进度计算圆管折弯中心线路径 |
+| `JsonLimitSettingsService` | 限位参数读取 |
+| `FaultReasonMapper` | 故障代码到中文故障原因的映射 |
+
+### 3.3 `HangRuiBendApp.Infrastructure`
+
+| 组件 | 职责 |
+|---|---|
+| `AuthService` / `IAuthService` | 登录认证、角色权限、用户增删改、`users.json` 持久化、禁用账号控制 |
+| `FileOperationLogService` | 操作审计日志写入 `logs/operation.log` 并维护内存最近记录 |
+| `MockDeviceStatusService` | 顶部设备状态栏事件发布 |
+| `MockMachineService` / `MockTubeProgramService` | 无设备时的基础模拟服务 |
+| `UserAccount` / `UserRole` / `Permission` | 用户账户、角色与权限模型 |
+| `ViewNames` / `RegionNames` | 视图名称与 Prism 区域名称常量 |
+| `DeviceStatusChangedEvent` / `MachineStatusChangedEvent` | Prism 事件总线事件 |
+
+### 3.4 `HangRuiBendApp.Modules.Bending`
+
+业务页面集中在此 Prism 模块中，通过 `BendingModule.RegisterTypes()` 注册导航视图。
+
+页面与功能：
+
+| 导航名称 | 视图 | ViewModel | 说明 |
+|---|---|---|---|
+| 运行总览 | `MachineDashboardView` | `MachineDashboardViewModel` | 设备状态、关键参数概览 |
+| 弯管参数 | `ProcessParametersView` | `ProcessParametersViewModel` | 管件参数、轨迹点、角度修正 |
+| 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 配方加载、编辑、保存 |
+| 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
+| 手动控制 | `ManualControlView` | `ManualControlViewModel` | 点动、夹紧、回零、停止等手动指令 |
+| 报警列表 | `AlarmListView` | `AlarmListViewModel` | 当前与历史报警简表 |
+| IO 监控 | `IoMonitorView` | `IoMonitorViewModel` | 全量点位按组监控 |
+| 轴状态 | `AxisMonitorView` | `AxisMonitorViewModel` | 伺服轴位置与速度 |
+| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 统计卡片、筛选、确认、审计列、清理历史 |
+| 报警统计 | `AlarmStatisticsView` | `AlarmStatisticsViewModel` | 时段 KPI、MTTR、MTBF、代码/区域频次分布 |
+| 历史趋势 | `TrendViewerView` | `TrendViewerViewModel` | 点位历史曲线查询与回放 |
+| 分系统监控 | `SubsystemMonitorView` | `SubsystemMonitorViewModel` | 上料/弯曲/测量/平台分组实时监控 |
+| 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警报表与历史报表 CSV 导出 |
+| 用户管理 | `UserManagementView` | `UserManagementViewModel` | 账户新增、编辑、删除、角色、启用状态 |
+| 通信诊断 | `CommunicationDiagnosticsView` | `CommunicationDiagnosticsViewModel` | 连接/断开、开始/停止采集、点位实时值 |
+| 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 语言切换、PLC 参数、存储管理、操作日志、离线模拟 |
+| 功率监测 | `FunctionPageView` | `FunctionPageViewModel` | 通用指标页面（预留/示例） |
+
+其他窗口/控件：
+
+- `LoginWindow`：登录对话框
+- `MoldRadiusDialog`：弯模半径录入
+- `AngleCorrectionWindow`：角度修正
+- `RemoteControlView`：左侧导航区域
+- `BendingNavigationView`：顶部页面导航
+
+### 3.5 `HangRuiBendApp.Visualization`
+
+- `BendSimulationView` / `BendSimulationViewModel`
+- 基于 HelixToolkit 的三维折弯场景
+- 根据 `TubePathCalculator` 输出生成圆管中心线点集
+- 同步推弯模具、送料滚轮、接料台与折弯进度
+
+### 3.6 `HangRuiBendApp`（启动项目）
+
+- `App.xaml.cs`：注册所有服务与模块、初始化本地化管理器、创建主窗口、全局异常处理
+- `MainWindow.xaml` / `MainWindowViewModel`：顶部设备状态条、登录/注销、模式选择、总数量、实时报警弹窗、导航区域承载
+- `Services/LoginDialogService.cs`、`MoldRadiusDialogService.cs`：对话框服务
+
+### 3.7 `HangRuiBendApp.Localization`
+
+| 组件 | 职责 |
+|---|---|
+| `ILocalizationService` / `LocalizationService` | 管理当前语言、加载内嵌英文词典与动态模板、持久化 `ui-settings.json`、同步区域文化 |
+| `LocalizationManager` | 全局 WPF 文本翻译管理器：跟踪控件文本属性、捕获动态绑定文本、处理窗口与下拉弹出层并支持实时切换 |
+| `LanguageOption` | 语言选项（`zh-CN` 中文、`en-US` English） |
+| `Translations/en-US.json` | 中译英精确词典、动态文本模板与技术词汇表 |
+
+翻译策略：
+
+- 精确词典优先，覆盖静态页面文字、状态消息、报警/角色/点位/分组名称等
+- 动态文本模板支持带变量的状态、日志、连接、报警与提示消息
+- 技术词汇表对未逐条收录的点位名称做兜底翻译
+- 切换语言时无需重启，当前已加载界面、动态文本与下拉弹出层立即刷新
+- 语言设置保存在运行目录 `ui-settings.json`，下次启动自动恢复
+
+---
+
+## 4. 关键业务流程
+
+### 4.1 程序启动
+
+```
+App.OnStartup
+→ RegisterTypes 注册通信/认证/报警/历史/报表/模拟服务
+→ ConfigureModuleCatalog 加载 BendingModule
+→ CreateShell 创建 MainWindow 并注入 MainWindowViewModel
+→ 实例化 IAlarmService 与 HistoryBridge
+→ BendingModule.OnInitialized 注册导航区域并默认打开“运行总览”
+```
+
+### 4.2 PLC → 状态 → 报警/历史
+
+```
+PlcService 周期采集
+→ TagsUpdated
+→ MachineStateService.UpdateFromTags
+  ├─ 急停/系统故障/限位越限 → Fault
+  ├─ 循环使能 → Running
+  ├─ 伺服使能 → Ready
+  └─ 其他 → Idle
+→ AlarmService 监听 StateChanged，产生/恢复活动报警并归档
+→ MainWindowViewModel 弹窗提醒新报警
+→ HistoryBridge 写入历史采样点
+→ 各页面刷新
+```
+
+### 4.3 报警处理与统计
+
+- 报警级别：`Info` / `Warning` / `Fault`
+- 报警历史按天写入 `logs/alarms/alarms-yyyyMMdd.json`
+- `Acknowledge` 记录确认时间与确认人并写入操作日志
+- 新报警弹窗：
+  - 故障级保持显示，需手动确认或关闭
+  - 非故障级 10 秒自动关闭
+- 启动时会把历史文件中的残留活动报警纳入初始化列表，但不会对历史残留弹窗
+- 设备从断开/故障进入正常状态时，残留活动报警自动标记恢复
+- 报警统计页基于历史归档计算 MTTR（已恢复报警平均恢复时长）与 MTBF 近似值（相邻故障级报警平均间隔）
+
+### 4.4 离线模拟
+
+`SimulationService` 在无 PLC 连接时每秒生成模拟点位：
+
+| 场景 | 行为 |
+|---|---|
+| 正常运行 | 生成正常工艺数据，满足限位条件，不触发报警 |
+| 急停报警 | 触发 `E-STOP` 故障报警 |
+| 系统故障 | 触发故障代码 `6`（伺服故障）报警 |
+| 恢复正常 | 恢复正常状态，活动报警恢复 |
+
+- 模拟数据同时写入设备状态与历史服务
+- PLC 已连接时拒绝启动/自动停止模拟
+- 系统设置页提供场景选择与启停控制
+
+### 4.5 用户与权限
+
+- 用户文件：运行目录 `users.json`
+- 首次启动自动生成默认账户：`operator` / `engineer` / `admin`，默认密码 `123456`
+- 角色：操作员、工程师、管理员
+- 权限通过 `Permission` 控制，例如：
+  - `AlarmAcknowledge`：报警确认
+  - `SystemSettings`：系统设置
+  - `ManageUsers`：用户管理
+  - 历史/报表/写点位等权限
+- 禁止删除当前登录用户和最后一个管理员
+- 禁用账号不能登录
+
+### 4.6 界面语言切换
+
+- “系统设置 → 语言 → 界面语言”支持选择 `中文` 或 `English`
+- 切换后立即生效：
+  - 主窗口标题、状态条与顶部导航
+  - 当前页面及后续打开的所有页面
+  - 动态状态消息、报警弹窗、操作日志、表格/按钮/下拉选项
+- 语言选择持久化到运行目录 `ui-settings.json`，重启后保持
+- 英文模式下同步将区域文化切换为 `en-US`，日期控件等系统文本同步显示英文
+
+### 4.7 数据与日志文件
+
+| 文件/目录 | 位置（相对运行目录） | 说明 |
+|---|---|---|
+| 运行点位 | `plctags.json` | 30 个折弯相关点位与默认连接参数 |
+| 全部点位库 | `taglibrary/tags.all.json` | 1309 个点位 |
+| 点位分组 | `taglibrary/groups.json` | 29 个分组 |
+| 连接参数 | `taglibrary/connections.json` | PLC 连接配置，可在系统设置保存 |
+| 限位参数 | `limits.json` | 压力/行程/角度限位 |
+| 配方 | `recipes.json` | 运行时由配方服务加载/生成 |
+| 用户 | `users.json` | 用户账户与角色 |
+| 界面语言设置 | `ui-settings.json` | 当前语言（`zh-CN` / `en-US`） |
+| 操作日志 | `logs/operation.log` | 审计日志 |
+| 报警归档 | `logs/alarms/alarms-yyyyMMdd.json` | 按天分片 |
+| 历史数据 | `logs/history/history-yyyyMMdd.json` | 按天分片 |
+| 崩溃日志 | `logs/crash.log` | 未处理异常 |
+| 报表输出 | `reports/*.csv` | UTF-8 BOM CSV |
+
+---
+
+## 5. 构建与运行
+
+### 5.1 环境要求
+
+- .NET 10 SDK
+- Windows（WPF 项目）
+- 可选：Visual Studio 2022+ 或 JetBrains Rider
+
+### 5.2 构建
+
+```powershell
+dotnet build HangRuiWpfSolution2.slnx
+```
+
+### 5.3 运行
+
+```powershell
+dotnet run --project HangRuiBendApp/HangRuiBendApp.csproj
+```
+
+或直接运行：
+
+```
+HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
+```
+
+### 5.4 无 PLC 演示流程
+
+1. 启动应用，使用默认账户登录（如 `admin` / `123456`）
+2. 进入“系统设置”
+3. 在“离线模拟”选择场景并点击“启动模拟”
+4. 切换到“运行总览 / 报警中心 / 报警统计 / 历史趋势 / 分系统监控”查看联动效果
+5. 选择“急停报警”或“系统故障”可触发报警弹窗与归档
+6. 选择“恢复正常”或停止模拟结束演练
+
+---
+
+## 6. 配置说明
+
+### 6.1 PLC 连接参数
+
+`taglibrary/connections.json` 关键字段：
+
+| 字段 | 默认值 | 说明 |
+|---|---|---|
+| `ip` | `192.168.0.1` | PLC IP，现场需确认 |
+| `cpuType` | `S71500` | 支持 S7200 / S7200Smart / S7300 / S7400 / S71200 / S71500 |
+| `rack` / `slot` | `0` / `1` | 机架/槽位 |
+| `port` | `102` | ISO-TCP 端口 |
+| `pollIntervalMs` | 500 | 周期采集间隔 |
+| `readTimeoutMs` / `writeTimeoutMs` | 2000 | 读写超时 |
+| `autoReconnect` | `true` | 断线自动重连 |
+| `reconnectBaseDelayMs` / `reconnectMaxDelayMs` | 1000 / 30000 | 重连退避范围 |
+| `sourceConnectionName` / `remark` | — | 原始连接名与备注，保存时保留 |
+
+### 6.2 限位参数
+
+`limits.json` 默认值：
+
+| 参数 | 值 |
+|---|---|
+| `maxPressure` | 25 MPa |
+| `maxY1Position` | 500 mm |
+| `maxXPosition` | 1200 mm |
+| `maxBendAngle` | 180° |
+| `maxAngleDeviation` | 10° |
+
+### 6.3 点位库现状
+
+- `plctags.json`：30 点，供当前运行采集、状态判定、报警与趋势使用
+- `taglibrary/tags.all.json`：1309 点全量资产库
+- `taglibrary/groups.json`：29 个分组，包含 P2IO表、P1IO表、固定平台、电棍筒、上料气缸控制、XYB气缸、弯曲数值、使能、测量反馈等
+- `tools/Import-TagLibrary.ps1`：从原始表格导入生成点位资产库
+
+### 6.4 界面语言配置
+
+运行目录 `ui-settings.json` 示例：
+
+```json
+{
+  "Language": "en-US"
+}
+```
+
+- `zh-CN`：中文界面（默认）
+- `en-US`：英文界面
+- 也可以直接在“系统设置 → 界面语言”中切换，无需手工修改文件
+
+---
+
+## 7. 验证方式
+
+当前项目主要通过以下方式验证：
+
+1. 编译检查：`dotnet build HangRuiWpfSolution2.slnx`，要求 0 警告 0 错误
+2. 启动检查：确认主窗口正常创建、无异常退出、崩溃日志未新增
+3. UI 自动化导航检查：使用 Windows UI Automation 点击导航项，确认页面可正常打开
+4. 业务联动检查：
+   - 离线模拟正常运行不误报
+   - 急停场景触发 `Fault Alarm · E-STOP`（英文）/ `故障报警 · E-STOP`（中文）弹窗
+   - 历史数据文件生成
+   - 报警统计页面显示统计范围、MTTR/MTBF 与分布表格
+5. 多语言检查：
+   - 系统设置切换中英文立即生效并写入 `ui-settings.json`
+   - 全部 17 个页面在英文模式下无中文残留
+   - 下拉选项、报警弹窗、模拟状态消息与操作日志同步翻译
+   - 切回中文后全部界面恢复中文
+6. 后续可补充单元测试与模拟场景自动化回归
+
+---
+
+## 8. 当前假设与待办
+
+### 待现场确认
+
+- 真实 PLC 的 IP、CPU 型号、机架/槽位、端口
+- 运行点位 30 点的地址、类型、读写属性与工程量换算
+- 限位值（压力/行程/角度/偏差）
+- 故障码表含义
+- 折弯流程真实时序与机构动作
+- 全量 1309 点接入与分组核对
+
+### 尚未实现/后续可做
+
+- 深色/浅色主题切换
+- 报警提示音开关与音量配置
+- 更细粒度的画面级权限与危险操作二次确认
+- PLC 写入安全策略与写操作审计完善
+- 阶段 4 现场联调：真实 PLC 连接、全量点位核对、读写测试、趋势与报警联动验证
+- 生产/设备类扩展报表模板
+- 导出 CSV 报表内容按当前语言输出（当前页面与运行界面已支持中英文）
+
+---
+
+## 9. 相关文档
+
+| 文档 | 内容 |
+|---|---|
+| `docs/替代WinCC总体规划.md` | 替代 WinCC 的总体目标、阶段规划与技术选型 |
+| `docs/架构说明.md` | 面向新人的分层说明与关键调用链 |
+| `docs/需求与假设.md` | 点位、连接参数、限位、故障码、流程与几何假设 |
+| `docs/真实点位表分析.md` | 真实点位表结构与分组分析 |
+| `docs/联调检查表.md` | 现场联调核对清单与试弯记录 |
+
+---
+
+## 10. 文档同步规则
+
+每次对项目进行以下变更时，必须同步更新本 `README.md` 与相关 `docs/*.md`：
+
+- 新增或修改功能页面、导航入口、服务接口与实现
+- 调整项目结构、依赖包、目标框架
+- 新增或修改配置文件、数据文件、日志目录
+- 调整权限、报警、历史、报表、模拟等业务规则
+- 修复影响使用方式或已知限制的问题
+- 新增验证方式、部署说明或现场联调结论
+
+更新时请保持“实现与文档一致”，并在必要时更新文档顶部的更新时间。

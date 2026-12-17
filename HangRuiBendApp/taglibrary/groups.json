@@ -1,0 +1,234 @@
+[
+    {
+        "name":  "P2IO表",
+        "count":  304,
+        "bitCount":  304,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  304
+    },
+    {
+        "name":  "Ungrouped",
+        "count":  138,
+        "bitCount":  138,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  138
+    },
+    {
+        "name":  "固定平台",
+        "count":  119,
+        "bitCount":  117,
+        "realCount":  0,
+        "intCount":  2,
+        "writeCount":  119
+    },
+    {
+        "name":  "电棍筒",
+        "count":  103,
+        "bitCount":  68,
+        "realCount":  0,
+        "intCount":  35,
+        "writeCount":  103
+    },
+    {
+        "name":  "P1IO表",
+        "count":  102,
+        "bitCount":  102,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  102
+    },
+    {
+        "name":  "测量气缸控制",
+        "count":  81,
+        "bitCount":  81,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  81
+    },
+    {
+        "name":  "上料气缸控制",
+        "count":  75,
+        "bitCount":  75,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  75
+    },
+    {
+        "name":  "弯管机半弯支撑手动控制反馈",
+        "count":  66,
+        "bitCount":  48,
+        "realCount":  18,
+        "intCount":  0,
+        "writeCount":  66
+    },
+    {
+        "name":  "XYB气缸",
+        "count":  51,
+        "bitCount":  39,
+        "realCount":  12,
+        "intCount":  0,
+        "writeCount":  51
+    },
+    {
+        "name":  "U1-1",
+        "count":  42,
+        "bitCount":  42,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  42
+    },
+    {
+        "name":  "U1",
+        "count":  29,
+        "bitCount":  29,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  29
+    },
+    {
+        "name":  "操作信号",
+        "count":  27,
+        "bitCount":  23,
+        "realCount":  2,
+        "intCount":  2,
+        "writeCount":  27
+    },
+    {
+        "name":  "大升降平台伺服",
+        "count":  27,
+        "bitCount":  21,
+        "realCount":  6,
+        "intCount":  0,
+        "writeCount":  27
+    },
+    {
+        "name":  "大升降平台",
+        "count":  24,
+        "bitCount":  24,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  24
+    },
+    {
+        "name":  "弯曲数值",
+        "count":  21,
+        "bitCount":  null,
+        "realCount":  20,
+        "intCount":  0,
+        "writeCount":  21
+    },
+    {
+        "name":  "使能",
+        "count":  20,
+        "bitCount":  20,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  20
+    },
+    {
+        "name":  "V型定位伺服",
+        "count":  18,
+        "bitCount":  12,
+        "realCount":  6,
+        "intCount":  0,
+        "writeCount":  18
+    },
+    {
+        "name":  "原点信号",
+        "count":  10,
+        "bitCount":  10,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  10
+    },
+    {
+        "name":  "PAC3220",
+        "count":  9,
+        "bitCount":  0,
+        "realCount":  9,
+        "intCount":  0,
+        "writeCount":  9
+    },
+    {
+        "name":  "弯管机原点设定",
+        "count":  7,
+        "bitCount":  7,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  7
+    },
+    {
+        "name":  "小升降平台",
+        "count":  7,
+        "bitCount":  7,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  7
+    },
+    {
+        "name":  "编码器",
+        "count":  6,
+        "bitCount":  4,
+        "realCount":  2,
+        "intCount":  0,
+        "writeCount":  6
+    },
+    {
+        "name":  "弯曲后私服手动控制反馈",
+        "count":  5,
+        "bitCount":  3,
+        "realCount":  2,
+        "intCount":  0,
+        "writeCount":  5
+    },
+    {
+        "name":  "测量伺服手动控制反馈",
+        "count":  5,
+        "bitCount":  3,
+        "realCount":  2,
+        "intCount":  0,
+        "writeCount":  5
+    },
+    {
+        "name":  "测量反馈",
+        "count":  4,
+        "bitCount":  2,
+        "realCount":  2,
+        "intCount":  0,
+        "writeCount":  4
+    },
+    {
+        "name":  "助推轴",
+        "count":  3,
+        "bitCount":  0,
+        "realCount":  3,
+        "intCount":  0,
+        "writeCount":  3
+    },
+    {
+        "name":  "弯管机速度位置",
+        "count":  3,
+        "bitCount":  null,
+        "realCount":  2,
+        "intCount":  0,
+        "writeCount":  3
+    },
+    {
+        "name":  "左右横移",
+        "count":  2,
+        "bitCount":  2,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  2
+    },
+    {
+        "name":  "任务",
+        "count":  1,
+        "bitCount":  null,
+        "realCount":  0,
+        "intCount":  0,
+        "writeCount":  null
+    }
+]

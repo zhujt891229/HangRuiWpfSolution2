@@ -33,4 +33,36 @@ public interface IAuthService
     /// <param name="permission">待判断的权限。</param>
     /// <returns>具备权限返回 true，否则返回 false。</returns>
     bool HasPermission(Permission permission);
+
+    /// <summary>判断当前用户是否有权限访问指定视图。</summary>
+    /// <param name="viewName">视图名称。</param>
+    /// <returns>允许访问返回 true。</returns>
+    bool CanAccessView(string viewName);
+
+    /// <summary>判断当前用户是否有权限写入指定点位。</summary>
+    /// <param name="rule">点位写权限规则。</param>
+    /// <returns>允许写入返回 true。</returns>
+    bool CanWriteTag(TagPermissionRule rule);
+
+    /// <summary>全部用户账户（只读快照）。</summary>
+    IReadOnlyList<UserAccount> Users { get; }
+
+    /// <summary>用户列表变化时触发的事件。</summary>
+    event EventHandler? UsersChanged;
+
+    /// <summary>新增用户账户。</summary>
+    /// <param name="account">待新增账户。</param>
+    /// <returns>新增成功返回 true；登录名重复或无效返回 false。</returns>
+    bool AddUser(UserAccount account);
+
+    /// <summary>更新已有用户账户。</summary>
+    /// <param name="originalUserName">原登录名，用于定位账户。</param>
+    /// <param name="account">更新后的账户信息。</param>
+    /// <returns>更新成功返回 true。</returns>
+    bool UpdateUser(string originalUserName, UserAccount account);
+
+    /// <summary>删除指定用户账户。</summary>
+    /// <param name="userName">登录名。</param>
+    /// <returns>删除成功返回 true；不允许删除当前登录用户时返回 false。</returns>
+    bool DeleteUser(string userName);
 }

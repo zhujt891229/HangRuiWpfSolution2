@@ -20,6 +20,7 @@
     <ProjectReference Include="..\HangRuiBendApp.Communication\HangRuiBendApp.Communication.csproj" />
     <ProjectReference Include="..\HangRuiBendApp.Core\HangRuiBendApp.Core.csproj" />
     <ProjectReference Include="..\HangRuiBendApp.Infrastructure\HangRuiBendApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\HangRuiBendApp.Localization\HangRuiBendApp.Localization.csproj" />
     <ProjectReference Include="..\HangRuiBendApp.Visualization\HangRuiBendApp.Visualization.csproj" />
   </ItemGroup>
 

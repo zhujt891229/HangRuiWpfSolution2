@@ -31,4 +31,28 @@ public static class ViewNames
 
     /// <summary>折弯 3D 演示页。</summary>
     public const string BendSimulation = "BendSimulationView";
+
+    /// <summary>IO 点位监控页（全功能上位机示例画面）。</summary>
+    public const string IoMonitor = "IoMonitorView";
+
+    /// <summary>轴状态监控页（全功能上位机示例画面）。</summary>
+    public const string AxisMonitor = "AxisMonitorView";
+
+    /// <summary>报警中心页（全功能上位机示例画面）。</summary>
+    public const string AlarmCenter = "AlarmCenterView";
+
+    /// <summary>历史趋势页。</summary>
+    public const string TrendViewer = "TrendViewerView";
+
+    /// <summary>分系统监控页（上料/弯曲/测量/平台）。</summary>
+    public const string SubsystemMonitor = "SubsystemMonitorView";
+
+    /// <summary>报表中心页。</summary>
+    public const string ReportCenter = "ReportCenterView";
+
+    /// <summary>用户管理页。</summary>
+    public const string UserManagement = "UserManagementView";
+
+    /// <summary>报警统计页。</summary>
+    public const string AlarmStatistics = "AlarmStatisticsView";
 }
