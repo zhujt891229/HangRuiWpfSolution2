@@ -22,4 +22,9 @@ public interface IReportService
     /// <param name="to">结束时间。</param>
     /// <returns>导出结果。</returns>
     ReportExportResult ExportHistoryReport(DateTime from, DateTime to);
+
+    /// <summary>导出当前工序阶段耗时报表。</summary>
+    /// <param name="records">阶段停留记录。</param>
+    /// <returns>导出结果。</returns>
+    ReportExportResult ExportProductionStageReport(IReadOnlyList<ProductionStageRecord> records);
 }

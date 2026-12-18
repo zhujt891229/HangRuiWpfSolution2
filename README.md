@@ -4,7 +4,7 @@
 >
 > 当前技术栈：WPF（.NET 10）+ Prism 9（DryIoc）+ S7.Net Plus + HelixToolkit.WPF。
 >
-> 文档更新时间：2026-12-17
+> 文档更新时间：2026-12-18
 >
 > **文档维护约定：每次新增/修改功能、页面、配置、数据文件或依赖后，必须同步更新本文件，并视情况更新 `docs/` 下的相关文档。**
 
@@ -30,9 +30,10 @@
 - 设备总览、弯管参数、配方管理、3D 折弯演示、手动控制
 - 报警列表、报警中心（实时/历史查询、确认审计、清理历史）
 - 报警统计（时段 KPI、MTTR、MTBF、按代码/区域频次分布）
+- 整机工序状态模型：按 PLC 反馈推断上料至下料的当前阶段，记录节拍、完成数量与阶段历史
 - 历史数据采集、历史趋势查询与曲线
 - 分系统监控（上料/弯曲/测量/平台）
-- 报表中心（报警报表、历史数据 CSV 导出）
+- 报表中心（报警报表、历史数据 CSV 导出）与生产流程页阶段耗时报表导出
 - 用户管理与细粒度权限控制
 - 配方推弯补偿：新建配方时按实测 `D1/D2/L/R` 计算角度补偿与额外推折长度，并随配方持久化，修改关键参数后自动失效重算
 - 系统设置（PLC 参数、存储统计与清理、操作日志、离线模拟、界面语言）
@@ -103,8 +104,9 @@ HangRuiWpfSolution2/
 | `MachineStateService` | 根据点位读数判定设备状态（运行/待机/就绪/故障/断开），校验压力、行程、角度限位 |
 | `AlarmService` | 活动报警、历史报警、按天归档、确认审计、启动对账 |
 | `JsonHistoryService` | 按天 JSON 分片保存历史采样点，支持单点/全量查询、清理过期文件 |
-| `CsvReportService` | 导出报警报表与历史数据 CSV |
+| `CsvReportService` | 导出报警、历史数据与工序阶段耗时 CSV 报表 |
 | `SimulationService` | 离线模拟数据源，驱动设备状态、报警与历史 |
+| `ProductionFlowService` / `IProductionFlowService` | 根据 PLC 反馈推断整机工序阶段，记录生产节拍、完成数量与阶段历史 |
 | `JsonRecipeService` / `IRecipeService` | 配方 JSON 加载与保存（含推弯补偿输入与结果） |
 | `BendCompensationService` / `IBendCompensationService` | 按 Δθ = atan((D2−D1)/L)、ΔL = R×Δθ 计算推弯角度补偿与额外推折长度 |
 | `TubePathCalculator` / `ITubePathCalculator` | 根据配方和进度计算圆管折弯中心线路径 |
@@ -132,6 +134,7 @@ HangRuiWpfSolution2/
 | 导航名称 | 视图 | ViewModel | 说明 |
 |---|---|---|---|
 | 运行总览 | `MachineDashboardView` | `MachineDashboardViewModel` | 设备状态、关键参数概览 |
+| 生产流程 | `ProductionFlowView` | `ProductionFlowViewModel` | 上料至下料工序状态、节拍、激活信号、阶段历史与阶段耗时报表导出 |
 | 弯管参数 | `ProcessParametersView` | `ProcessParametersViewModel` | 管件参数、轨迹点、角度修正 |
 | 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 配方加载、编辑、保存、推弯补偿计算与保存校验 |
 | 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
@@ -153,7 +156,7 @@ HangRuiWpfSolution2/
 
 - `LoginWindow`：登录对话框
 - `MoldRadiusDialog`：弯模半径录入
-- `AngleCorrectionWindow`：角度修正
+- `AngleCorrectionWindow`：角度修正；U 型示意图含 D1、D2 水平双向箭头与 L 竖直双向箭头，用于对照测量输入
 - `RemoteControlView`：左侧导航区域
 - `BendingNavigationView`：顶部页面导航
 
@@ -307,6 +310,22 @@ PlcService 周期采集
 | 崩溃日志 | `logs/crash.log` | 未处理异常 |
 | 报表输出 | `reports/*.csv` | UTF-8 BOM CSV |
 
+### 4.9 整机生产流程（现场观察，待确认）
+
+根据现场观察，完整生产节拍为：
+
+1. 工人将若干长金属管放上有轻微坡度的上料台，管料下滚并自动排成平行的一根根。
+2. 抬升机由电磁阀控制多个气缸同时上升，抬起一根管料并滚落到等料台。
+3. 等料台二次抬升，将管料送至送料台。
+4. 芯棒机将芯棒插入管料内部，起支撑作用，防止折弯过程中严重变形。
+5. 送料台将管料待折弯部分送到折弯机并校准定位。
+6. 折弯工艺由 PLC 电气工程师写在 PLC 中；上位机主要下发开始指令并检测反馈信息。
+7. 折弯过程中半弯支撑平台和摆臂托举平台同步托举管料，防止重力下垂变形。
+8. 折弯完成后，接料平台移动到折弯机正前方；夹具松开，送料平台继续送出剩余物料。
+9. 接料平台接住成品管并横向移动到下料区。
+
+当前程序仍保留“送料 → 抵料 → 折弯 → 回退”的 3D 折弯演示；同时已新增只读的整机工序状态模型、服务和“生产流程”监控页面，可根据 PLC 反馈显示上料至下料的当前阶段、节拍、激活信号与阶段历史。该服务不控制机构。原则是：**PLC 主控自动工序，上位机负责参数/配方下发、有限指令、状态反馈显示、报警归档、历史与报表**。详细流程、待确认点和检查项见 `docs/需求与假设.md` 与 `docs/联调检查表.md`。
+
 ---
 
 ## 5. 构建与运行
@@ -343,6 +362,25 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
 4. 切换到“运行总览 / 报警中心 / 报警统计 / 历史趋势 / 分系统监控”查看联动效果
 5. 选择“急停报警”或“系统故障”可触发报警弹窗与归档
 6. 选择“恢复正常”或停止模拟结束演练
+
+### 5.5 现场部署
+
+正式部署到工控机时，建议使用 Release 发布包，并部署到可读写目录（如 `C:\HangRuiBendApp\`）：
+
+```powershell
+dotnet publish HangRuiBendApp/HangRuiBendApp.csproj `
+  -c Release `
+  -r win-x64 `
+  --self-contained false `
+  -o C:\Deploy\HangRuiBendApp
+```
+
+目标机需要安装 .NET 10 Desktop Runtime。发布包应包含 `HangRuiBendApp.exe`、依赖 DLL、`plctags.json`、`limits.json` 与 `taglibrary/*.json`。
+
+现场配置文件、PLC 参数、用户权限、配方、备份升级和上线验收清单详见：
+
+- `docs/现场部署说明.md`
+- `docs/联调检查表.md`
 
 ---
 
@@ -440,7 +478,7 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
    - 报警统计页面显示统计范围、MTTR/MTBF 与分布表格
 5. 多语言检查：
    - 系统设置切换中英文立即生效并写入 `ui-settings.json`
-   - 全部 17 个页面在英文模式下无中文残留
+   - 全部 18 个页面在英文模式下无中文残留
    - 下拉选项、报警弹窗、模拟状态消息与操作日志同步翻译
    - 切回中文后全部界面恢复中文
 6. 推弯补偿检查：
@@ -449,7 +487,15 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
    - 结果写入 `recipes.json` 的配方字段与选中工步 `Compensation`
    - 修改 `D2` 后补偿自动失效并要求重新计算
    - 英文界面下补偿界面、计算消息无中文残留
-7. 后续可补充单元测试与模拟场景自动化回归
+7. 工序状态检查：
+   - “生产流程”页面可正常导航打开
+   - 未收到候选点位时阶段为“未知”
+   - `循环使能` / `模弯激活` 等反馈激活时进入“折弯执行”
+   - `支撑跟随` 激活时保留折弯阶段并记录支撑信号
+   - 生产数量增加且无活动信号时进入“单件完成”
+   - 新一轮上料信号进入“上料排料”，急停进入“故障暂停”
+   - “导出阶段报表”生成 `reports/production-stage-report-*.csv`
+8. 后续可补充单元测试与模拟场景自动化回归
 
 ---
 
@@ -469,6 +515,7 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
 - 深色/浅色主题切换
 - 报警提示音开关与音量配置
 - 更细粒度的画面级权限与危险操作二次确认
+- 有限指令下发与阶段耗时报表（工序状态模型和监控画面已实现，待点位与控制边界确认）
 - PLC 写入安全策略与写操作审计完善
 - 阶段 4 现场联调：真实 PLC 连接、全量点位核对、读写测试、趋势与报警联动验证
 - 生产/设备类扩展报表模板
@@ -482,9 +529,10 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
 |---|---|
 | `docs/替代WinCC总体规划.md` | 替代 WinCC 的总体目标、阶段规划与技术选型 |
 | `docs/架构说明.md` | 面向新人的分层说明与关键调用链 |
-| `docs/需求与假设.md` | 点位、连接参数、限位、故障码、流程与几何假设 |
+| `docs/需求与假设.md` | 点位、连接参数、限位、故障码、完整工序、推弯补偿与几何假设 |
 | `docs/真实点位表分析.md` | 真实点位表结构与分组分析 |
-| `docs/联调检查表.md` | 现场联调核对清单与试弯记录 |
+| `docs/联调检查表.md` | 现场联调核对清单、整机工序核对与试弯记录 |
+| `docs/现场部署说明.md` | Release 发布、工控机安装、配置、验收、备份升级与上线清单 |
 
 ---
 

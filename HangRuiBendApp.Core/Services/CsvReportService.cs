@@ -96,6 +96,38 @@ public sealed class CsvReportService : IReportService
         };
     }
 
+    /// <summary>导出当前工序阶段耗时报表。</summary>
+    /// <param name="records">阶段停留记录。</param>
+    /// <returns>导出结果。</returns>
+    public ReportExportResult ExportProductionStageReport(IReadOnlyList<ProductionStageRecord> records)
+    {
+        var stageRecords = records ?? Array.Empty<ProductionStageRecord>();
+        var lines = new List<string>
+        {
+            "序号,阶段,开始时间,结束时间,耗时(秒),是否完成"
+        };
+
+        for (var index = 0; index < stageRecords.Count; index++)
+        {
+            var record = stageRecords[index];
+            lines.Add(Join(
+                (index + 1).ToString(),
+                record.StageName,
+                record.StartedAt.ToString("yyyy-MM-dd HH:mm:ss"),
+                record.EndedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty,
+                record.Duration.TotalSeconds.ToString("F3"),
+                record.EndedAt is null ? "否" : "是"));
+        }
+
+        var path = WriteReport("production-stage-report", lines);
+        return new ReportExportResult
+        {
+            FilePath = path,
+            RowCount = stageRecords.Count,
+            Summary = $"工序阶段报表已生成：{stageRecords.Count} 条记录。"
+        };
+    }
+
     /// <summary>写入报表文件并返回文件路径。</summary>
     /// <param name="prefix">文件名前缀。</param>
     /// <param name="lines">CSV 行集合。</param>

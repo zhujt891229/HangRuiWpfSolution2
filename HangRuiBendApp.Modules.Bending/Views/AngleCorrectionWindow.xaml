@@ -5,10 +5,10 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Correction de l'angle"
-        Height="360"
-        Width="560"
-        MinHeight="320"
-        MinWidth="520"
+        Height="370"
+        Width="570"
+        MinHeight="330"
+        MinWidth="530"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize">
     <Grid Margin="16">
@@ -26,30 +26,39 @@
                 BorderBrush="#CBD5E1"
                 BorderThickness="1"
                 CornerRadius="4">
-            <Grid>
-                <Path Data="M 40,230 L 40,90 A 130,130 0 0 1 300,90 L 300,230"
+            <Canvas SnapsToDevicePixels="True">
+                <Path Data="M 50,250 L 50,130 A 120,120 0 0 1 290,130 L 290,250"
                       Stroke="#2563EB"
                       StrokeThickness="4"
                       Fill="Transparent" />
-                <TextBlock Text="L"
-                           HorizontalAlignment="Left"
-                           VerticalAlignment="Center"
-                           Margin="8,0,0,0"
-                           FontSize="15"
-                           Foreground="#0F172A" />
-                <TextBlock Text="D1"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Top"
-                           Margin="0,40,0,0"
+
+                <Path Data="M 80,150 L 260,150 M 80,150 L 92,144 M 80,150 L 92,156 M 260,150 L 248,144 M 260,150 L 248,156"
+                      Stroke="#64748B"
+                      StrokeThickness="1.5"
+                      Fill="Transparent" />
+                <TextBlock Canvas.Left="162" Canvas.Top="126"
+                           Text="D1"
                            FontSize="13"
-                           Foreground="#0F172A" />
-                <TextBlock Text="D2"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Top"
-                           Margin="0,116,0,0"
+                           Foreground="#475569" />
+
+                <Path Data="M 80,215 L 260,215 M 80,215 L 92,209 M 80,215 L 92,221 M 260,215 L 248,209 M 260,215 L 248,221"
+                      Stroke="#64748B"
+                      StrokeThickness="1.5"
+                      Fill="Transparent" />
+                <TextBlock Canvas.Left="162" Canvas.Top="191"
+                           Text="D2"
                            FontSize="13"
-                           Foreground="#0F172A" />
-            </Grid>
+                           Foreground="#475569" />
+
+                <Path Data="M 22,150 L 22,215 M 22,150 L 16,162 M 22,150 L 28,162 M 22,215 L 16,203 M 22,215 L 28,203"
+                      Stroke="#64748B"
+                      StrokeThickness="1.5"
+                      Fill="Transparent" />
+                <TextBlock Canvas.Left="2" Canvas.Top="176"
+                           Text="L"
+                           FontSize="13"
+                           Foreground="#475569" />
+            </Canvas>
         </Border>
 
         <StackPanel Grid.Column="1" Margin="16,8,0,0">

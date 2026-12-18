@@ -33,6 +33,7 @@ public sealed class BendingModule : IModule
     public void RegisterTypes(IContainerRegistry containerRegistry)
     {
         containerRegistry.RegisterForNavigation<MachineDashboardView, MachineDashboardViewModel>(ViewNames.MachineDashboard);
+        containerRegistry.RegisterForNavigation<ProductionFlowView, ProductionFlowViewModel>(ViewNames.ProductionFlow);
         containerRegistry.RegisterForNavigation<ProcessParametersView, ProcessParametersViewModel>(ViewNames.ProcessParameters);
         containerRegistry.RegisterForNavigation<RecipeManagementView, RecipeManagementViewModel>(ViewNames.RecipeManagement);
         containerRegistry.RegisterForNavigation<ManualControlView, ManualControlViewModel>(ViewNames.ManualControl);

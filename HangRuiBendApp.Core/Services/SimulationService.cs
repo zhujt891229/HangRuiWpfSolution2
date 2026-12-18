@@ -23,6 +23,7 @@ public sealed class SimulationService : ISimulationService
     public const string ScenarioRecovery = "恢复正常";
 
     private readonly IMachineStateService _machineStateService;
+    private readonly IProductionFlowService _productionFlowService;
     private readonly IHistoryService _historyService;
     private readonly IPlcService _plcService;
 
@@ -44,14 +45,17 @@ public sealed class SimulationService : ISimulationService
     /// <param name="machineStateService">设备状态服务。</param>
     /// <param name="historyService">历史数据服务。</param>
     /// <param name="plcService">PLC 通信服务，用于连接时自动停止模拟。</param>
+    /// <param name="productionFlowService">工序状态服务。</param>
     public SimulationService(
         IMachineStateService machineStateService,
         IHistoryService historyService,
-        IPlcService plcService)
+        IPlcService plcService,
+        IProductionFlowService productionFlowService)
     {
         _machineStateService = machineStateService;
         _historyService = historyService;
         _plcService = plcService;
+        _productionFlowService = productionFlowService;
     }
 
     /// <summary>模拟是否正在运行。</summary>
@@ -163,6 +167,7 @@ public sealed class SimulationService : ISimulationService
         };
 
         _machineStateService.UpdateFromTags(readings);
+        _productionFlowService.UpdateFromTags(readings);
 
         var points = new List<HistoryDataPoint>
         {

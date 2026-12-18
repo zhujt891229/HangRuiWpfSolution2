@@ -39,7 +39,7 @@ public sealed class BendCompensationService : IBendCompensationService
             return BendCompensationResult.Failure("D1 和 D2 必须大于 0。");
         }
 
-        // 对应工程师给出的补偿公式：ΔL = R * ArcFan((D2 - D1) / L)，
+        // 对应工程师给出的补偿公式：ΔL = R * ArcTan((D2 - D1) / L)，
         // 按竖直高度 L 的几何关系取反正切；小偏差时与反正弦结果一致。
         var ratio = (request.D2 - request.D1) / request.MeasurementSpan;
         var angleRadians = Math.Atan(ratio);

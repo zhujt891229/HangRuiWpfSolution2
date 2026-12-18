@@ -8,6 +8,9 @@ public static class ViewNames
     /// <summary>设备总览页。</summary>
     public const string MachineDashboard = "MachineDashboardView";
 
+    /// <summary>生产流程监控页。</summary>
+    public const string ProductionFlow = "ProductionFlowView";
+
     /// <summary>工艺参数页。</summary>
     public const string ProcessParameters = "ProcessParametersView";
 

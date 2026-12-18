@@ -32,6 +32,7 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         Items = new ObservableCollection<NavigationItem>
         {
             new("运行总览", "设备状态与实时数据", ViewNames.MachineDashboard, "运"),
+            new("生产流程", "上料至下料工序状态与节拍", ViewNames.ProductionFlow, "流"),
             new("弯管参数", "管件参数与轨迹点矫正", ViewNames.ProcessParameters, "管"),
             new("配方管理", "圆管配方与工序编辑", ViewNames.RecipeManagement, "配"),
             new("3D 视图", "圆管折弯成形实时展示", ViewNames.BendSimulation, "3D"),

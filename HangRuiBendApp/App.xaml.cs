@@ -72,6 +72,7 @@ public partial class App : PrismApplication
         containerRegistry.RegisterInstance<ILimitSettingsService>(
             new JsonLimitSettingsService(Path.Combine(AppContext.BaseDirectory, "limits.json")));
         containerRegistry.RegisterSingleton<IMachineStateService, MachineStateService>();
+        containerRegistry.RegisterSingleton<IProductionFlowService, ProductionFlowService>();
         containerRegistry.RegisterSingleton<IAlarmService>(provider => new AlarmService(
             provider.Resolve<IMachineStateService>(),
             Path.Combine(AppContext.BaseDirectory, "logs", "alarms"),

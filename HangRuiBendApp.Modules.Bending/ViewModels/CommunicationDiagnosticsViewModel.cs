@@ -20,6 +20,9 @@ public sealed class CommunicationDiagnosticsViewModel : BindableBase, IDestructi
     /// <summary>设备状态服务，用于把采集到的点位同步为设备状态。</summary>
     private readonly IMachineStateService _machineStateService;
 
+    /// <summary>工序状态服务，用于把采集到的点位同步为生产工序状态。</summary>
+    private readonly IProductionFlowService _productionFlowService;
+
     /// <summary>当前是否已连接 PLC。</summary>
     private bool _isConnected;
 
@@ -34,12 +37,15 @@ public sealed class CommunicationDiagnosticsViewModel : BindableBase, IDestructi
     /// </summary>
     /// <param name="plcService">PLC 通信服务。</param>
     /// <param name="machineStateService">设备状态服务。</param>
+    /// <param name="productionFlowService">工序状态服务。</param>
     public CommunicationDiagnosticsViewModel(
         IPlcService plcService,
-        IMachineStateService machineStateService)
+        IMachineStateService machineStateService,
+        IProductionFlowService productionFlowService)
     {
         _plcService = plcService;
         _machineStateService = machineStateService;
+        _productionFlowService = productionFlowService;
 
         var settings = _plcService.Settings;
         Ip = settings.Ip;
@@ -226,6 +232,7 @@ public sealed class CommunicationDiagnosticsViewModel : BindableBase, IDestructi
         }
 
         _machineStateService.UpdateFromTags(readings);
+        _productionFlowService.UpdateFromTags(readings);
     }
 
     /// <summary>刷新各命令的可用状态。</summary>
