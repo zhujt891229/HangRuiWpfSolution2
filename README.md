@@ -34,6 +34,7 @@
 - 分系统监控（上料/弯曲/测量/平台）
 - 报表中心（报警报表、历史数据 CSV 导出）
 - 用户管理与细粒度权限控制
+- 配方推弯补偿：新建配方时按实测 `D1/D2/L/R` 计算角度补偿与额外推折长度，并随配方持久化，修改关键参数后自动失效重算
 - 系统设置（PLC 参数、存储统计与清理、操作日志、离线模拟、界面语言）
 - 离线模拟数据源（正常运行/急停/系统故障/恢复正常）
 - 主窗口实时报警弹窗提醒（故障级手动处理、警告/提示级自动关闭）
@@ -104,7 +105,8 @@ HangRuiWpfSolution2/
 | `JsonHistoryService` | 按天 JSON 分片保存历史采样点，支持单点/全量查询、清理过期文件 |
 | `CsvReportService` | 导出报警报表与历史数据 CSV |
 | `SimulationService` | 离线模拟数据源，驱动设备状态、报警与历史 |
-| `JsonRecipeService` / `IRecipeService` | 配方 JSON 加载与保存 |
+| `JsonRecipeService` / `IRecipeService` | 配方 JSON 加载与保存（含推弯补偿输入与结果） |
+| `BendCompensationService` / `IBendCompensationService` | 按 Δθ = atan((D2−D1)/L)、ΔL = R×Δθ 计算推弯角度补偿与额外推折长度 |
 | `TubePathCalculator` / `ITubePathCalculator` | 根据配方和进度计算圆管折弯中心线路径 |
 | `JsonLimitSettingsService` | 限位参数读取 |
 | `FaultReasonMapper` | 故障代码到中文故障原因的映射 |
@@ -131,7 +133,7 @@ HangRuiWpfSolution2/
 |---|---|---|---|
 | 运行总览 | `MachineDashboardView` | `MachineDashboardViewModel` | 设备状态、关键参数概览 |
 | 弯管参数 | `ProcessParametersView` | `ProcessParametersViewModel` | 管件参数、轨迹点、角度修正 |
-| 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 配方加载、编辑、保存 |
+| 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 配方加载、编辑、保存、推弯补偿计算与保存校验 |
 | 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
 | 手动控制 | `ManualControlView` | `ManualControlViewModel` | 点动、夹紧、回零、停止等手动指令 |
 | 报警列表 | `AlarmListView` | `AlarmListViewModel` | 当前与历史报警简表 |
@@ -256,7 +258,28 @@ PlcService 周期采集
 - 禁止删除当前登录用户和最后一个管理员
 - 禁用账号不能登录
 
-### 4.6 界面语言切换
+### 4.6 推弯补偿标定与保存流程
+
+推弯模式折 U 型弯时，补偿只在**新建配方（或修改关键参数后的首件复标定）时计算一次**，结果存入配方，后续生产直接复用：
+
+1. 进入“配方管理”，点击“新建”创建空白配方。
+2. 填写管件参数并添加工步。
+3. 在“推弯补偿”区域：
+   - 弯曲模式选择“推弯”或“拉弯（模弯）”
+   - 推弯模式录入测量间距 `L`、实测跨度 `D1`、`D2`、弯曲半径 `R`
+   - 点击“计算补偿”
+4. 计算公式：
+   - 角度补偿：`Δθ = atan((D2 - D1) / L)`（弧度）
+   - 推弯补偿（额外推折长度）：`ΔL = R × Δθ`
+5. 计算结果：
+   - 角度补偿（°）、推弯补偿（mm）显示在界面
+   - 保存到配方字段：`BendMode`、`CompensationD1/D2`、`CompensationMeasurementSpan`、`CompensationBendRadius`、`CompensationAngleDegrees`、`PushStrokeCompensation`、`IsCompensationCalculated`、`CompensationCalculatedAt`
+   - 同时写入当前选中工步的 `Compensation`（额外推折长度）
+6. 点击“保存到本地”写入 `recipes.json`；推弯模式下未计算补偿时禁止保存配方。
+7. 修改弯曲模式、`D1/D2/L/R`、管径、壁厚或材料后，补偿结果自动标记为“未计算”并清零，必须重新计算后才能保存。
+8. 拉弯（模弯）模式不强制计算推弯补偿。
+
+### 4.7 界面语言切换
 
 - “系统设置 → 语言 → 界面语言”支持选择 `中文` 或 `English`
 - 切换后立即生效：
@@ -266,7 +289,7 @@ PlcService 周期采集
 - 语言选择持久化到运行目录 `ui-settings.json`，重启后保持
 - 英文模式下同步将区域文化切换为 `en-US`，日期控件等系统文本同步显示英文
 
-### 4.7 数据与日志文件
+### 4.8 数据与日志文件
 
 | 文件/目录 | 位置（相对运行目录） | 说明 |
 |---|---|---|
@@ -275,7 +298,7 @@ PlcService 周期采集
 | 点位分组 | `taglibrary/groups.json` | 29 个分组 |
 | 连接参数 | `taglibrary/connections.json` | PLC 连接配置，可在系统设置保存 |
 | 限位参数 | `limits.json` | 压力/行程/角度限位 |
-| 配方 | `recipes.json` | 运行时由配方服务加载/生成 |
+| 配方 | `recipes.json` | 配方、工步及推弯补偿输入/结果持久化 |
 | 用户 | `users.json` | 用户账户与角色 |
 | 界面语言设置 | `ui-settings.json` | 当前语言（`zh-CN` / `en-US`） |
 | 操作日志 | `logs/operation.log` | 审计日志 |
@@ -360,7 +383,34 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
 - `taglibrary/groups.json`：29 个分组，包含 P2IO表、P1IO表、固定平台、电棍筒、上料气缸控制、XYB气缸、弯曲数值、使能、测量反馈等
 - `tools/Import-TagLibrary.ps1`：从原始表格导入生成点位资产库
 
-### 6.4 界面语言配置
+### 6.4 推弯补偿配置与公式
+
+配方 JSON 中推弯补偿相关字段：
+
+| 字段 | 说明 |
+|---|---|
+| `BendMode` | 弯曲模式：`推弯` 或 `拉弯（模弯）` |
+| `CompensationD1` / `CompensationD2` | 两次实测跨度（mm） |
+| `CompensationMeasurementSpan` | 两次测量截面间距 `L`（mm） |
+| `CompensationBendRadius` | 弯曲半径 `R`（mm） |
+| `CompensationAngleDegrees` | 计算得到的角度补偿（°） |
+| `PushStrokeCompensation` | 计算得到的额外推折长度（mm） |
+| `IsCompensationCalculated` | 补偿结果是否有效 |
+| `CompensationCalculatedAt` | 最近一次补偿计算时间 |
+| `Steps[].Compensation` | 推弯模式下同步保存额外推折长度（mm） |
+
+计算公式（对应现场工程师给出的 `L = L' + R × ArcFan((D2 - D1) / L1)`）：
+
+```text
+Δθ = atan((D2 - D1) / L)          // 单位：弧度
+Δθ_deg = Δθ × 180 / π             // 单位：°
+ΔL = R × Δθ                       // 额外推折长度（mm）
+补偿后推弯行程 = 理论推弯行程 + ΔL
+```
+
+假设说明：`ArcFan` 按反正切 `atan` 实现；`R` 由使用者在配方中填写（弯模半径、中性层半径或中心高需按现场约定统一）；若现场确认 `ArcFan` 为 `asin` 或 `R` 另有定义，只需调整 `BendCompensationService`。
+
+### 6.5 界面语言配置
 
 运行目录 `ui-settings.json` 示例：
 
@@ -393,7 +443,13 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
    - 全部 17 个页面在英文模式下无中文残留
    - 下拉选项、报警弹窗、模拟状态消息与操作日志同步翻译
    - 切回中文后全部界面恢复中文
-6. 后续可补充单元测试与模拟场景自动化回归
+6. 推弯补偿检查：
+   - 新建配方未计算补偿时保存被阻止并提示
+   - 输入 `L=1000`、`D1=734.9`、`D2=735.2`、`R=417.75`，计算得到角度补偿 `0.0172°`、额外推折 `0.125 mm`
+   - 结果写入 `recipes.json` 的配方字段与选中工步 `Compensation`
+   - 修改 `D2` 后补偿自动失效并要求重新计算
+   - 英文界面下补偿界面、计算消息无中文残留
+7. 后续可补充单元测试与模拟场景自动化回归
 
 ---
 

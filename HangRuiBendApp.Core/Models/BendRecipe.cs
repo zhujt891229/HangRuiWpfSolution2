@@ -23,6 +23,33 @@ public sealed class BendRecipe : ObservableObject
     /// <summary>管料总长（mm）。</summary>
     private double _totalLength;
 
+    /// <summary>弯曲模式：推弯或拉弯（模弯）。</summary>
+    private string _bendMode = "推弯";
+
+    /// <summary>推弯补偿计算输入的第一次实测跨度 D1（mm）。</summary>
+    private double _compensationD1;
+
+    /// <summary>推弯补偿计算输入的第二次实测跨度 D2（mm）。</summary>
+    private double _compensationD2;
+
+    /// <summary>推弯补偿计算输入的测量间距 L（mm）。</summary>
+    private double _compensationMeasurementSpan;
+
+    /// <summary>推弯补偿计算输入的弯曲半径 R（mm）。</summary>
+    private double _compensationBendRadius;
+
+    /// <summary>计算得到的角度补偿（度）。</summary>
+    private double _compensationAngleDegrees;
+
+    /// <summary>计算得到的额外推折长度（mm）。</summary>
+    private double _pushStrokeCompensation;
+
+    /// <summary>当前配方补偿结果是否有效。</summary>
+    private bool _isCompensationCalculated;
+
+    /// <summary>最近一次补偿计算时间。</summary>
+    private DateTime? _compensationCalculatedAt;
+
     /// <summary>该配方包含的折弯工步集合。</summary>
     private List<BendProcessStep> _steps = new();
 
@@ -68,6 +95,69 @@ public sealed class BendRecipe : ObservableObject
         set => SetProperty(ref _totalLength, value);
     }
 
+    /// <summary>弯曲模式：推弯或拉弯（模弯）。</summary>
+    public string BendMode
+    {
+        get => _bendMode;
+        set => SetProperty(ref _bendMode, value);
+    }
+
+    /// <summary>推弯补偿计算输入的第一次实测跨度 D1（mm）。</summary>
+    public double CompensationD1
+    {
+        get => _compensationD1;
+        set => SetProperty(ref _compensationD1, value);
+    }
+
+    /// <summary>推弯补偿计算输入的第二次实测跨度 D2（mm）。</summary>
+    public double CompensationD2
+    {
+        get => _compensationD2;
+        set => SetProperty(ref _compensationD2, value);
+    }
+
+    /// <summary>推弯补偿计算输入的测量间距 L（mm）。</summary>
+    public double CompensationMeasurementSpan
+    {
+        get => _compensationMeasurementSpan;
+        set => SetProperty(ref _compensationMeasurementSpan, value);
+    }
+
+    /// <summary>推弯补偿计算输入的弯曲半径 R（mm）。</summary>
+    public double CompensationBendRadius
+    {
+        get => _compensationBendRadius;
+        set => SetProperty(ref _compensationBendRadius, value);
+    }
+
+    /// <summary>计算得到的角度补偿（度）。</summary>
+    public double CompensationAngleDegrees
+    {
+        get => _compensationAngleDegrees;
+        set => SetProperty(ref _compensationAngleDegrees, value);
+    }
+
+    /// <summary>计算得到的额外推折长度（mm）。</summary>
+    public double PushStrokeCompensation
+    {
+        get => _pushStrokeCompensation;
+        set => SetProperty(ref _pushStrokeCompensation, value);
+    }
+
+    /// <summary>当前配方补偿结果是否有效。</summary>
+    public bool IsCompensationCalculated
+    {
+        get => _isCompensationCalculated;
+        set => SetProperty(ref _isCompensationCalculated, value);
+    }
+
+    /// <summary>最近一次补偿计算时间。</summary>
+    public DateTime? CompensationCalculatedAt
+    {
+        get => _compensationCalculatedAt;
+        set => SetProperty(ref _compensationCalculatedAt, value);
+    }
+
     /// <summary>该配方包含的折弯工步集合。</summary>
     public List<BendProcessStep> Steps
     {
@@ -89,6 +179,15 @@ public sealed class BendRecipe : ObservableObject
             WallThickness = WallThickness,
             Material = Material,
             TotalLength = TotalLength,
+            BendMode = BendMode,
+            CompensationD1 = CompensationD1,
+            CompensationD2 = CompensationD2,
+            CompensationMeasurementSpan = CompensationMeasurementSpan,
+            CompensationBendRadius = CompensationBendRadius,
+            CompensationAngleDegrees = CompensationAngleDegrees,
+            PushStrokeCompensation = PushStrokeCompensation,
+            IsCompensationCalculated = IsCompensationCalculated,
+            CompensationCalculatedAt = CompensationCalculatedAt,
             Steps = Steps.Select(step => step.Clone()).ToList()
         };
     }

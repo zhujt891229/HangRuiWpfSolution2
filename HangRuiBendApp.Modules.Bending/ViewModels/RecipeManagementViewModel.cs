@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
 using HangRuiBendApp.Communication.Models;
 using HangRuiBendApp.Communication.Services;
@@ -30,8 +31,30 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     /// <summary>操作日志服务，用于记录配方操作历史。</summary>
     private readonly IOperationLogService _operationLogService;
 
+    /// <summary>推弯补偿计算服务。</summary>
+    private readonly IBendCompensationService _compensationService;
+
+    /// <summary>会触发推弯补偿结果失效的配方属性名集合。</summary>
+    private static readonly HashSet<string> CompensationInputPropertyNames = new(StringComparer.Ordinal)
+    {
+        nameof(BendRecipe.BendMode),
+        nameof(BendRecipe.CompensationD1),
+        nameof(BendRecipe.CompensationD2),
+        nameof(BendRecipe.CompensationMeasurementSpan),
+        nameof(BendRecipe.CompensationBendRadius),
+        nameof(BendRecipe.TubeDiameter),
+        nameof(BendRecipe.WallThickness),
+        nameof(BendRecipe.Material)
+    };
+
     /// <summary>本页面创建的全部命令，便于统一刷新可用状态。</summary>
     private readonly List<DelegateCommandBase> _commands = new();
+
+    /// <summary>是否正在由程序写入补偿结果，用于抑制输入变更导致的结果重置。</summary>
+    private bool _suppressCompensationReset;
+
+    /// <summary>推弯补偿计算状态文字。</summary>
+    private string _compensationStateText = "未计算";
 
     /// <summary>正在编辑的配方副本。</summary>
     private BendRecipe? _editing;
@@ -59,18 +82,21 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     /// <param name="machineStateService">设备状态服务。</param>
     /// <param name="authService">认证服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
+    /// <param name="compensationService">推弯补偿计算服务。</param>
     public RecipeManagementViewModel(
         IRecipeService recipeService,
         IPlcService plcService,
         IMachineStateService machineStateService,
         IAuthService authService,
-        IOperationLogService operationLogService)
+        IOperationLogService operationLogService,
+        IBendCompensationService compensationService)
     {
         _recipeService = recipeService;
         _plcService = plcService;
         _machineStateService = machineStateService;
         _authService = authService;
         _operationLogService = operationLogService;
+        _compensationService = compensationService;
         _snapshot = machineStateService.Current;
         _isConnected = plcService.IsConnected;
         _statusMessage = _isConnected
@@ -88,6 +114,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         RemoveStepCommand = Register(new DelegateCommand(RemoveStep, () => SelectedStep is not null));
         MoveStepUpCommand = Register(new DelegateCommand(() => MoveStep(-1), CanMoveStepUp));
         MoveStepDownCommand = Register(new DelegateCommand(() => MoveStep(1), CanMoveStepDown));
+        CalculateCompensationCommand = Register(new DelegateCommand(CalculateCompensation, CanCalculateCompensation));
         DownloadCommand = Register(new AsyncDelegateCommand(DownloadAsync, CanDownload));
 
         _recipeService.Changed += OnRecipesChanged;
@@ -101,6 +128,16 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 
     /// <summary>正在编辑的工步集合。</summary>
     public ObservableCollection<BendProcessStep> Steps { get; } = new();
+
+    /// <summary>可选弯曲模式。</summary>
+    public IReadOnlyList<string> BendModes { get; } = new[] { "推弯", "拉弯（模弯）" };
+
+    /// <summary>推弯补偿计算状态文字。</summary>
+    public string CompensationStateText
+    {
+        get => _compensationStateText;
+        private set => SetProperty(ref _compensationStateText, value);
+    }
 
     /// <summary>正在编辑的配方副本。</summary>
     public BendRecipe? Editing
@@ -178,12 +215,20 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     /// <summary>下移工步的命令。</summary>
     public DelegateCommand MoveStepDownCommand { get; }
 
+    /// <summary>计算推弯补偿的命令。</summary>
+    public DelegateCommand CalculateCompensationCommand { get; }
+
     /// <summary>向 PLC 下发目标角度的命令。</summary>
     public AsyncDelegateCommand DownloadCommand { get; }
 
     /// <summary>页面销毁时解除事件订阅。</summary>
     public void Destroy()
     {
+        if (_editing is not null)
+        {
+            _editing.PropertyChanged -= OnEditingPropertyChanged;
+        }
+
         _recipeService.Changed -= OnRecipesChanged;
         _plcService.ConnectionChanged -= OnConnectionChanged;
         _machineStateService.StateChanged -= OnMachineStateChanged;
@@ -208,7 +253,13 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     /// <param name="source">源配方，可为空（此时创建空白配方）。</param>
     private void CopyToEditing(BendRecipe? source)
     {
+        if (_editing is not null)
+        {
+            _editing.PropertyChanged -= OnEditingPropertyChanged;
+        }
+
         var next = source?.Clone() ?? new BendRecipe { Name = "新配方" };
+        next.PropertyChanged += OnEditingPropertyChanged;
         Editing = next;
         Steps.Clear();
         foreach (var step in next.Steps)
@@ -217,7 +268,96 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         }
 
         SelectedStep = Steps.FirstOrDefault();
+        CompensationStateText = next.IsCompensationCalculated ? "已计算" : "未计算";
         RaiseCommands();
+    }
+
+    /// <summary>是否允许计算推弯补偿。</summary>
+    /// <returns>当前存在编辑中的配方时返回 true。</returns>
+    private bool CanCalculateCompensation() => Editing is not null;
+
+    /// <summary>
+    /// 根据实测 D1、D2、测量间距 L 与弯曲半径 R 计算推弯补偿，并写回配方与当前选中工步。
+    /// </summary>
+    private void CalculateCompensation()
+    {
+        if (Editing is null)
+        {
+            return;
+        }
+
+        if (!string.Equals(Editing.BendMode, "推弯", StringComparison.Ordinal))
+        {
+            StatusMessage = "仅推弯模式需要计算推弯补偿，请先将弯曲模式切换为推弯。";
+            _operationLogService.Log("配方", StatusMessage, "警告");
+            return;
+        }
+
+        var result = _compensationService.Calculate(new BendCompensationRequest
+        {
+            D1 = Editing.CompensationD1,
+            D2 = Editing.CompensationD2,
+            MeasurementSpan = Editing.CompensationMeasurementSpan,
+            BendRadius = Editing.CompensationBendRadius
+        });
+
+        if (!result.IsSuccess)
+        {
+            StatusMessage = $"补偿计算失败：{result.ErrorMessage}";
+            _operationLogService.Log("配方", StatusMessage, "警告");
+            return;
+        }
+
+        _suppressCompensationReset = true;
+        Editing.CompensationAngleDegrees = result.AngleCompensationDegrees;
+        Editing.PushStrokeCompensation = result.ExtraPushLength;
+        Editing.CompensationCalculatedAt = DateTime.Now;
+        Editing.IsCompensationCalculated = true;
+        if (SelectedStep is not null)
+        {
+            SelectedStep.Compensation = result.ExtraPushLength;
+        }
+
+        _suppressCompensationReset = false;
+        CompensationStateText = "已计算";
+        StatusMessage = SelectedStep is not null
+            ? $"推弯补偿已计算：角度补偿 {result.AngleCompensationDegrees:F4}°，额外推折长度 {result.ExtraPushLength:F3} mm，已写入工步 {SelectedStep.StepNo}。"
+            : $"推弯补偿已计算：角度补偿 {result.AngleCompensationDegrees:F4}°，额外推折长度 {result.ExtraPushLength:F3} mm。";
+        _operationLogService.Log("配方", StatusMessage);
+        RaiseCommands();
+    }
+
+    /// <summary>
+    /// 配方输入发生变化时使已计算的推弯补偿失效，避免保存过期补偿值。
+    /// </summary>
+    /// <param name="sender">发生变更的配方。</param>
+    /// <param name="e">属性变更参数。</param>
+    private void OnEditingPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_suppressCompensationReset
+            || Editing is null
+            || string.IsNullOrEmpty(e.PropertyName)
+            || !CompensationInputPropertyNames.Contains(e.PropertyName))
+        {
+            return;
+        }
+
+        if (!Editing.IsCompensationCalculated
+            && Editing.CompensationAngleDegrees == 0
+            && Editing.PushStrokeCompensation == 0
+            && Editing.CompensationCalculatedAt is null)
+        {
+            return;
+        }
+
+        _suppressCompensationReset = true;
+        Editing.IsCompensationCalculated = false;
+        Editing.CompensationAngleDegrees = 0;
+        Editing.PushStrokeCompensation = 0;
+        Editing.CompensationCalculatedAt = null;
+        _suppressCompensationReset = false;
+        CompensationStateText = "未计算";
+        StatusMessage = "补偿输入参数已变更，请重新计算推弯补偿。";
     }
 
     /// <summary>是否允许保存配方到本地。</summary>
@@ -257,7 +397,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         _selectedRecipe = null;
         RaisePropertyChanged(nameof(SelectedRecipe));
         CopyToEditing(new BendRecipe { Name = "新配方" });
-        StatusMessage = "已新建空白配方，填写参数后点击“保存到本地”。";
+        StatusMessage = "已新建空白配方，请填写参数、计算推弯补偿后点击“保存到本地”。";
     }
 
     /// <summary>删除当前选中的配方。</summary>
@@ -282,6 +422,14 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     {
         if (Editing is null)
         {
+            return;
+        }
+
+        if (string.Equals(Editing.BendMode, "推弯", StringComparison.Ordinal)
+            && !Editing.IsCompensationCalculated)
+        {
+            StatusMessage = "推弯模式下请先输入 D1、D2、L、R 并点击“计算补偿”，再保存配方。";
+            _operationLogService.Log("配方", StatusMessage, "警告");
             return;
         }
 

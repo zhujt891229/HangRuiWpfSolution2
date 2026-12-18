@@ -20,7 +20,7 @@ public sealed class BendProcessStep : ObservableObject
     /// <summary>本工步使用的弯曲半径（mm），即弯模半径。</summary>
     private double _toolRadius;
 
-    /// <summary>本工步的尺寸补偿量（mm），用于抵消回弹与变形误差。</summary>
+    /// <summary>本工步的尺寸补偿量（mm），用于抵消回弹与变形误差；推弯模式下保存额外推折长度。</summary>
     private double _compensation;
 
     /// <summary>工步序号。</summary>
@@ -58,7 +58,7 @@ public sealed class BendProcessStep : ObservableObject
         set => SetProperty(ref _toolRadius, value);
     }
 
-    /// <summary>本工步的尺寸补偿量（mm）。</summary>
+    /// <summary>本工步的尺寸补偿量（mm）；推弯模式下保存额外推折长度。</summary>
     public double Compensation
     {
         get => _compensation;

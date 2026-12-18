@@ -78,6 +78,7 @@ public partial class App : PrismApplication
             () => provider.Resolve<IAuthService>().CurrentUser?.DisplayName ?? "系统"));
         containerRegistry.RegisterInstance<IRecipeService>(
             new JsonRecipeService(Path.Combine(AppContext.BaseDirectory, "recipes.json")));
+        containerRegistry.RegisterSingleton<IBendCompensationService, BendCompensationService>();
         containerRegistry.RegisterSingleton<ITubePathCalculator, TubePathCalculator>();
         containerRegistry.RegisterSingleton<IMachineService, MockMachineService>();
         containerRegistry.RegisterSingleton<ITubeProgramService, MockTubeProgramService>();

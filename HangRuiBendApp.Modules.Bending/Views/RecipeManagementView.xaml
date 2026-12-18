@@ -185,6 +185,62 @@
                             </StackPanel>
                         </Grid>
                     </GroupBox>
+
+                    <GroupBox Grid.Row="2" Header="推弯补偿" Padding="10" Margin="0,10,0,0" FontSize="14">
+                        <StackPanel>
+                            <UniformGrid Columns="5">
+                                <StackPanel Margin="0,0,6,0">
+                                    <TextBlock Text="弯曲模式" Style="{StaticResource FieldLabelStyle}" />
+                                    <ComboBox Height="30"
+                                              ItemsSource="{Binding BendModes}"
+                                              SelectedItem="{Binding Editing.BendMode, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="6,0,6,0">
+                                    <TextBlock Text="测量间距 L (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding Editing.CompensationMeasurementSpan, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                </StackPanel>
+                                <StackPanel Margin="6,0,6,0">
+                                    <TextBlock Text="D1 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding Editing.CompensationD1, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                </StackPanel>
+                                <StackPanel Margin="6,0,6,0">
+                                    <TextBlock Text="D2 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding Editing.CompensationD2, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                </StackPanel>
+                                <StackPanel Margin="6,0,0,0">
+                                    <TextBlock Text="弯曲半径 R (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding Editing.CompensationBendRadius, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                </StackPanel>
+                            </UniformGrid>
+
+                            <DockPanel Margin="0,6,0,0">
+                                <Button DockPanel.Dock="Left"
+                                        Content="计算补偿"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Command="{Binding CalculateCompensationCommand}" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Text="角度补偿：" Foreground="#334155" />
+                                    <TextBlock Text="{Binding Editing.CompensationAngleDegrees, StringFormat={}{0:F4}°}"
+                                               Foreground="#0F172A"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Text="推弯补偿：" Margin="16,0,0,0" Foreground="#334155" />
+                                    <TextBlock Text="{Binding Editing.PushStrokeCompensation, StringFormat={}{0:F3} mm}"
+                                               Foreground="#0F172A"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Text="状态：" Margin="16,0,0,0" Foreground="#334155" />
+                                    <TextBlock Text="{Binding CompensationStateText}"
+                                               Foreground="#0F172A"
+                                               FontWeight="SemiBold" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <TextBlock Text="说明：推弯模式创建配方时需输入 D1、D2、L、R 计算补偿；结果保存到配方并写入当前选中工步，修改关键参数后需重新计算。"
+                                       TextWrapping="Wrap"
+                                       Margin="0,6,0,0"
+                                       FontSize="12"
+                                       Foreground="#64748B" />
+                        </StackPanel>
+                    </GroupBox>
                 </Grid>
             </Border>
 
