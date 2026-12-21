@@ -3,7 +3,7 @@ using System.Windows.Controls;
 namespace HangRuiBendApp.Modules.Bending.Views;
 
 /// <summary>
-/// 用户管理视图：展示账户列表与编辑表单，仅管理员可修改。
+/// 用户管理视图：提供用户查询、新增、编辑和删除入口。
 /// </summary>
 public partial class UserManagementView : UserControl
 {

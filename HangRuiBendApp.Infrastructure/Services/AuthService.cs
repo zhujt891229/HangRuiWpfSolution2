@@ -17,21 +17,26 @@ public sealed class AuthService : IAuthService
         Converters = { new JsonStringEnumConverter() }
     };
 
-    /// <summary>用户账户持久化文件路径。</summary>
-    private readonly string _usersPath;
+    /// <summary>本地数据库服务。</summary>
+    private readonly ILocalDatabase _database;
+
+    /// <summary>旧版 users.json 路径，仅用于首次迁移。</summary>
+    private readonly string _legacyUsersPath;
 
     /// <summary>用户账户列表。</summary>
     private readonly List<UserAccount> _accounts = new();
 
     /// <summary>
-    /// 创建认证服务；若用户文件不存在则写入内置演示账户（密码均为 123456）。
+    /// 创建认证服务；数据库为空时自动从旧 users.json 迁移或使用内置演示账户。
     /// </summary>
-    /// <param name="usersPath">用户文件路径；为空时使用程序目录下 users.json。</param>
-    public AuthService(string? usersPath = null)
+    /// <param name="database">本地数据库服务。</param>
+    /// <param name="legacyUsersPath">旧用户文件路径；为空时使用程序目录下 users.json。</param>
+    public AuthService(ILocalDatabase database, string? legacyUsersPath = null)
     {
-        _usersPath = string.IsNullOrWhiteSpace(usersPath)
+        _database = database;
+        _legacyUsersPath = string.IsNullOrWhiteSpace(legacyUsersPath)
             ? Path.Combine(AppContext.BaseDirectory, "users.json")
-            : usersPath;
+            : legacyUsersPath;
         LoadUsers();
     }
 
@@ -168,35 +173,47 @@ public sealed class AuthService : IAuthService
     {
         var existing = _accounts.FirstOrDefault(item =>
             string.Equals(item.UserName, originalUserName, StringComparison.OrdinalIgnoreCase));
+        var userName = account.UserName.Trim();
+        var displayName = account.DisplayName.Trim();
         if (existing is null
-            || string.IsNullOrWhiteSpace(account.UserName)
-            || string.IsNullOrWhiteSpace(account.DisplayName)
-            || string.IsNullOrWhiteSpace(account.Password))
+            || string.IsNullOrWhiteSpace(userName)
+            || string.IsNullOrWhiteSpace(displayName))
         {
             return false;
         }
 
+        var password = string.IsNullOrWhiteSpace(account.Password)
+            ? existing.Password
+            : account.Password;
+
         var duplicate = _accounts.Any(item =>
             !ReferenceEquals(item, existing)
-            && string.Equals(item.UserName, account.UserName, StringComparison.OrdinalIgnoreCase));
+            && string.Equals(item.UserName, userName, StringComparison.OrdinalIgnoreCase));
         if (duplicate)
         {
             return false;
         }
 
         var isCurrentUser = ReferenceEquals(existing, CurrentUser);
-        existing.UserName = account.UserName.Trim();
-        existing.DisplayName = account.DisplayName.Trim();
-        existing.Password = account.Password;
+        if (isCurrentUser && !account.IsEnabled)
+        {
+            return false;
+        }
+
+        if (existing.Role == UserRole.Administrator
+            && (account.Role != UserRole.Administrator || !account.IsEnabled)
+            && CountEnabledAdministrators() <= 1)
+        {
+            return false;
+        }
+
+        existing.UserName = userName;
+        existing.DisplayName = displayName;
+        existing.Password = password;
         existing.Role = account.Role;
         existing.IsEnabled = account.IsEnabled;
 
-        if (isCurrentUser && !existing.IsEnabled)
-        {
-            CurrentUser = null;
-            AuthChanged?.Invoke(this, EventArgs.Empty);
-        }
-        else if (isCurrentUser)
+        if (isCurrentUser)
         {
             AuthChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -226,28 +243,72 @@ public sealed class AuthService : IAuthService
         return true;
     }
 
-    /// <summary>从文件加载用户；文件不存在或损坏时恢复内置演示账户。</summary>
+    /// <summary>启用或停用指定用户账户。</summary>
+    /// <param name="userName">登录名。</param>
+    /// <param name="isEnabled">是否启用。</param>
+    /// <returns>状态变更成功返回 true；不允许停用当前用户或最后一个管理员时返回 false。</returns>
+    public bool SetUserEnabled(string userName, bool isEnabled)
+    {
+        var existing = _accounts.FirstOrDefault(item =>
+            string.Equals(item.UserName, userName, StringComparison.OrdinalIgnoreCase));
+        if (existing is null)
+        {
+            return false;
+        }
+
+        if (!isEnabled && ReferenceEquals(existing, CurrentUser))
+        {
+            return false;
+        }
+
+        if (!isEnabled
+            && existing.Role == UserRole.Administrator
+            && CountEnabledAdministrators() <= 1)
+        {
+            return false;
+        }
+
+        existing.IsEnabled = isEnabled;
+        SaveUsers();
+        UsersChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>统计当前启用的管理员数量。</summary>
+    /// <returns>启用的管理员数量。</returns>
+    private int CountEnabledAdministrators()
+    {
+        return _accounts.Count(item => item.Role == UserRole.Administrator && item.IsEnabled);
+    }
+
+    /// <summary>从数据库加载用户；数据库为空时迁移旧 users.json 或使用内置账户。</summary>
     private void LoadUsers()
     {
-        if (File.Exists(_usersPath))
+        var databaseUsers = _database.GetUsers();
+        if (databaseUsers.Count > 0)
+        {
+            _accounts.AddRange(databaseUsers.Select(ToAccount));
+            return;
+        }
+
+        if (File.Exists(_legacyUsersPath))
         {
             try
             {
-                var loaded = JsonSerializer.Deserialize<List<UserAccount>>(File.ReadAllText(_usersPath), JsonOptions);
+                var loaded = JsonSerializer.Deserialize<List<UserAccount>>(File.ReadAllText(_legacyUsersPath), JsonOptions);
                 if (loaded is not null && loaded.Count > 0)
                 {
-                    _accounts.Clear();
                     _accounts.AddRange(loaded);
+                    SaveUsers();
                     return;
                 }
             }
             catch (JsonException)
             {
-                // 文件损坏时回退到默认账户。
+                // 旧文件损坏时回退到默认账户。
             }
         }
 
-        _accounts.Clear();
         _accounts.AddRange(new[]
         {
             new UserAccount("operator", "操作员", "123456", UserRole.Operator),
@@ -257,18 +318,43 @@ public sealed class AuthService : IAuthService
         SaveUsers();
     }
 
-    /// <summary>把用户列表写回 JSON 文件。</summary>
+    /// <summary>把数据库实体转换为账户模型。</summary>
+    /// <param name="entity">用户实体。</param>
+    /// <returns>账户模型。</returns>
+    private static UserAccount ToAccount(UserEntity entity)
+    {
+        return new UserAccount
+        {
+            UserName = entity.UserName,
+            DisplayName = entity.DisplayName,
+            Password = entity.Password,
+            Role = Enum.TryParse(entity.Role, out UserRole role) ? role : UserRole.Operator,
+            IsEnabled = entity.IsEnabled
+        };
+    }
+
+    /// <summary>把账户模型转换为数据库实体。</summary>
+    /// <param name="account">账户模型。</param>
+    /// <returns>用户实体。</returns>
+    private static UserEntity ToEntity(UserAccount account)
+    {
+        return new UserEntity
+        {
+            UserName = account.UserName,
+            DisplayName = account.DisplayName,
+            Password = account.Password,
+            Role = account.Role.ToString(),
+            IsEnabled = account.IsEnabled,
+            UpdatedAt = DateTime.Now
+        };
+    }
+
+    /// <summary>把用户列表写入数据库。</summary>
     private void SaveUsers()
     {
         try
         {
-            var directory = Path.GetDirectoryName(_usersPath);
-            if (!string.IsNullOrWhiteSpace(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            File.WriteAllText(_usersPath, JsonSerializer.Serialize(_accounts, JsonOptions));
+            _database.SaveUsers(_accounts.Select(ToEntity));
         }
         catch (Exception)
         {

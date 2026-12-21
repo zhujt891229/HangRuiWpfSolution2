@@ -42,6 +42,10 @@ public sealed class UserAccount
     /// <summary>账户是否启用；禁用后不能登录。</summary>
     public bool IsEnabled { get; set; } = true;
 
+    /// <summary>账户状态显示文字；界面可交给本地化管理器翻译。</summary>
+    [JsonIgnore]
+    public string StatusText => IsEnabled ? "启用" : "停用";
+
     /// <summary>按角色推导出的权限集合（不写入 JSON）。</summary>
     [JsonIgnore]
     public Permission Permissions => Role switch

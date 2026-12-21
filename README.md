@@ -2,9 +2,9 @@
 
 > 项目目标：替代原 WinCC，建设金属圆管折弯机的全功能上位机，覆盖 PLC 通信、设备监控、报警归档、历史趋势、报表、用户权限、3D 折弯演示与现场联调能力。
 >
-> 当前技术栈：WPF（.NET 10）+ Prism 9（DryIoc）+ S7.Net Plus + HelixToolkit.WPF。
+> 当前技术栈：WPF（.NET 10）+ Prism 9（DryIoc）+ S7.Net Plus + HelixToolkit.WPF + SqlSugarCore + SQLite。
 >
-> 文档更新时间：2026-12-18
+> 文档更新时间：2026-12-21
 >
 > **文档维护约定：每次新增/修改功能、页面、配置、数据文件或依赖后，必须同步更新本文件，并视情况更新 `docs/` 下的相关文档。**
 
@@ -34,7 +34,7 @@
 - 历史数据采集、历史趋势查询与曲线
 - 分系统监控（上料/弯曲/测量/平台）
 - 报表中心（报警报表、历史数据 CSV 导出）与生产流程页阶段耗时报表导出
-- 用户管理与细粒度权限控制
+- 用户管理：新增、修改、启用/停用、删除、角色分配、密码维护与操作审计，并保护当前用户和最后一个管理员
 - 配方推弯补偿：新建配方时按实测 `D1/D2/L/R` 计算角度补偿与额外推折长度，并随配方持久化，修改关键参数后自动失效重算
 - 系统设置（PLC 参数、存储统计与清理、操作日志、离线模拟、界面语言）
 - 离线模拟数据源（正常运行/急停/系统故障/恢复正常）
@@ -70,7 +70,7 @@ HangRuiWpfSolution2/
 | `HangRuiBendApp.Visualization` | `net10.0-windows`（WPF） | HelixToolkit.Wpf 2.27.3、Prism.Wpf 9.0.537 | Core |
 | `HangRuiBendApp.Core` | `net10.0` | — | Communication / Infrastructure |
 | `HangRuiBendApp.Communication` | `net10.0` | S7netplus 0.20.0 | — |
-| `HangRuiBendApp.Infrastructure` | `net10.0` | Prism.Core 9.0.537 | — |
+| `HangRuiBendApp.Infrastructure` | `net10.0` | Prism.Core 9.0.537、SqlSugarCore 5.1.4.222、Microsoft.Data.Sqlite 11.0.1 | — |
 
 调用方向：App → Modules.Bending / Visualization / Core / Communication / Infrastructure；业务模块不反向依赖 App。
 
@@ -117,7 +117,7 @@ HangRuiWpfSolution2/
 
 | 组件 | 职责 |
 |---|---|
-| `AuthService` / `IAuthService` | 登录认证、角色权限、用户增删改、`users.json` 持久化、禁用账号控制 |
+| `AuthService` / `IAuthService` | 登录认证、角色权限、用户新增/修改/启用停用/删除、`users.json` 持久化、账号保护规则 |
 | `FileOperationLogService` | 操作审计日志写入 `logs/operation.log` 并维护内存最近记录 |
 | `MockDeviceStatusService` | 顶部设备状态栏事件发布 |
 | `MockMachineService` / `MockTubeProgramService` | 无设备时的基础模拟服务 |
@@ -147,7 +147,7 @@ HangRuiWpfSolution2/
 | 历史趋势 | `TrendViewerView` | `TrendViewerViewModel` | 点位历史曲线查询与回放 |
 | 分系统监控 | `SubsystemMonitorView` | `SubsystemMonitorViewModel` | 上料/弯曲/测量/平台分组实时监控 |
 | 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警报表与历史报表 CSV 导出 |
-| 用户管理 | `UserManagementView` | `UserManagementViewModel` | 账户新增、编辑、删除、角色、启用状态 |
+| 用户管理 | `UserManagementView` | `UserManagementViewModel` | 按条件查询用户；弹窗新增/编辑（含“账户状态 → 启用”选项）；删除确认；账户与角色维护 |
 | 通信诊断 | `CommunicationDiagnosticsView` | `CommunicationDiagnosticsViewModel` | 连接/断开、开始/停止采集、点位实时值 |
 | 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 语言切换、PLC 参数、存储管理、操作日志、离线模拟 |
 | 功率监测 | `FunctionPageView` | `FunctionPageViewModel` | 通用指标页面（预留/示例） |
@@ -250,7 +250,7 @@ PlcService 周期采集
 
 ### 4.5 用户与权限
 
-- 用户文件：运行目录 `users.json`
+- 用户数据保存在本地 SQLite 数据库 `data/hangrui.db`；首次运行自动从旧 `users.json` 迁移
 - 首次启动自动生成默认账户：`operator` / `engineer` / `admin`，默认密码 `123456`
 - 角色：操作员、工程师、管理员
 - 权限通过 `Permission` 控制，例如：
@@ -258,8 +258,12 @@ PlcService 周期采集
   - `SystemSettings`：系统设置
   - `ManageUsers`：用户管理
   - 历史/报表/写点位等权限
+- 用户管理页支持按登录名/显示名称/角色查询，弹窗新增、弹窗编辑（含“启用”选项）和删除确认
+- 新增用户必须填写密码；编辑用户时密码留空表示保持原密码
 - 禁止删除当前登录用户和最后一个管理员
+- 禁止停用当前登录用户、禁用最后一个管理员或将最后一个管理员降级
 - 禁用账号不能登录
+- 所有用户变更写入本地数据库，并记录到操作日志表
 
 ### 4.6 推弯补偿标定与保存流程
 
@@ -301,10 +305,11 @@ PlcService 周期采集
 | 点位分组 | `taglibrary/groups.json` | 29 个分组 |
 | 连接参数 | `taglibrary/connections.json` | PLC 连接配置，可在系统设置保存 |
 | 限位参数 | `limits.json` | 压力/行程/角度限位 |
-| 配方 | `recipes.json` | 配方、工步及推弯补偿输入/结果持久化 |
-| 用户 | `users.json` | 用户账户与角色 |
+| 本地数据库 | `data/hangrui.db` | SQLite 数据库，保存用户、配方与操作日志 |
+| 配方旧文件 | `recipes.json` | 旧版配方迁移来源；程序优先读取数据库 |
+| 用户旧文件 | `users.json` | 旧版用户迁移来源；程序优先读取数据库 |
 | 界面语言设置 | `ui-settings.json` | 当前语言（`zh-CN` / `en-US`） |
-| 操作日志 | `logs/operation.log` | 审计日志 |
+| 操作日志旧文件 | `logs/operation.log` | 旧版日志迁移来源；新日志写入数据库 |
 | 报警归档 | `logs/alarms/alarms-yyyyMMdd.json` | 按天分片 |
 | 历史数据 | `logs/history/history-yyyyMMdd.json` | 按天分片 |
 | 崩溃日志 | `logs/crash.log` | 未处理异常 |
@@ -448,7 +453,31 @@ dotnet publish HangRuiBendApp/HangRuiBendApp.csproj `
 
 假设说明：`ArcFan` 按反正切 `atan` 实现；`R` 由使用者在配方中填写（弯模半径、中性层半径或中心高需按现场约定统一）；若现场确认 `ArcFan` 为 `asin` 或 `R` 另有定义，只需调整 `BendCompensationService`。
 
-### 6.5 界面语言配置
+### 6.5 本地数据库配置
+
+本地 SQLite 数据库默认位置：
+
+```text
+data/hangrui.db
+```
+
+数据表：
+
+| 表 | 说明 |
+|---|---|
+| `Users` | 用户账户、角色、启用状态 |
+| `Recipes` | 配方关键字段与完整 JSON |
+| `OperationLogs` | 操作日志 |
+
+首次运行时：
+
+- 数据库为空会自动表初始化
+- 用户数据从旧 `users.json` 迁移
+- 配方数据从旧 `recipes.json` 迁移
+- 操作日志从旧 `logs/operation.log` 迁移
+- 迁移完成后，程序优先使用数据库，JSON/文本文件仅作为兼容来源保留
+
+### 6.6 界面语言配置
 
 运行目录 `ui-settings.json` 示例：
 
@@ -495,7 +524,13 @@ dotnet publish HangRuiBendApp/HangRuiBendApp.csproj `
    - 生产数量增加且无活动信号时进入“单件完成”
    - 新一轮上料信号进入“上料排料”，急停进入“故障暂停”
    - “导出阶段报表”生成 `reports/production-stage-report-*.csv`
-8. 后续可补充单元测试与模拟场景自动化回归
+8. 用户管理检查：
+   - 管理员可新增、修改、启用、停用和删除账户
+   - 编辑用户时密码留空可保持原密码
+   - 删除和停用操作有二次确认
+   - 当前用户、最后一个管理员受到保护
+   - 用户变更写入 `users.json` 和 `logs/operation.log`
+9. 后续可补充单元测试与模拟场景自动化回归
 
 ---
 

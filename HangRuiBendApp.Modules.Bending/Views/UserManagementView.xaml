@@ -11,52 +11,42 @@
     <Grid Margin="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="用户管理" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
-            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" />
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" TextWrapping="Wrap" />
         </StackPanel>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.4*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
-                <DataGrid ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}"
-                          AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="32">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="登录名" Binding="{Binding UserName}" Width="150" />
-                        <DataGridTextColumn Header="显示名称" Binding="{Binding DisplayName}" Width="160" />
-                        <DataGridTextColumn Header="角色" Binding="{Binding Role}" Width="130" />
-                        <DataGridCheckBoxColumn Header="启用" Binding="{Binding IsEnabled}" Width="70" />
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Border>
-
-            <Border Grid.Column="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="16">
-                <StackPanel>
-                    <TextBlock Text="{Binding EditorTitle}" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
-                    <TextBlock Text="登录名" Foreground="#475569" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding EditUserName, UpdateSourceTrigger=PropertyChanged}" Height="32" Margin="0,0,0,12" />
-                    <TextBlock Text="显示名称" Foreground="#475569" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding EditDisplayName, UpdateSourceTrigger=PropertyChanged}" Height="32" Margin="0,0,0,12" />
-                    <TextBlock Text="密码" Foreground="#475569" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding EditPassword, UpdateSourceTrigger=PropertyChanged}" Height="32" Margin="0,0,0,12" />
-                    <TextBlock Text="角色" Foreground="#475569" Margin="0,0,0,4" />
-                    <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding EditRole}" Height="32" Margin="0,0,0,12" />
-                    <CheckBox Content="启用该账户" IsChecked="{Binding EditEnabled}" Margin="0,0,0,18" />
-                    <StackPanel Orientation="Horizontal">
-                        <Button Content="新增" Width="86" Margin="0,0,10,0" Command="{Binding NewCommand}" />
-                        <Button Content="保存用户" Width="100" Margin="0,0,10,0" Command="{Binding SaveCommand}" />
-                        <Button Content="删除" Width="86" Command="{Binding DeleteCommand}" />
-                    </StackPanel>
+        <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <TextBlock Text="查询条件" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
+                    <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="查询" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
                 </StackPanel>
-            </Border>
-        </Grid>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                    <Button Content="新增" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+                    <Button Content="编辑" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding EditCommand}" />
+                    <Button Content="删除" Width="80" Height="30" Command="{Binding DeleteCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
+            <DataGrid ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}"
+                      AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All"
+                      HeadersVisibility="Column" RowHeight="32">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="登录名" Binding="{Binding UserName}" Width="180" />
+                    <DataGridTextColumn Header="显示名称" Binding="{Binding DisplayName}" Width="220" />
+                    <DataGridTextColumn Header="角色" Binding="{Binding Role}" Width="160" />
+                    <DataGridTextColumn Header="状态" Binding="{Binding StatusText}" Width="100" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
     </Grid>
 </UserControl>

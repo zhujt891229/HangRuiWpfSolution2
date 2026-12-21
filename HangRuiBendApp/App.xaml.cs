@@ -61,13 +61,20 @@ public partial class App : PrismApplication
         containerRegistry.RegisterInstance<ITagLibraryService>(new JsonTagLibraryService(tagLibraryPath));
         containerRegistry.RegisterSingleton<IPlcService, PlcService>();
 
-        var authService = new AuthService(Path.Combine(AppContext.BaseDirectory, "users.json"));
+        var localDatabase = new LocalDatabase(
+            Path.Combine(AppContext.BaseDirectory, "data", "hangrui.db"));
+        containerRegistry.RegisterInstance<ILocalDatabase>(localDatabase);
+
+        var authService = new AuthService(
+            localDatabase,
+            Path.Combine(AppContext.BaseDirectory, "users.json"));
         containerRegistry.RegisterInstance<IAuthService>(authService);
         containerRegistry.RegisterSingleton<ILoginDialogService, LoginDialogService>();
         containerRegistry.RegisterSingleton<IMoldRadiusDialogService, MoldRadiusDialogService>();
-        containerRegistry.RegisterInstance<IOperationLogService>(new FileOperationLogService(
-            Path.Combine(AppContext.BaseDirectory, "logs", "operation.log"),
-            authService));
+        containerRegistry.RegisterInstance<IOperationLogService>(new DatabaseOperationLogService(
+            localDatabase,
+            authService,
+            Path.Combine(AppContext.BaseDirectory, "logs", "operation.log")));
         containerRegistry.RegisterSingleton<IDeviceStatusService, MockDeviceStatusService>();
         containerRegistry.RegisterInstance<ILimitSettingsService>(
             new JsonLimitSettingsService(Path.Combine(AppContext.BaseDirectory, "limits.json")));
@@ -78,7 +85,7 @@ public partial class App : PrismApplication
             Path.Combine(AppContext.BaseDirectory, "logs", "alarms"),
             () => provider.Resolve<IAuthService>().CurrentUser?.DisplayName ?? "系统"));
         containerRegistry.RegisterInstance<IRecipeService>(
-            new JsonRecipeService(Path.Combine(AppContext.BaseDirectory, "recipes.json")));
+            new SqlSugarRecipeService(localDatabase, Path.Combine(AppContext.BaseDirectory, "recipes.json")));
         containerRegistry.RegisterSingleton<IBendCompensationService, BendCompensationService>();
         containerRegistry.RegisterSingleton<ITubePathCalculator, TubePathCalculator>();
         containerRegistry.RegisterSingleton<IMachineService, MockMachineService>();

@@ -65,4 +65,10 @@ public interface IAuthService
     /// <param name="userName">登录名。</param>
     /// <returns>删除成功返回 true；不允许删除当前登录用户时返回 false。</returns>
     bool DeleteUser(string userName);
+
+    /// <summary>启用或停用指定用户账户。</summary>
+    /// <param name="userName">登录名。</param>
+    /// <param name="isEnabled">是否启用。</param>
+    /// <returns>状态变更成功返回 true；不允许停用当前用户或最后一个管理员时返回 false。</returns>
+    bool SetUserEnabled(string userName, bool isEnabled);
 }
