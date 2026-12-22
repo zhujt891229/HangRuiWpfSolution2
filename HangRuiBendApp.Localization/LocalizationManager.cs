@@ -35,6 +35,28 @@ public static class LocalizationManager
     /// <summary>是否已注册全局加载事件处理器。</summary>
     private static bool _hooked;
 
+    /// <summary>
+    /// 不翻译附加属性：标记为 True 的元素及其子树不参与本地化翻译。
+    /// 用于数据库内容等业务数据，确保按原始值正常显示。
+    /// </summary>
+    public static readonly DependencyProperty SkipTranslationProperty = DependencyProperty.RegisterAttached(
+        "SkipTranslation",
+        typeof(bool),
+        typeof(LocalizationManager),
+        new PropertyMetadata(false));
+
+    /// <summary>设置元素是否跳过翻译。</summary>
+    /// <param name="element">目标元素。</param>
+    /// <param name="value">是否跳过。</param>
+    public static void SetSkipTranslation(DependencyObject element, bool value) =>
+        element.SetValue(SkipTranslationProperty, value);
+
+    /// <summary>获取元素是否跳过翻译。</summary>
+    /// <param name="element">目标元素。</param>
+    /// <returns>跳过翻译返回 true。</returns>
+    public static bool GetSkipTranslation(DependencyObject element) =>
+        (bool)element.GetValue(SkipTranslationProperty);
+
     /// <summary>初始化本地化管理器并应用当前语言。</summary>
     /// <param name="service">本地化服务。</param>
     public static void Initialize(ILocalizationService service)
@@ -90,7 +112,7 @@ public static class LocalizationManager
     /// <param name="e">事件参数。</param>
     private static void OnFrameworkElementLoaded(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement element)
+        if (sender is not FrameworkElement element || GetSkipTranslation(element))
         {
             return;
         }
@@ -143,6 +165,11 @@ public static class LocalizationManager
     {
         if (root is FrameworkElement element)
         {
+            if (GetSkipTranslation(element))
+            {
+                return;
+            }
+
             TrackElement(element);
         }
 
@@ -161,6 +188,11 @@ public static class LocalizationManager
     /// <param name="element">控件。</param>
     private static void TrackElement(FrameworkElement element)
     {
+        if (HasSkipTranslationAncestor(element))
+        {
+            return;
+        }
+
         switch (element)
         {
             case TextBlock textBlock:
@@ -207,6 +239,33 @@ public static class LocalizationManager
         {
             HookComboBox(comboBox);
         }
+    }
+
+    /// <summary>
+    /// 检查元素自身或祖先是否标记了跳过翻译。
+    /// </summary>
+    /// <param name="element">元素。</param>
+    /// <returns>需要跳过返回 true。</returns>
+    private static bool HasSkipTranslationAncestor(DependencyObject element)
+    {
+        DependencyObject? current = element;
+        while (current is not null)
+        {
+            if (GetSkipTranslation(current))
+            {
+                return true;
+            }
+
+            // DataGrid 单元格内容来自数据库，保持原值；表头由 DataGridColumn 单独注册，不受影响。
+            if (current is DataGridCell)
+            {
+                return true;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return false;
     }
 
     /// <summary>监听下拉框展开，扫描并跟踪独立弹出层中的选项。</summary>

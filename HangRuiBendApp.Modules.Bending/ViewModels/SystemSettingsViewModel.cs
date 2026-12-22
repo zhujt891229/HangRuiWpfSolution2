@@ -247,8 +247,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
     /// <summary>当前账号是否有系统设置权限。</summary>
     public bool HasSettingsPermission =>
-        _authService.HasPermission(Permission.SystemSettings)
-        || _authService.HasPermission(Permission.ManageUsers);
+        PermissionPolicy.CanManageSettings(_authService.CurrentUser?.Role);
 
     /// <summary>保存并应用连接参数命令。</summary>
     public DelegateCommand ApplyConnectionCommand { get; }
@@ -356,8 +355,11 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         StorageItems.Add(BuildStorageItem("历史数据", Path.Combine(baseDir, "logs", "history")));
         StorageItems.Add(BuildStorageItem("报警归档", Path.Combine(baseDir, "logs", "alarms")));
         StorageItems.Add(BuildStorageItem("报表输出", Path.Combine(baseDir, "reports")));
-        StorageItems.Add(BuildStorageItem("操作日志", Path.Combine(baseDir, "logs")));
-        StorageItems.Add(BuildStorageItem("用户数据", baseDir, "users.json"));
+        StorageItems.Add(BuildStorageItem("本地数据库", Path.Combine(baseDir, "data"), "hangrui.db"));
+        StorageItems.Add(BuildStorageItem("数据库备份", Path.Combine(baseDir, "data", "backups")));
+        StorageItems.Add(BuildStorageItem("用户旧文件", baseDir, "users.json"));
+        StorageItems.Add(BuildStorageItem("配方旧文件", baseDir, "recipes.json"));
+        StorageItems.Add(BuildStorageItem("操作日志旧文件", Path.Combine(baseDir, "logs"), "operation.log"));
     }
 
     /// <summary>清理早于保留天数的历史分片。</summary>

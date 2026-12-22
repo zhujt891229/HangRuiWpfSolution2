@@ -16,23 +16,27 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="配方管理" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="{DynamicResource RecipeManagementTitle}" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" TextWrapping="Wrap" />
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <TextBlock Text="查询条件" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
+                    <TextBlock Text="{DynamicResource QueryConditionLabel}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
                     <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Content="查询" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
+                    <TextBlock Text="{DynamicResource BendModeFilterLabel}" VerticalAlignment="Center" Margin="12,0,6,0" Foreground="#475569" />
+                    <ComboBox Width="90"
+                              Height="30"
+                              ItemsSource="{Binding BendModeFilterOptions}"
+                              SelectedItem="{Binding BendModeFilter, Mode=TwoWay}" />
+                    <Button Content="{DynamicResource QueryButton}" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                    <Button Content="新增" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding AddCommand}" />
-                    <Button Content="编辑" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding EditCommand}" />
-                    <Button Content="删除" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding DeleteCommand}" />
-                    <Button Content="下载目标角度" Width="120" Height="30" Command="{Binding DownloadCommand}" />
+                    <Button Content="{DynamicResource AddButton}" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+                    <Button Content="{DynamicResource EditButton}" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding EditCommand}" />
+                    <Button Content="{DynamicResource DeleteButton}" Width="80" Height="30" Command="{Binding DeleteCommand}" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -42,15 +46,16 @@
                       AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All"
                       HeadersVisibility="Column" RowHeight="32">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="配方名称" Binding="{Binding Name}" Width="220" />
-                    <DataGridTextColumn Header="弯曲模式" Binding="{Binding BendMode}" Width="110" />
-                    <DataGridTextColumn Header="材质" Binding="{Binding Material}" Width="90" />
-                    <DataGridTextColumn Header="总长(mm)" Binding="{Binding TotalLength, StringFormat={}{0:F1}}" Width="100" />
-                    <DataGridTextColumn Header="管径(mm)" Binding="{Binding TubeDiameter, StringFormat={}{0:F1}}" Width="100" />
-                    <DataGridTextColumn Header="壁厚(mm)" Binding="{Binding WallThickness, StringFormat={}{0:F1}}" Width="100" />
-                    <DataGridTextColumn Header="折弯半径(mm)" Binding="{Binding BendRadius, StringFormat={}{0:F1}}" Width="120" />
-                    <DataGridTextColumn Header="腿长(mm)" Binding="{Binding LegLength, StringFormat={}{0:F2}}" Width="100" />
-                    <DataGridTextColumn Header="弧长(mm)" Binding="{Binding BendArcLength, StringFormat={}{0:F2}}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource RecipeNameHeader}" Binding="{Binding Name}" Width="220" />
+                    <DataGridTextColumn Header="{DynamicResource BendModeHeader}" Binding="{Binding BendMode}" Width="110" />
+                    <DataGridTextColumn Header="{DynamicResource MaterialHeader}" Binding="{Binding Material}" Width="90" />
+                    <DataGridTextColumn Header="{DynamicResource TotalLengthHeader}" Binding="{Binding TotalLength, StringFormat={}{0:F1}}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource TubeDiameterHeader}" Binding="{Binding TubeDiameter, StringFormat={}{0:F1}}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource WallThicknessHeader}" Binding="{Binding WallThickness, StringFormat={}{0:F1}}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource BendRadiusHeader}" Binding="{Binding BendRadius, StringFormat={}{0:F1}}" Width="120" />
+                    <DataGridTextColumn Header="{DynamicResource LegLengthHeader}" Binding="{Binding LegLength, StringFormat={}{0:F2}}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource ArcLengthHeader}" Binding="{Binding BendArcLength, StringFormat={}{0:F2}}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource PushBendingCompHeader}" Binding="{Binding PushBendingCompensation, StringFormat={}{0:F3}}" Width="120" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

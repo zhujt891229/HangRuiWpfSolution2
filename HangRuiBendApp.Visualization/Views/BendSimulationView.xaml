@@ -101,11 +101,11 @@
                     <ModelVisual3D x:Name="FeedRollers" />
 
                     <helix:TruncatedConeVisual3D x:Name="BendDie"
-                                                Origin="600,60,-30"
+                                                Origin="{Binding BendDieOrigin}"
                                                 Normal="0,0,1"
                                                 Height="60"
-                                                BaseRadius="47.5"
-                                                TopRadius="47.5"
+                                                BaseRadius="{Binding BendDieRadius}"
+                                                TopRadius="{Binding BendDieRadius}"
                                                 Material="{StaticResource DieMaterial}" />
 
                     <helix:TruncatedConeVisual3D x:Name="PushDie"

@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:String x:Key="AppTitle">HangRui Bending Machine HMI</sys:String>
+
+    <sys:String x:Key="LoginTitle">User Login</sys:String>
+    <sys:String x:Key="LoginPrompt">Enter user name and password</sys:String>
+    <sys:String x:Key="UserNameLabel">User Name</sys:String>
+    <sys:String x:Key="PasswordLabel">Password</sys:String>
+    <sys:String x:Key="LoginButton">Login</sys:String>
+    <sys:String x:Key="CancelButton">Cancel</sys:String>
+
+    <sys:String x:Key="BendModeLabel">Bend Mode:</sys:String>
+    <sys:String x:Key="TotalQtyLabel">Total Qty:</sys:String>
+    <sys:String x:Key="StartCycleButton">Start Cycle</sys:String>
+    <sys:String x:Key="CurrentUserLabel">Current User</sys:String>
+    <sys:String x:Key="LogoutButton">Logout</sys:String>
+    <sys:String x:Key="F5StopButton">F5 Stop</sys:String>
+    <sys:String x:Key="ReadyStatusText">Ready · Simulated Data · PLC Disconnected</sys:String>
+
+    <sys:String x:Key="RecipeManagementTitle">Recipe Management</sys:String>
+    <sys:String x:Key="QueryConditionLabel">Query</sys:String>
+    <sys:String x:Key="BendModeFilterLabel">Bend Mode</sys:String>
+    <sys:String x:Key="AllModes">All</sys:String>
+    <sys:String x:Key="QueryButton">Query</sys:String>
+    <sys:String x:Key="AddButton">Add</sys:String>
+    <sys:String x:Key="EditButton">Edit</sys:String>
+    <sys:String x:Key="DeleteButton">Delete</sys:String>
+    <sys:String x:Key="RecipeNameHeader">Recipe Name</sys:String>
+    <sys:String x:Key="BendModeHeader">Bend Mode</sys:String>
+    <sys:String x:Key="MaterialHeader">Material</sys:String>
+    <sys:String x:Key="TotalLengthHeader">Length (mm)</sys:String>
+    <sys:String x:Key="TubeDiameterHeader">Diameter (mm)</sys:String>
+    <sys:String x:Key="WallThicknessHeader">Wall (mm)</sys:String>
+    <sys:String x:Key="BendRadiusHeader">Bend Radius (mm)</sys:String>
+    <sys:String x:Key="LegLengthHeader">Leg (mm)</sys:String>
+    <sys:String x:Key="ArcLengthHeader">Arc (mm)</sys:String>
+    <sys:String x:Key="PushBendingCompHeader">Push Comp. (mm)</sys:String>
+
+    <sys:String x:Key="UserManagementTitle">User Management</sys:String>
+    <sys:String x:Key="LoginNameHeader">User Name</sys:String>
+    <sys:String x:Key="DisplayNameHeader">Display Name</sys:String>
+    <sys:String x:Key="RoleHeader">Role</sys:String>
+    <sys:String x:Key="StatusHeader">Status</sys:String>
+
+    <sys:String x:Key="ReportCenterTitle">Report Center</sys:String>
+    <sys:String x:Key="StartDateLabel">From</sys:String>
+    <sys:String x:Key="EndDateLabel">To</sys:String>
+    <sys:String x:Key="AlarmLevelLabel">Alarm Level</sys:String>
+    <sys:String x:Key="AllLevels">All Levels</sys:String>
+    <sys:String x:Key="InfoLevel">Info</sys:String>
+    <sys:String x:Key="WarningLevel">Warning</sys:String>
+    <sys:String x:Key="FaultLevel">Fault</sys:String>
+    <sys:String x:Key="RetentionDaysLabel">Retention Days</sys:String>
+    <sys:String x:Key="ExportAlarmReportButton">Export Alarm Report</sys:String>
+    <sys:String x:Key="ExportHistoryReportButton">Export History Report</sys:String>
+    <sys:String x:Key="ExportStageReportButton">Export Stage Report</sys:String>
+    <sys:String x:Key="OpenFolderButton">Open Folder</sys:String>
+    <sys:String x:Key="CleanReportsButton">Clean Reports</sys:String>
+    <sys:String x:Key="GeneratedAtHeader">Generated</sys:String>
+    <sys:String x:Key="SummaryHeader">Summary</sys:String>
+    <sys:String x:Key="RowCountHeader">Rows</sys:String>
+    <sys:String x:Key="FilePathHeader">File Path</sys:String>
+
+</ResourceDictionary>

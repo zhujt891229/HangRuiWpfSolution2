@@ -16,36 +16,41 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="报表中心" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="{DynamicResource ReportCenterTitle}" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" TextWrapping="Wrap" />
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <TextBlock Text="起始日期" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="{DynamicResource StartDateLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <DatePicker Width="130" SelectedDate="{Binding From}" />
-                    <TextBlock Text="结束日期" VerticalAlignment="Center" Margin="16,0,8,0" />
+                    <TextBlock Text="{DynamicResource EndDateLabel}" VerticalAlignment="Center" Margin="16,0,8,0" />
                     <DatePicker Width="130" SelectedDate="{Binding To}" />
-                    <TextBlock Text="报警级别" VerticalAlignment="Center" Margin="16,0,8,0" />
+                    <TextBlock Text="{DynamicResource AlarmLevelLabel}" VerticalAlignment="Center" Margin="16,0,8,0" />
                     <ComboBox Width="120" ItemsSource="{Binding LevelOptions}"
                               DisplayMemberPath="Name" SelectedValuePath="Value"
                               SelectedValue="{Binding SelectedLevel}" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                    <Button Content="导出报警报表" Width="120" Margin="0,0,10,0" Command="{Binding ExportAlarmCommand}" />
-                    <Button Content="导出历史报表" Width="120" Command="{Binding ExportHistoryCommand}" />
-                </StackPanel>
+                <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource RetentionDaysLabel}" VerticalAlignment="Center" Margin="12,0,6,0" />
+                    <TextBox Width="60" VerticalAlignment="Center" Text="{Binding ReportRetentionDays, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="{DynamicResource ExportAlarmReportButton}" Width="120" Margin="8,0,0,0" Command="{Binding ExportAlarmCommand}" />
+                    <Button Content="{DynamicResource ExportHistoryReportButton}" Width="120" Margin="8,0,0,0" Command="{Binding ExportHistoryCommand}" />
+                    <Button Content="{DynamicResource ExportStageReportButton}" Width="120" Margin="8,0,0,0" Command="{Binding ExportStageCommand}" />
+                    <Button Content="{DynamicResource OpenFolderButton}" Width="90" Margin="8,0,0,0" Command="{Binding OpenReportDirectoryCommand}" />
+                    <Button Content="{DynamicResource CleanReportsButton}" Width="90" Margin="8,0,0,0" Command="{Binding CleanReportsCommand}" />
+                </WrapPanel>
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
             <DataGrid ItemsSource="{Binding Results}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="30">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="生成时间" Binding="{Binding GeneratedAt, StringFormat={}{0:HH:mm:ss}}" Width="100" />
-                    <DataGridTextColumn Header="摘要" Binding="{Binding Summary}" Width="240" />
-                    <DataGridTextColumn Header="行数" Binding="{Binding RowCount}" Width="80" />
-                    <DataGridTextColumn Header="文件路径" Binding="{Binding FilePath}" Width="*" />
+                    <DataGridTextColumn Header="{DynamicResource GeneratedAtHeader}" Binding="{Binding GeneratedAt, StringFormat={}{0:HH:mm:ss}}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource SummaryHeader}" Binding="{Binding Summary}" Width="240" />
+                    <DataGridTextColumn Header="{DynamicResource RowCountHeader}" Binding="{Binding RowCount}" Width="80" />
+                    <DataGridTextColumn Header="{DynamicResource FilePathHeader}" Binding="{Binding FilePath}" Width="*" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

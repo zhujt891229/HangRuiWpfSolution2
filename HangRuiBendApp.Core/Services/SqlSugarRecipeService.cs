@@ -88,8 +88,39 @@ public sealed class SqlSugarRecipeService : IRecipeService
     }
 
     /// <inheritdoc />
+    public bool IsNameExists(string name, string? excludeId = null)
+    {
+        var normalized = name?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return false;
+        }
+
+        return _recipes.Any(item =>
+            !string.Equals(item.Id, excludeId, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(item.Name.Trim(), normalized, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <inheritdoc />
     public void AddOrUpdate(BendRecipe recipe)
     {
+        if (string.IsNullOrWhiteSpace(recipe.Name))
+        {
+            throw new InvalidOperationException("配方名称不能为空。");
+        }
+
+        recipe.Name = recipe.Name.Trim();
+        if (IsNameExists(recipe.Name, recipe.Id))
+        {
+            throw new InvalidOperationException("配方名称已存在，请修改后再保存。");
+        }
+
+        if (Math.Abs(recipe.PushBendingCompensation) < 0.000001
+            && Math.Abs(recipe.PushStrokeCompensation) > 0.000001)
+        {
+            recipe.PushBendingCompensation = recipe.PushStrokeCompensation;
+        }
+
         var index = _recipes.FindIndex(item => item.Id == recipe.Id);
         if (index >= 0)
         {
@@ -175,6 +206,9 @@ public sealed class SqlSugarRecipeService : IRecipeService
             recipe.CompensationD2 = FirstNonZero(entity.CompensationD2, recipe.CompensationD2);
             recipe.CompensationAngleDegrees = FirstNonZero(entity.CompensationAngleDegrees, recipe.CompensationAngleDegrees);
             recipe.PushStrokeCompensation = FirstNonZero(entity.PushStrokeCompensation, recipe.PushStrokeCompensation);
+            recipe.PushBendingCompensation = FirstNonZero(
+                entity.PushBendingCompensation,
+                FirstNonZero(recipe.PushBendingCompensation, recipe.PushStrokeCompensation));
             recipe.IsCompensationCalculated = entity.IsCompensationCalculated || recipe.IsCompensationCalculated;
             recipe.CompensationCalculatedAt = entity.CompensationCalculatedAt ?? recipe.CompensationCalculatedAt;
             recipe.CompensationBendRadius = recipe.BendRadius;
@@ -232,6 +266,33 @@ public sealed class SqlSugarRecipeService : IRecipeService
         {
             recipe.LegLength = (recipe.TotalLength - recipe.BendArcLength) / 2d;
         }
+
+        // U 型弯统一重建为等长双工步：第一腿 + 180° 弯，第二腿 + 0° 弯。
+        // 旧配方的工步长度未按弧长修正，这里按当前几何字段重建，保证两腿等长。
+        var bendStep = recipe.Steps.FirstOrDefault(step => Math.Abs(step.BendAngle) > 0.01);
+        if (bendStep is not null && recipe.LegLength > 0)
+        {
+            var compensation = bendStep.Compensation;
+            recipe.Steps.Clear();
+            recipe.Steps.Add(new BendProcessStep
+            {
+                StepNo = 1,
+                SegmentLength = recipe.LegLength,
+                BendAngle = 180,
+                RotationAngle = 0,
+                ToolRadius = recipe.BendRadius,
+                Compensation = compensation
+            });
+            recipe.Steps.Add(new BendProcessStep
+            {
+                StepNo = 2,
+                SegmentLength = recipe.LegLength,
+                BendAngle = 0,
+                RotationAngle = 0,
+                ToolRadius = recipe.BendRadius,
+                Compensation = 0
+            });
+        }
     }
 
     /// <summary>把配方模型转换为数据库实体。</summary>
@@ -256,6 +317,7 @@ public sealed class SqlSugarRecipeService : IRecipeService
             CompensationD2 = recipe.CompensationD2,
             CompensationAngleDegrees = recipe.CompensationAngleDegrees,
             PushStrokeCompensation = recipe.PushStrokeCompensation,
+            PushBendingCompensation = recipe.PushBendingCompensation,
             IsCompensationCalculated = recipe.IsCompensationCalculated,
             CompensationCalculatedAt = recipe.CompensationCalculatedAt,
             PayloadJson = JsonSerializer.Serialize(recipe, SerializerOptions),
@@ -302,6 +364,15 @@ public sealed class SqlSugarRecipeService : IRecipeService
                     StepNo = 1,
                     SegmentLength = legLength,
                     BendAngle = 180,
+                    RotationAngle = 0,
+                    ToolRadius = bendRadius,
+                    Compensation = 0
+                },
+                new()
+                {
+                    StepNo = 2,
+                    SegmentLength = legLength,
+                    BendAngle = 0,
                     RotationAngle = 0,
                     ToolRadius = bendRadius,
                     Compensation = 0

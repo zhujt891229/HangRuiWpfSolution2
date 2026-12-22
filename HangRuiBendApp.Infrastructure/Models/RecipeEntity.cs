@@ -12,7 +12,7 @@ public sealed class RecipeEntity
     [SugarColumn(IsPrimaryKey = true, Length = 100)]
     public string Id { get; set; } = string.Empty;
 
-    /// <summary>配方名称。</summary>
+    /// <summary>配方名称；数据库层由 IX_Recipes_Name 唯一索引保证唯一。</summary>
     [SugarColumn(Length = 200)]
     public string Name { get; set; } = string.Empty;
 
@@ -54,8 +54,11 @@ public sealed class RecipeEntity
     /// <summary>推弯补偿角度（度）。</summary>
     public double CompensationAngleDegrees { get; set; }
 
-    /// <summary>额外推折长度（mm）。</summary>
+    /// <summary>额外推折长度（mm），保留兼容旧数据。</summary>
     public double PushStrokeCompensation { get; set; }
+
+    /// <summary>推弯补偿（mm）：新增配方在推弯模式下计算并保存的补偿值。</summary>
+    public double PushBendingCompensation { get; set; }
 
     /// <summary>推弯补偿是否已计算。</summary>
     public bool IsCompensationCalculated { get; set; }

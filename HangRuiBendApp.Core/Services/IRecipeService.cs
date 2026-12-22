@@ -15,9 +15,16 @@ public interface IRecipeService
 
     /// <summary>
     /// 新增或更新一个配方（按 Id 判断是新增还是覆盖）。
+    /// 名称重复时抛出 InvalidOperationException。
     /// </summary>
     /// <param name="recipe">要保存的配方。</param>
     void AddOrUpdate(BendRecipe recipe);
+
+    /// <summary>判断配方名称是否已存在。</summary>
+    /// <param name="name">配方名称。</param>
+    /// <param name="excludeId">需要排除的配方 Id，编辑时传入自身 Id。</param>
+    /// <returns>已存在返回 true。</returns>
+    bool IsNameExists(string name, string? excludeId = null);
 
     /// <summary>
     /// 按 Id 删除配方。

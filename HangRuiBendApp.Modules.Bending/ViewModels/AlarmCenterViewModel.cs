@@ -180,8 +180,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
 
     /// <summary>是否允许清理历史：需系统设置或用户管理权限。</summary>
     private bool CanClearHistory() =>
-        _authService.HasPermission(Permission.SystemSettings)
-        || _authService.HasPermission(Permission.ManageUsers);
+        PermissionPolicy.CanManageSettings(_authService.CurrentUser?.Role);
 
     /// <summary>报警变化回调。</summary>
     private void OnAlarmsChanged(object? sender, EventArgs e)

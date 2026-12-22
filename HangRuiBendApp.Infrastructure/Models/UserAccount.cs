@@ -33,8 +33,16 @@ public sealed class UserAccount
     /// <summary>显示名称，用于日志记录。</summary>
     public string DisplayName { get; set; } = string.Empty;
 
-    /// <summary>登录密码。</summary>
+    /// <summary>登录密码输入；保存哈希后为空，仅用于输入和旧数据兼容。</summary>
     public string Password { get; set; } = string.Empty;
+
+    /// <summary>PBKDF2 密码哈希。</summary>
+    [JsonIgnore]
+    public string PasswordHash { get; set; } = string.Empty;
+
+    /// <summary>PBKDF2 盐。</summary>
+    [JsonIgnore]
+    public string PasswordSalt { get; set; } = string.Empty;
 
     /// <summary>用户角色。</summary>
     public UserRole Role { get; set; } = UserRole.Operator;
@@ -45,6 +53,15 @@ public sealed class UserAccount
     /// <summary>账户状态显示文字；界面可交给本地化管理器翻译。</summary>
     [JsonIgnore]
     public string StatusText => IsEnabled ? "启用" : "停用";
+
+    /// <summary>角色中文显示文字，用于查询匹配与界面展示。</summary>
+    [JsonIgnore]
+    public string RoleText => Role switch
+    {
+        UserRole.Administrator => "管理员",
+        UserRole.Engineer => "工程师",
+        _ => "操作员"
+    };
 
     /// <summary>按角色推导出的权限集合（不写入 JSON）。</summary>
     [JsonIgnore]
@@ -69,6 +86,8 @@ public sealed class UserAccount
             UserName = UserName,
             DisplayName = DisplayName,
             Password = Password,
+            PasswordHash = PasswordHash,
+            PasswordSalt = PasswordSalt,
             Role = Role,
             IsEnabled = IsEnabled
         };

@@ -73,6 +73,12 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
     /// <summary>推弯模具圆盘的原点坐标（供 TruncatedConeVisual3D 绑定）。</summary>
     private Point3D _pushDieOrigin = new(600, -30, -25);
 
+    /// <summary>黑色弯模圆盘的原点坐标，随配方折弯半径变化。</summary>
+    private Point3D _bendDieOrigin = new(600, 60, -30);
+
+    /// <summary>黑色弯模圆盘半径，等于折弯半径减管半径，避免管料嵌入模具。</summary>
+    private double _bendDieRadius = 47.5;
+
     /// <summary>接料台的变换（绕折弯中心旋转，跟随物料弧度）。</summary>
     private Transform3D _receivingTableTransform = Transform3D.Identity;
 
@@ -206,6 +212,20 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         private set => SetProperty(ref _pushDieOrigin, value);
     }
 
+    /// <summary>黑色弯模圆盘的原点坐标。</summary>
+    public Point3D BendDieOrigin
+    {
+        get => _bendDieOrigin;
+        private set => SetProperty(ref _bendDieOrigin, value);
+    }
+
+    /// <summary>黑色弯模圆盘半径。</summary>
+    public double BendDieRadius
+    {
+        get => _bendDieRadius;
+        private set => SetProperty(ref _bendDieRadius, value);
+    }
+
     /// <summary>接料台变换：绕折弯中心随折弯角度同步旋转。</summary>
     public Transform3D ReceivingTableTransform
     {
@@ -314,7 +334,24 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         }
 
         TubePoints = points;
-        TubeDiameter = Math.Max(1, SelectedRecipe.TubeDiameter);
+
+        var tubeDiameter = Math.Max(1, SelectedRecipe.TubeDiameter);
+        var tubeRadius = tubeDiameter / 2.0;
+        var bendStep = SelectedRecipe.Steps.FirstOrDefault(step => Math.Abs(step.BendAngle) > 0.01);
+        var bendRadius = bendStep is not null && bendStep.ToolRadius > 0
+            ? bendStep.ToolRadius
+            : SelectedRecipe.BendRadius > 0
+                ? SelectedRecipe.BendRadius
+                : tubeDiameter * 1.5;
+        bendRadius = Math.Max(tubeRadius + 1, bendRadius);
+
+        // 黑色弯模与弯弧同心：弧心位于 (总长/2, 折弯半径)，
+        // 模具半径取折弯半径减管半径，使管料外缘刚好贴合模具表面。
+        var bendCenterX = Math.Max(1, SelectedRecipe.TotalLength) / 2.0;
+        BendDieOrigin = new Point3D(bendCenterX, bendRadius, -PushDieHeight / 2.0);
+        BendDieRadius = Math.Max(5, bendRadius - tubeRadius);
+
+        TubeDiameter = tubeDiameter;
         PushDieOrigin = timeline.PushDieOrigin;
         ReceivingTableTransform = timeline.ReceivingTableTransform;
         StatusMessage = timeline.StageMessage;
@@ -390,10 +427,12 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         var dieY = bendCenterY + radialDistance * Math.Sin(rad);
         var dieOrigin = new Point3D(dieX, dieY, -PushDieHeight / 2.0);
 
+        // 接料台绕管料中心线（弯弧起点所在高度）旋转，跟随弯弧出口同步摆动。
+        // 旋转中心使用弯弧中心 X 与管料中心线 Y=0，避免接料台转到送料滚轮一侧。
         var rotation = new AxisAngleRotation3D(new Vector3D(0, 0, 1), bendAngleDeg);
         var receivingTransform = new RotateTransform3D(
             rotation,
-            new Point3D(bendCenterX, bendCenterY, 0));
+            new Point3D(bendCenterX, 0, 0));
         receivingTransform.Freeze();
 
         return new ProcessTimeline(

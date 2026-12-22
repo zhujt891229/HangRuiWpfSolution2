@@ -16,22 +16,22 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="用户管理" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="{DynamicResource UserManagementTitle}" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" TextWrapping="Wrap" />
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <TextBlock Text="查询条件" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
+                    <TextBlock Text="{DynamicResource QueryConditionLabel}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
                     <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Content="查询" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
+                    <Button Content="{DynamicResource QueryButton}" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                    <Button Content="新增" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding AddCommand}" />
-                    <Button Content="编辑" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding EditCommand}" />
-                    <Button Content="删除" Width="80" Height="30" Command="{Binding DeleteCommand}" />
+                    <Button Content="{DynamicResource AddButton}" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+                    <Button Content="{DynamicResource EditButton}" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding EditCommand}" />
+                    <Button Content="{DynamicResource DeleteButton}" Width="80" Height="30" Command="{Binding DeleteCommand}" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -41,10 +41,10 @@
                       AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All"
                       HeadersVisibility="Column" RowHeight="32">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="登录名" Binding="{Binding UserName}" Width="180" />
-                    <DataGridTextColumn Header="显示名称" Binding="{Binding DisplayName}" Width="220" />
-                    <DataGridTextColumn Header="角色" Binding="{Binding Role}" Width="160" />
-                    <DataGridTextColumn Header="状态" Binding="{Binding StatusText}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource LoginNameHeader}" Binding="{Binding UserName}" Width="180" />
+                    <DataGridTextColumn Header="{DynamicResource DisplayNameHeader}" Binding="{Binding DisplayName}" Width="220" />
+                    <DataGridTextColumn Header="{DynamicResource RoleHeader}" Binding="{Binding Role}" Width="160" />
+                    <DataGridTextColumn Header="{DynamicResource StatusHeader}" Binding="{Binding StatusText}" Width="100" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

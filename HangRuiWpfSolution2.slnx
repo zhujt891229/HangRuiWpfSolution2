@@ -3,6 +3,7 @@
   <Project Path="HangRuiBendApp.Core/HangRuiBendApp.Core.csproj" />
   <Project Path="HangRuiBendApp.Infrastructure/HangRuiBendApp.Infrastructure.csproj" />
   <Project Path="HangRuiBendApp.Localization/HangRuiBendApp.Localization.csproj" />
+  <Project Path="HangRuiBendApp.Tests/HangRuiBendApp.Tests.csproj" />
   <Project Path="HangRuiBendApp.Modules.Bending/HangRuiBendApp.Modules.Bending.csproj" />
   <Project Path="HangRuiBendApp.Visualization/HangRuiBendApp.Visualization.csproj" />
   <Project Path="HangRuiBendApp/HangRuiBendApp.csproj" />

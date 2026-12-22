@@ -89,7 +89,7 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
     }
 
     /// <summary>当前账号是否有用户管理权限。</summary>
-    public bool HasManagePermission => _authService.HasPermission(Permission.ManageUsers);
+    public bool HasManagePermission => PermissionPolicy.CanManageUsers(_authService.CurrentUser?.Role);
 
     /// <summary>查询用户命令。</summary>
     public DelegateCommand QueryCommand { get; }
@@ -120,7 +120,9 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
             string.IsNullOrWhiteSpace(keyword)
             || item.UserName.Contains(keyword, StringComparison.OrdinalIgnoreCase)
             || item.DisplayName.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-            || item.Role.ToString().Contains(keyword, StringComparison.OrdinalIgnoreCase));
+            || item.RoleText.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+            || item.Role.ToString().Contains(keyword, StringComparison.OrdinalIgnoreCase)
+            || item.StatusText.Contains(keyword, StringComparison.OrdinalIgnoreCase));
 
         foreach (var user in matched)
         {

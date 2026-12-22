@@ -1,7 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Windows;
-using HangRuiBendApp.Communication.Models;
-using HangRuiBendApp.Communication.Services;
 using HangRuiBendApp.Core.Models;
 using HangRuiBendApp.Core.Services;
 using HangRuiBendApp.Infrastructure.Models;
@@ -19,8 +17,6 @@ namespace HangRuiBendApp.Modules.Bending.ViewModels;
 public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 {
     private readonly IRecipeService _recipeService;
-    private readonly IPlcService _plcService;
-    private readonly IMachineStateService _machineStateService;
     private readonly IAuthService _authService;
     private readonly IOperationLogService _operationLogService;
     private readonly IBendCompensationService _compensationService;
@@ -28,46 +24,34 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 
     private BendRecipe? _selectedRecipe;
     private string _queryText = string.Empty;
+    private string _bendModeFilter = "全部";
     private string _statusMessage = string.Empty;
-    private MachineStateSnapshot _snapshot;
-    private bool _isConnected;
 
     /// <summary>
     /// 创建配方管理 ViewModel。
     /// </summary>
     /// <param name="recipeService">配方服务。</param>
-    /// <param name="plcService">PLC 通信服务。</param>
-    /// <param name="machineStateService">设备状态服务。</param>
     /// <param name="authService">认证服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
     /// <param name="compensationService">推弯补偿计算服务。</param>
     public RecipeManagementViewModel(
         IRecipeService recipeService,
-        IPlcService plcService,
-        IMachineStateService machineStateService,
         IAuthService authService,
         IOperationLogService operationLogService,
         IBendCompensationService compensationService)
     {
         _recipeService = recipeService;
-        _plcService = plcService;
-        _machineStateService = machineStateService;
         _authService = authService;
         _operationLogService = operationLogService;
         _compensationService = compensationService;
-        _snapshot = machineStateService.Current;
-        _isConnected = plcService.IsConnected;
 
         Recipes = new ObservableCollection<BendRecipe>();
         QueryCommand = new DelegateCommand(ApplyQuery);
         AddCommand = new DelegateCommand(AddRecipe, () => HasManagePermission);
         EditCommand = new DelegateCommand(EditRecipe, CanEditOrDelete);
         DeleteCommand = new DelegateCommand(DeleteRecipe, CanEditOrDelete);
-        DownloadCommand = new AsyncDelegateCommand(DownloadAsync, CanDownload);
 
         _recipeService.Changed += OnRecipesChanged;
-        _plcService.ConnectionChanged += OnConnectionChanged;
-        _machineStateService.StateChanged += OnMachineStateChanged;
         _authService.AuthChanged += OnAuthChanged;
 
         Refresh();
@@ -99,6 +83,16 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         set => SetProperty(ref _queryText, value);
     }
 
+    /// <summary>弯曲模式筛选选项。</summary>
+    public IReadOnlyList<string> BendModeFilterOptions { get; } = new[] { "全部", "推弯", "拉弯" };
+
+    /// <summary>当前弯曲模式筛选条件。</summary>
+    public string BendModeFilter
+    {
+        get => _bendModeFilter;
+        set => SetProperty(ref _bendModeFilter, value);
+    }
+
     /// <summary>状态提示。</summary>
     public string StatusMessage
     {
@@ -106,29 +100,8 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         private set => SetProperty(ref _statusMessage, value);
     }
 
-    /// <summary>当前是否已连接 PLC。</summary>
-    public bool IsConnected
-    {
-        get => _isConnected;
-        private set => SetProperty(ref _isConnected, value);
-    }
-
-    /// <summary>当前设备状态快照。</summary>
-    public MachineStateSnapshot Snapshot
-    {
-        get => _snapshot;
-        private set => SetProperty(ref _snapshot, value);
-    }
-
-    /// <summary>下载提示文字。</summary>
-    public string DownloadHint => CanDownload()
-        ? $"允许下载：当前配方 {SelectedRecipe?.Name ?? "--"}，目标角度 180.0°"
-        : IsConnected
-            ? "当前设备状态不满足下载条件，请停止循环并确认无故障。"
-            : "请先连接 PLC，并确保设备无故障、未在自动循环中。";
-
     /// <summary>当前账号是否有配方管理权限。</summary>
-    public bool HasManagePermission => _authService.HasPermission(Permission.EditRecipe);
+    public bool HasManagePermission => PermissionPolicy.CanManageRecipes(_authService.CurrentUser?.Role);
 
     /// <summary>查询配方命令。</summary>
     public DelegateCommand QueryCommand { get; }
@@ -142,15 +115,10 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     /// <summary>删除配方命令。</summary>
     public DelegateCommand DeleteCommand { get; }
 
-    /// <summary>下载目标角度命令。</summary>
-    public AsyncDelegateCommand DownloadCommand { get; }
-
     /// <summary>页面销毁时解除事件订阅。</summary>
     public void Destroy()
     {
         _recipeService.Changed -= OnRecipesChanged;
-        _plcService.ConnectionChanged -= OnConnectionChanged;
-        _machineStateService.StateChanged -= OnMachineStateChanged;
         _authService.AuthChanged -= OnAuthChanged;
     }
 
@@ -158,13 +126,24 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     private void ApplyQuery()
     {
         var keyword = QueryText.Trim();
+        var mode = BendModeFilter?.Trim() ?? string.Empty;
+        var filterByMode = !string.IsNullOrWhiteSpace(mode)
+                           && !string.Equals(mode, "全部", StringComparison.Ordinal);
         Recipes.Clear();
 
         var matched = _allRecipes.Where(item =>
-            string.IsNullOrWhiteSpace(keyword)
-            || item.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-            || item.Material.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-            || item.BendMode.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+        {
+            var matchesKeyword = string.IsNullOrWhiteSpace(keyword)
+                                 || item.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                                 || item.Material.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                                 || item.BendMode.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+            // 兼容旧数据中“拉弯（模弯）”的写法，按前缀匹配当前“拉弯”选项。
+            var matchesMode = !filterByMode
+                              || item.BendMode.Contains(mode, StringComparison.OrdinalIgnoreCase);
+
+            return matchesKeyword && matchesMode;
+        });
 
         foreach (var recipe in matched)
         {
@@ -172,7 +151,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         }
 
         SelectedRecipe = null;
-        StatusMessage = string.IsNullOrWhiteSpace(keyword)
+        StatusMessage = string.IsNullOrWhiteSpace(keyword) && !filterByMode
             ? $"共 {Recipes.Count} 个配方。"
             : $"查询到 {Recipes.Count} 个匹配配方。";
     }
@@ -180,14 +159,27 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     /// <summary>新增配方。</summary>
     private void AddRecipe()
     {
-        var viewModel = new RecipeEditViewModel(null, true, _compensationService);
+        var viewModel = new RecipeEditViewModel(
+            null,
+            true,
+            _compensationService,
+            _recipeService.Recipes.Select(item => item.Name));
         if (!ShowEditor(viewModel))
         {
             return;
         }
 
         var recipe = viewModel.ToRecipe();
-        _recipeService.AddOrUpdate(recipe);
+        try
+        {
+            _recipeService.AddOrUpdate(recipe);
+        }
+        catch (InvalidOperationException ex)
+        {
+            StatusMessage = ex.Message;
+            return;
+        }
+
         Refresh();
         SelectedRecipe = Recipes.FirstOrDefault(item => item.Id == recipe.Id);
         StatusMessage = $"配方“{recipe.Name}”已新增并写入数据库。";
@@ -202,14 +194,30 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
             return;
         }
 
-        var viewModel = new RecipeEditViewModel(SelectedRecipe, false, _compensationService);
+        var existingNames = _recipeService.Recipes
+            .Where(item => !string.Equals(item.Id, SelectedRecipe.Id, StringComparison.OrdinalIgnoreCase))
+            .Select(item => item.Name);
+        var viewModel = new RecipeEditViewModel(
+            SelectedRecipe,
+            false,
+            _compensationService,
+            existingNames);
         if (!ShowEditor(viewModel))
         {
             return;
         }
 
         var recipe = viewModel.ToRecipe();
-        _recipeService.AddOrUpdate(recipe);
+        try
+        {
+            _recipeService.AddOrUpdate(recipe);
+        }
+        catch (InvalidOperationException ex)
+        {
+            StatusMessage = ex.Message;
+            return;
+        }
+
         Refresh();
         SelectedRecipe = Recipes.FirstOrDefault(item => item.Id == recipe.Id);
         StatusMessage = $"配方“{recipe.Name}”已修改并写入数据库。";
@@ -258,57 +266,6 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     /// <returns>允许返回 true。</returns>
     private bool CanEditOrDelete() => HasManagePermission && SelectedRecipe is not null;
 
-    /// <summary>
-    /// 是否允许向 PLC 下发目标角度。
-    /// </summary>
-    /// <returns>允许返回 true。</returns>
-    private bool CanDownload()
-    {
-        return _authService.HasPermission(Permission.DownloadRecipe)
-               && _authService.HasPermission(Permission.WriteCriticalParameter)
-               && IsConnected
-               && !Snapshot.FaultActive
-               && !Snapshot.EmergencyStop
-               && !Snapshot.CycleEnabled
-               && SelectedRecipe is not null;
-    }
-
-    /// <summary>
-    /// 把选中配方的默认工步角度写入 PLC。
-    /// </summary>
-    private async Task DownloadAsync()
-    {
-        try
-        {
-            if (SelectedRecipe is null)
-            {
-                return;
-            }
-
-            var tag = _plcService.Tags.FirstOrDefault(item => item.Name == "目标弯曲角度");
-            if (tag is null)
-            {
-                throw new InvalidOperationException("点位表中缺少“目标弯曲角度”，请检查 plctags.json。");
-            }
-
-            if (tag.Access is not (TagAccess.Write or TagAccess.ReadWrite))
-            {
-                throw new InvalidOperationException("“目标弯曲角度”点位未配置为可写。");
-            }
-
-            var step = SelectedRecipe.Steps.FirstOrDefault();
-            var angle = step?.BendAngle ?? 180;
-            await _plcService.WriteAsync(tag, angle);
-            StatusMessage = $"配方“{SelectedRecipe.Name}”目标角度 {angle}° 已下载到 PLC。";
-            _operationLogService.Log("配方", StatusMessage);
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"下载失败：{ex.Message}";
-            _operationLogService.Log("配方", StatusMessage, "错误");
-        }
-    }
-
     /// <summary>刷新配方列表。</summary>
     private void Refresh()
     {
@@ -328,35 +285,12 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         AddCommand.RaiseCanExecuteChanged();
         EditCommand.RaiseCanExecuteChanged();
         DeleteCommand.RaiseCanExecuteChanged();
-        DownloadCommand.RaiseCanExecuteChanged();
-        RaisePropertyChanged(nameof(DownloadHint));
     }
 
     /// <summary>配方集合变化回调。</summary>
     private void OnRecipesChanged(object? sender, EventArgs e)
     {
         Application.Current.Dispatcher.Invoke(Refresh);
-    }
-
-    /// <summary>PLC 连接状态变化回调。</summary>
-    private void OnConnectionChanged(object? sender, PlcConnectionStateChangedEventArgs e)
-    {
-        Application.Current.Dispatcher.Invoke(() =>
-        {
-            IsConnected = e.IsConnected;
-            StatusMessage = e.Message;
-            RaiseCommands();
-        });
-    }
-
-    /// <summary>设备状态变化回调。</summary>
-    private void OnMachineStateChanged(object? sender, MachineStateSnapshot snapshot)
-    {
-        Application.Current.Dispatcher.Invoke(() =>
-        {
-            Snapshot = snapshot;
-            RaiseCommands();
-        });
     }
 
     /// <summary>登录状态变化回调。</summary>

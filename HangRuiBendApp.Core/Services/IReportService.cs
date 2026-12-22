@@ -27,4 +27,9 @@ public interface IReportService
     /// <param name="records">阶段停留记录。</param>
     /// <returns>导出结果。</returns>
     ReportExportResult ExportProductionStageReport(IReadOnlyList<ProductionStageRecord> records);
+
+    /// <summary>清理过期报表文件。</summary>
+    /// <param name="keepDays">保留天数。</param>
+    /// <returns>删除的文件数量。</returns>
+    int CleanOldReports(int keepDays);
 }

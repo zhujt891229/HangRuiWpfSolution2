@@ -23,7 +23,7 @@ public sealed class BendRecipe : ObservableObject
     /// <summary>管料总长（mm）。</summary>
     private double _totalLength;
 
-    /// <summary>弯曲模式：推弯或拉弯（模弯）。</summary>
+    /// <summary>弯曲模式：推弯或拉弯。</summary>
     private string _bendMode = "推弯";
 
     /// <summary>折弯半径（mm）。</summary>
@@ -50,8 +50,11 @@ public sealed class BendRecipe : ObservableObject
     /// <summary>计算得到的角度补偿（度）。</summary>
     private double _compensationAngleDegrees;
 
-    /// <summary>计算得到的额外推折长度（mm）。</summary>
+    /// <summary>计算得到的额外推折长度（mm），保留兼容旧数据。</summary>
     private double _pushStrokeCompensation;
+
+    /// <summary>保存的推弯补偿（mm）。</summary>
+    private double _pushBendingCompensation;
 
     /// <summary>当前配方补偿结果是否有效。</summary>
     private bool _isCompensationCalculated;
@@ -104,7 +107,7 @@ public sealed class BendRecipe : ObservableObject
         set => SetProperty(ref _totalLength, value);
     }
 
-    /// <summary>弯曲模式：推弯或拉弯（模弯）。</summary>
+    /// <summary>弯曲模式：推弯或拉弯。</summary>
     public string BendMode
     {
         get => _bendMode;
@@ -167,11 +170,18 @@ public sealed class BendRecipe : ObservableObject
         set => SetProperty(ref _compensationAngleDegrees, value);
     }
 
-    /// <summary>计算得到的额外推折长度（mm）。</summary>
+    /// <summary>计算得到的额外推折长度（mm），保留兼容旧数据。</summary>
     public double PushStrokeCompensation
     {
         get => _pushStrokeCompensation;
         set => SetProperty(ref _pushStrokeCompensation, value);
+    }
+
+    /// <summary>保存的推弯补偿（mm）。</summary>
+    public double PushBendingCompensation
+    {
+        get => _pushBendingCompensation;
+        set => SetProperty(ref _pushBendingCompensation, value);
     }
 
     /// <summary>当前配方补偿结果是否有效。</summary>
@@ -219,6 +229,7 @@ public sealed class BendRecipe : ObservableObject
             CompensationBendRadius = CompensationBendRadius,
             CompensationAngleDegrees = CompensationAngleDegrees,
             PushStrokeCompensation = PushStrokeCompensation,
+            PushBendingCompensation = PushBendingCompensation,
             IsCompensationCalculated = IsCompensationCalculated,
             CompensationCalculatedAt = CompensationCalculatedAt,
             Steps = Steps.Select(step => step.Clone()).ToList()

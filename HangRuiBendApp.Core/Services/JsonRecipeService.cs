@@ -80,12 +80,31 @@ public sealed class JsonRecipeService : IRecipeService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <inheritdoc />
+    public bool IsNameExists(string name, string? excludeId = null)
+    {
+        var normalized = name?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return false;
+        }
+
+        return _recipes.Any(item =>
+            !string.Equals(item.Id, excludeId, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(item.Name.Trim(), normalized, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>
     /// 新增或更新一个配方（按 Id 判断是新增还是覆盖）并立即写盘。
     /// </summary>
     /// <param name="recipe">要保存的配方。</param>
     public void AddOrUpdate(BendRecipe recipe)
     {
+        if (IsNameExists(recipe.Name, recipe.Id))
+        {
+            throw new InvalidOperationException("配方名称已存在，请修改后再保存。");
+        }
+
         var index = _recipes.FindIndex(item => item.Id == recipe.Id);
         if (index >= 0)
         {

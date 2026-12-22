@@ -5,10 +5,13 @@ using HangRuiBendApp.Infrastructure.Models;
 namespace HangRuiBendApp.Infrastructure.Services;
 
 /// <summary>
-/// 认证服务实现：管理登录状态、按角色判断功能权限，并把用户账户持久化到 JSON 文件。
+/// 认证服务实现：管理登录状态、按角色判断功能权限，并把用户账户持久化到 SQLite 数据库。
 /// </summary>
 public sealed class AuthService : IAuthService
 {
+    /// <summary>密码哈希工具。</summary>
+    private readonly PasswordHasher _passwordHasher = new();
+
     /// <summary>用户文件 JSON 序列化配置。</summary>
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -63,9 +66,15 @@ public sealed class AuthService : IAuthService
         var account = _accounts.FirstOrDefault(item =>
             string.Equals(item.UserName, userName, StringComparison.OrdinalIgnoreCase));
 
-        if (account is null || !account.IsEnabled || !string.Equals(account.Password, password, StringComparison.Ordinal))
+        if (account is null || !account.IsEnabled || !VerifyPassword(account, password))
         {
             return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(account.Password))
+        {
+            MigratePlaintextPassword(account);
+            SaveUsers();
         }
 
         CurrentUser = account;
@@ -100,38 +109,7 @@ public sealed class AuthService : IAuthService
     /// <returns>允许访问返回 true。</returns>
     public bool CanAccessView(string viewName)
     {
-        if (CurrentUser is null)
-        {
-            return false;
-        }
-
-        if (viewName.Contains("User", StringComparison.OrdinalIgnoreCase)
-            || viewName.Contains("Settings", StringComparison.OrdinalIgnoreCase))
-        {
-            return CurrentUser.Role == UserRole.Administrator;
-        }
-
-        if (viewName.Contains("Recipe", StringComparison.OrdinalIgnoreCase))
-        {
-            return CurrentUser.Role is UserRole.Engineer or UserRole.Administrator;
-        }
-
-        if (viewName.Contains("Io", StringComparison.OrdinalIgnoreCase)
-            || viewName.Contains("Axis", StringComparison.OrdinalIgnoreCase)
-            || viewName.Contains("Subsystem", StringComparison.OrdinalIgnoreCase)
-            || viewName.Contains("Communication", StringComparison.OrdinalIgnoreCase))
-        {
-            return HasPermission(Permission.ViewMonitor) || HasPermission(Permission.SystemSettings);
-        }
-
-        if (viewName.Contains("History", StringComparison.OrdinalIgnoreCase)
-            || viewName.Contains("Trend", StringComparison.OrdinalIgnoreCase)
-            || viewName.Contains("Report", StringComparison.OrdinalIgnoreCase))
-        {
-            return HasPermission(Permission.ViewHistory) || HasPermission(Permission.ViewReport);
-        }
-
-        return HasPermission(Permission.ViewMachine) || HasPermission(Permission.ManualControl);
+        return PermissionPolicy.CanAccessView(CurrentUser?.Role, viewName);
     }
 
     /// <summary>判断当前用户是否有权限写入指定点位。</summary>
@@ -155,7 +133,9 @@ public sealed class AuthService : IAuthService
             return false;
         }
 
-        _accounts.Add(account.Clone());
+        var stored = account.Clone();
+        MigratePlaintextPassword(stored);
+        _accounts.Add(stored);
         SaveUsers();
         UsersChanged?.Invoke(this, EventArgs.Empty);
         return true;
@@ -177,10 +157,6 @@ public sealed class AuthService : IAuthService
         {
             return false;
         }
-
-        var password = string.IsNullOrWhiteSpace(account.Password)
-            ? existing.Password
-            : account.Password;
 
         var duplicate = _accounts.Any(item =>
             !ReferenceEquals(item, existing)
@@ -205,9 +181,20 @@ public sealed class AuthService : IAuthService
 
         existing.UserName = userName;
         existing.DisplayName = displayName;
-        existing.Password = password;
         existing.Role = account.Role;
         existing.IsEnabled = account.IsEnabled;
+
+        if (!string.IsNullOrWhiteSpace(account.Password))
+        {
+            var (hash, salt) = _passwordHasher.Hash(account.Password);
+            existing.PasswordHash = hash;
+            existing.PasswordSalt = salt;
+            existing.Password = string.Empty;
+        }
+        else if (!string.IsNullOrWhiteSpace(existing.Password))
+        {
+            MigratePlaintextPassword(existing);
+        }
 
         if (isCurrentUser)
         {
@@ -277,6 +264,31 @@ public sealed class AuthService : IAuthService
         return _accounts.Count(item => item.Role == UserRole.Administrator && item.IsEnabled);
     }
 
+    /// <summary>验证密码：优先使用哈希，旧明文仅作兼容。</summary>
+    private bool VerifyPassword(UserAccount account, string password)
+    {
+        if (!string.IsNullOrWhiteSpace(account.PasswordHash))
+        {
+            return _passwordHasher.Verify(password, account.PasswordHash, account.PasswordSalt);
+        }
+
+        return string.Equals(account.Password, password, StringComparison.Ordinal);
+    }
+
+    /// <summary>把账户的明文密码迁移为哈希，并清空明文。</summary>
+    private void MigratePlaintextPassword(UserAccount account)
+    {
+        if (string.IsNullOrWhiteSpace(account.Password))
+        {
+            return;
+        }
+
+        var (hash, salt) = _passwordHasher.Hash(account.Password);
+        account.PasswordHash = hash;
+        account.PasswordSalt = salt;
+        account.Password = string.Empty;
+    }
+
     /// <summary>从数据库加载用户；数据库为空时迁移旧 users.json 或使用内置账户。</summary>
     private void LoadUsers()
     {
@@ -284,6 +296,18 @@ public sealed class AuthService : IAuthService
         if (databaseUsers.Count > 0)
         {
             _accounts.AddRange(databaseUsers.Select(ToAccount));
+            var migrated = false;
+            foreach (var account in _accounts.Where(item => !string.IsNullOrWhiteSpace(item.Password)))
+            {
+                MigratePlaintextPassword(account);
+                migrated = true;
+            }
+
+            if (migrated)
+            {
+                SaveUsers();
+            }
+
             return;
         }
 
@@ -294,6 +318,11 @@ public sealed class AuthService : IAuthService
                 var loaded = JsonSerializer.Deserialize<List<UserAccount>>(File.ReadAllText(_legacyUsersPath), JsonOptions);
                 if (loaded is not null && loaded.Count > 0)
                 {
+                    foreach (var account in loaded)
+                    {
+                        MigratePlaintextPassword(account);
+                    }
+
                     _accounts.AddRange(loaded);
                     SaveUsers();
                     return;
@@ -305,12 +334,18 @@ public sealed class AuthService : IAuthService
             }
         }
 
-        _accounts.AddRange(new[]
+        var defaults = new[]
         {
             new UserAccount("operator", "操作员", "123456", UserRole.Operator),
             new UserAccount("engineer", "工程师", "123456", UserRole.Engineer),
             new UserAccount("admin", "管理员", "123456", UserRole.Administrator)
-        });
+        };
+        foreach (var account in defaults)
+        {
+            MigratePlaintextPassword(account);
+        }
+
+        _accounts.AddRange(defaults);
         SaveUsers();
     }
 
@@ -324,6 +359,8 @@ public sealed class AuthService : IAuthService
             UserName = entity.UserName,
             DisplayName = entity.DisplayName,
             Password = entity.Password,
+            PasswordHash = entity.PasswordHash,
+            PasswordSalt = entity.PasswordSalt,
             Role = Enum.TryParse(entity.Role, out UserRole role) ? role : UserRole.Operator,
             IsEnabled = entity.IsEnabled
         };
@@ -338,7 +375,9 @@ public sealed class AuthService : IAuthService
         {
             UserName = account.UserName,
             DisplayName = account.DisplayName,
-            Password = account.Password,
+            Password = string.IsNullOrWhiteSpace(account.PasswordHash) ? account.Password : string.Empty,
+            PasswordHash = account.PasswordHash,
+            PasswordSalt = account.PasswordSalt,
             Role = account.Role.ToString(),
             IsEnabled = account.IsEnabled,
             UpdatedAt = DateTime.Now

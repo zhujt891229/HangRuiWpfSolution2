@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
 using HangRuiBendApp.Core.Models;
 using HangRuiBendApp.Core.Services;
 using HangRuiBendApp.Infrastructure.Models;
@@ -9,7 +11,7 @@ using Prism.Mvvm;
 namespace HangRuiBendApp.Modules.Bending.ViewModels;
 
 /// <summary>
-/// 报表中心 ViewModel：按时间范围导出报警报表与历史数据报表。
+/// 报表中心 ViewModel：导出报警、历史与工序阶段报表，并支持目录打开与过期清理。
 /// </summary>
 public sealed class ReportCenterViewModel : BindableBase
 {
@@ -18,6 +20,9 @@ public sealed class ReportCenterViewModel : BindableBase
 
     /// <summary>认证服务，用于校验报表权限。</summary>
     private readonly IAuthService _authService;
+
+    /// <summary>工序状态服务，用于导出阶段耗时报表。</summary>
+    private readonly IProductionFlowService _productionFlowService;
 
     /// <summary>操作日志服务。</summary>
     private readonly IOperationLogService _operationLogService;
@@ -31,6 +36,9 @@ public sealed class ReportCenterViewModel : BindableBase
     /// <summary>报警级别筛选。</summary>
     private AlarmLevel? _selectedLevel;
 
+    /// <summary>报表保留天数。</summary>
+    private int _reportRetentionDays = 30;
+
     /// <summary>状态提示。</summary>
     private string _statusMessage = "选择时间范围后导出报表。";
 
@@ -39,14 +47,17 @@ public sealed class ReportCenterViewModel : BindableBase
     /// </summary>
     /// <param name="reportService">报表服务。</param>
     /// <param name="authService">认证服务。</param>
+    /// <param name="productionFlowService">工序状态服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
     public ReportCenterViewModel(
         IReportService reportService,
         IAuthService authService,
+        IProductionFlowService productionFlowService,
         IOperationLogService operationLogService)
     {
         _reportService = reportService;
         _authService = authService;
+        _productionFlowService = productionFlowService;
         _operationLogService = operationLogService;
 
         _from = DateTime.Today;
@@ -60,8 +71,11 @@ public sealed class ReportCenterViewModel : BindableBase
             new("故障", AlarmLevel.Fault)
         };
 
-        ExportAlarmCommand = new DelegateCommand(ExportAlarm);
-        ExportHistoryCommand = new DelegateCommand(ExportHistory);
+        ExportAlarmCommand = new DelegateCommand(ExportAlarm, CanExport);
+        ExportHistoryCommand = new DelegateCommand(ExportHistory, CanExport);
+        ExportStageCommand = new DelegateCommand(ExportStage, CanExport);
+        OpenReportDirectoryCommand = new DelegateCommand(OpenReportDirectory, CanExport);
+        CleanReportsCommand = new DelegateCommand(CleanReports, CanCleanReports);
     }
 
     /// <summary>报表起始时间。</summary>
@@ -88,6 +102,13 @@ public sealed class ReportCenterViewModel : BindableBase
         set => SetProperty(ref _selectedLevel, value);
     }
 
+    /// <summary>报表保留天数。</summary>
+    public int ReportRetentionDays
+    {
+        get => _reportRetentionDays;
+        set => SetProperty(ref _reportRetentionDays, value);
+    }
+
     /// <summary>最近生成的报表记录。</summary>
     public ObservableCollection<ReportExportResult> Results { get; }
 
@@ -107,9 +128,22 @@ public sealed class ReportCenterViewModel : BindableBase
     /// <summary>导出历史数据报表命令。</summary>
     public DelegateCommand ExportHistoryCommand { get; }
 
+    /// <summary>导出工序阶段报表命令。</summary>
+    public DelegateCommand ExportStageCommand { get; }
+
+    /// <summary>打开报表目录命令。</summary>
+    public DelegateCommand OpenReportDirectoryCommand { get; }
+
+    /// <summary>清理过期报表命令。</summary>
+    public DelegateCommand CleanReportsCommand { get; }
+
     /// <summary>当前账号是否有报表权限。</summary>
     private bool CanExport() =>
-        _authService.HasPermission(Permission.ViewReport) || _authService.HasPermission(Permission.ViewHistory);
+        PermissionPolicy.CanExportReport(_authService.CurrentUser?.Role);
+
+    /// <summary>当前账号是否可清理报表文件。</summary>
+    private bool CanCleanReports() =>
+        PermissionPolicy.CanManageSettings(_authService.CurrentUser?.Role);
 
     /// <summary>导出报警报表。</summary>
     private void ExportAlarm()
@@ -133,6 +167,69 @@ public sealed class ReportCenterViewModel : BindableBase
 
         var result = _reportService.ExportHistoryReport(From, To);
         AddResult(result, "历史数据报表");
+    }
+
+    /// <summary>导出工序阶段报表。</summary>
+    private void ExportStage()
+    {
+        if (!EnsurePermission())
+        {
+            return;
+        }
+
+        var records = _productionFlowService.Current.History;
+        if (records.Count == 0)
+        {
+            StatusMessage = "暂无工序阶段记录，无法导出阶段报表。";
+            return;
+        }
+
+        var result = _reportService.ExportProductionStageReport(records);
+        AddResult(result, "工序阶段报表");
+    }
+
+    /// <summary>打开报表目录。</summary>
+    private void OpenReportDirectory()
+    {
+        if (!EnsurePermission())
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(ReportDirectory);
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = ReportDirectory,
+                UseShellExecute = true
+            });
+            StatusMessage = $"已打开报表目录：{ReportDirectory}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"打开报表目录失败：{ex.Message}";
+        }
+    }
+
+    /// <summary>清理过期报表。</summary>
+    private void CleanReports()
+    {
+        if (!CanCleanReports())
+        {
+            StatusMessage = "清理失败：当前账号没有报表维护权限。";
+            return;
+        }
+
+        if (ReportRetentionDays < 1)
+        {
+            StatusMessage = "清理失败：报表保留天数至少为 1 天。";
+            return;
+        }
+
+        var deleted = _reportService.CleanOldReports(ReportRetentionDays);
+        StatusMessage = $"已清理 {deleted} 个超过 {ReportRetentionDays} 天的报表文件。";
+        _operationLogService.Log("报表", StatusMessage);
     }
 
     /// <summary>校验时间范围。</summary>
@@ -167,8 +264,16 @@ public sealed class ReportCenterViewModel : BindableBase
         Results.Insert(0, result);
         StatusMessage = $"{title}：{result.Summary} 文件：{result.FilePath}";
         _operationLogService.Log("报表", $"{title}导出，{result.RowCount} 行。");
+        RaiseCommands();
+    }
+
+    private void RaiseCommands()
+    {
         ExportAlarmCommand.RaiseCanExecuteChanged();
         ExportHistoryCommand.RaiseCanExecuteChanged();
+        ExportStageCommand.RaiseCanExecuteChanged();
+        OpenReportDirectoryCommand.RaiseCanExecuteChanged();
+        CleanReportsCommand.RaiseCanExecuteChanged();
     }
 
     /// <summary>报警级别筛选项。</summary>

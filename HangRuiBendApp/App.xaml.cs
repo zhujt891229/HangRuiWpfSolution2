@@ -223,6 +223,7 @@ public partial class App : PrismApplication
         var localizationService = new LocalizationService(
             Path.Combine(AppContext.BaseDirectory, "ui-settings.json"));
         LocalizationManager.Initialize(localizationService);
+        ResourceDictionaryManager.Initialize(localizationService);
         containerRegistry.RegisterInstance<ILocalizationService>(localizationService);
 
         var tagCatalogPath = Path.Combine(AppContext.BaseDirectory, "plctags.json");
@@ -232,9 +233,31 @@ public partial class App : PrismApplication
         containerRegistry.RegisterInstance<ITagLibraryService>(new JsonTagLibraryService(tagLibraryPath));
         containerRegistry.RegisterSingleton<IPlcService, PlcService>();
 
-        var localDatabase = new LocalDatabase(
-            Path.Combine(AppContext.BaseDirectory, "data", "hangrui.db"));
+        var databasePath = Path.Combine(AppContext.BaseDirectory, "data", "hangrui.db");
+        try
+        {
+            var backupPath = new DatabaseBackupService().BackupOncePerDay(databasePath, "startup");
+            if (!string.IsNullOrWhiteSpace(backupPath))
+            {
+                System.Diagnostics.Debug.WriteLine($"数据库启动备份已创建：{backupPath}");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"数据库备份失败：{ex.Message}");
+        }
+
+        var localDatabase = new LocalDatabase(databasePath);
         containerRegistry.RegisterInstance<ILocalDatabase>(localDatabase);
+
+        try
+        {
+            new DatabaseMigrationService(localDatabase).Migrate();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"数据库迁移失败：{ex.Message}");
+        }
 
         var authService = new AuthService(
             localDatabase,
@@ -258,9 +281,13 @@ public partial class App : PrismApplication
         containerRegistry.RegisterInstance<IRecipeService>(
             new SqlSugarRecipeService(localDatabase, Path.Combine(AppContext.BaseDirectory, "recipes.json")));
         containerRegistry.RegisterSingleton<IBendCompensationService, BendCompensationService>();
+        containerRegistry.RegisterSingleton<IBendGeometryStrategy, UShapeBendGeometryStrategy>();
         containerRegistry.RegisterSingleton<ITubePathCalculator, TubePathCalculator>();
         containerRegistry.RegisterSingleton<IMachineService, MockMachineService>();
         containerRegistry.RegisterSingleton<ITubeProgramService, MockTubeProgramService>();
+        containerRegistry.RegisterSingleton<IBluetoothDeviceScanner, MockBluetoothDeviceService>();
+        containerRegistry.RegisterSingleton<IBluetoothConnector, MockBluetoothDeviceService>();
+        containerRegistry.RegisterSingleton<IBluetoothPairingService, MockBluetoothDeviceService>();
         containerRegistry.RegisterInstance<IHistoryService>(
             new JsonHistoryService(Path.Combine(AppContext.BaseDirectory, "logs", "history")));
         containerRegistry.RegisterSingleton<HistoryBridge>();

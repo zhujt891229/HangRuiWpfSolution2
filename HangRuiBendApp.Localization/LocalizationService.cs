@@ -191,7 +191,19 @@ public sealed class LocalizationService : ILocalizationService
             return;
         }
 
-        var data = JsonSerializer.Deserialize<TranslationFile>(stream, new JsonSerializerOptions
+        using var reader = new StreamReader(stream);
+        var json = reader.ReadToEnd();
+
+        var validation = TranslationValidator.Validate(json);
+        if (!validation.IsValid)
+        {
+            System.Diagnostics.Debug.WriteLine(
+                $"翻译文件存在重复 Key：strings=[{string.Join(", ", validation.DuplicateStringKeys)}], " +
+                $"templates=[{string.Join(", ", validation.DuplicateTemplateKeys)}], " +
+                $"glossary=[{string.Join(", ", validation.DuplicateGlossaryKeys)}]");
+        }
+
+        var data = JsonSerializer.Deserialize<TranslationFile>(json, new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
         });

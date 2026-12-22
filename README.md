@@ -20,7 +20,7 @@
 | 通信库 | `S7netplus` 0.20.0 |
 | UI 框架 | Prism 9.0.537（模块化、区域导航、MVVM、事件总线） |
 | 3D 可视化 | HelixToolkit.Wpf 2.27.3 |
-| 数据存储 | JSON 文件为主（点位库、限位、配方、用户、报警、历史、日志） |
+| 数据存储 | SQLite 为主（用户、配方、操作日志、数据库版本）；历史/报警为 JSONL 分片；点位库、限位、旧数据迁移仍使用 JSON |
 | 报表格式 | CSV（UTF-8 带 BOM，Excel 可直接打开） |
 
 ### 当前已实现能力
@@ -33,7 +33,7 @@
 - 整机工序状态模型：按 PLC 反馈推断上料至下料的当前阶段，记录节拍、完成数量与阶段历史
 - 历史数据采集、历史趋势查询与曲线
 - 分系统监控（上料/弯曲/测量/平台）
-- 报表中心（报警报表、历史数据 CSV 导出）与生产流程页阶段耗时报表导出
+- 报表中心（报警报表、历史报表、工序阶段报表 CSV 导出、打开目录与过期清理）
 - 用户管理：新增、修改、启用/停用、删除、角色分配、密码维护与操作审计，并保护当前用户和最后一个管理员
 - 配方推弯补偿：新建配方时按实测 `D1/D2/L/R` 计算角度补偿与额外推折长度，并随配方持久化，修改关键参数后自动失效重算
 - 系统设置（PLC 参数、存储统计与清理、操作日志、离线模拟、界面语言）
@@ -53,7 +53,7 @@ HangRuiWpfSolution2/
 ├─ HangRuiBendApp.Communication/       # PLC 通信、点位资产库读取、连接参数
 ├─ HangRuiBendApp.Core/                # 设备状态、报警、历史、报表、配方、仿真、路径算法
 ├─ HangRuiBendApp.Infrastructure/      # 认证权限、操作日志、事件、用户/管件模型、Mock 服务
-├─ HangRuiBendApp.Localization/        # 中英文切换、翻译词典与全局界面文本翻译管理器
+├─ HangRuiBendApp.Localization/        # 中英文切换、翻译词典、静态资源字典与全局动态文本翻译管理器
 ├─ HangRuiBendApp.Modules.Bending/     # 业务页面与 ViewModel（Prism 模块）
 ├─ HangRuiBendApp.Visualization/       # 3D 折弯场景与动画
 ├─ tools/Import-TagLibrary.ps1         # 点位资产库导入工具脚本
@@ -109,7 +109,8 @@ HangRuiWpfSolution2/
 | `ProductionFlowService` / `IProductionFlowService` | 根据 PLC 反馈推断整机工序阶段，记录生产节拍、完成数量与阶段历史 |
 | `JsonRecipeService` / `IRecipeService` | 配方 JSON 加载与保存（含推弯补偿输入与结果） |
 | `BendCompensationService` / `IBendCompensationService` | 按 Δθ = atan((D2−D1)/L)、ΔL = R×Δθ 计算推弯角度补偿与额外推折长度 |
-| `TubePathCalculator` / `ITubePathCalculator` | 根据配方和进度计算圆管折弯中心线路径 |
+| `TubePathCalculator` / `ITubePathCalculator` | 路径解算外观，委托给当前几何策略 |
+| `IBendGeometryStrategy` / `UShapeBendGeometryStrategy` | 可替换的折弯几何策略；当前实现为等长双工步 U 型弯 |
 | `JsonLimitSettingsService` | 限位参数读取 |
 | `FaultReasonMapper` | 故障代码到中文故障原因的映射 |
 
@@ -136,7 +137,7 @@ HangRuiWpfSolution2/
 | 运行总览 | `MachineDashboardView` | `MachineDashboardViewModel` | 设备状态、关键参数概览 |
 | 生产流程 | `ProductionFlowView` | `ProductionFlowViewModel` | 上料至下料工序状态、节拍、激活信号、阶段历史与阶段耗时报表导出 |
 | 弯管参数 | `ProcessParametersView` | `ProcessParametersViewModel` | 管件参数、轨迹点、角度修正 |
-| 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 按条件查询配方列表；弹窗新增/编辑；删除确认；数据库分字段存储；下载目标角度 |
+| 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 按关键字和弯曲模式查询配方列表；弹窗新增/编辑；删除确认；数据库分字段存储 |
 | 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
 | 手动控制 | `ManualControlView` | `ManualControlViewModel` | 点动、夹紧、回零、停止等手动指令 |
 | 报警列表 | `AlarmListView` | `AlarmListViewModel` | 当前与历史报警简表 |
@@ -146,7 +147,7 @@ HangRuiWpfSolution2/
 | 报警统计 | `AlarmStatisticsView` | `AlarmStatisticsViewModel` | 时段 KPI、MTTR、MTBF、代码/区域频次分布 |
 | 历史趋势 | `TrendViewerView` | `TrendViewerViewModel` | 点位历史曲线查询与回放 |
 | 分系统监控 | `SubsystemMonitorView` | `SubsystemMonitorViewModel` | 上料/弯曲/测量/平台分组实时监控 |
-| 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警报表与历史报表 CSV 导出 |
+| 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警/历史/工序阶段报表导出、打开目录、过期报表清理 |
 | 用户管理 | `UserManagementView` | `UserManagementViewModel` | 按条件查询用户；弹窗新增/编辑（含“账户状态 → 启用”选项）；删除确认；账户与角色维护 |
 | 通信诊断 | `CommunicationDiagnosticsView` | `CommunicationDiagnosticsViewModel` | 连接/断开、开始/停止采集、点位实时值 |
 | 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 语言切换、PLC 参数、存储管理、操作日志、离线模拟 |
@@ -158,7 +159,7 @@ HangRuiWpfSolution2/
 - `MoldRadiusDialog`：弯模半径录入
 - `AngleCorrectionWindow`：角度修正；U 型示意图含 D1、D2 水平双向箭头与 L 竖直双向箭头，用于对照测量输入
 - `RemoteControlView`：左侧导航区域；遥控器按钮使用蓝牙图标贴图，点击后打开蓝牙设备弹窗
-- `BluetoothDeviceWindow`：蓝牙设备弹窗，提供扫描设备、建立连接、配对处理与设备列表占位；真实蓝牙功能待设备型号确认后接入
+- `BluetoothDeviceWindow`：蓝牙设备弹窗，依赖 `IBluetoothDeviceScanner` / `IBluetoothConnector` / `IBluetoothPairingService` 接口；当前使用 Mock 占位，真实蓝牙功能待设备型号确认后接入
 - `BendingNavigationView`：顶部页面导航
 
 ### 3.5 `HangRuiBendApp.Visualization`
@@ -188,6 +189,8 @@ HangRuiWpfSolution2/
 - 精确词典优先，覆盖静态页面文字、状态消息、报警/角色/点位/分组名称等
 - 动态文本模板支持带变量的状态、日志、连接、报警与提示消息
 - 技术词汇表对未逐条收录的点位名称做兜底翻译
+- 静态界面文本采用资源字典 + `DynamicResource` 方案，语言切换时替换 `Strings.zh-CN.xaml` / `Strings.en-US.xaml`
+- 动态状态消息、报警弹窗、模板文本继续使用 `LocalizationManager` 实时翻译
 - 切换语言时无需重启，当前已加载界面、动态文本与下拉弹出层立即刷新
 - 语言设置保存在运行目录 `ui-settings.json`，下次启动自动恢复
 
@@ -258,13 +261,16 @@ PlcService 周期采集
 - 管理员：显示全部导航菜单
 - 首次启动自动生成默认账户：`operator` / `engineer` / `admin`，默认密码 `123456`
 - 角色：操作员、工程师、管理员
+- 权限由 `PermissionPolicy` 集中判断，页面访问、导航可见性和按钮权限使用同一规则
 - 权限通过 `Permission` 控制，例如：
   - `AlarmAcknowledge`：报警确认
   - `SystemSettings`：系统设置
   - `ManageUsers`：用户管理
   - 历史/报表/写点位等权限
-- 用户管理页支持按登录名/显示名称/角色查询，弹窗新增、弹窗编辑（含“启用”选项）和删除确认
+- 用户管理页支持按登录名/显示名称/中文角色/英文角色枚举/账户状态查询，弹窗新增、弹窗编辑（含“启用”选项）和删除确认
 - 新增用户必须填写密码；编辑用户时密码留空表示保持原密码
+- 用户密码使用 PBKDF2 加盐哈希保存，数据库不保存明文密码；旧明文密码在首次启动/登录时自动迁移
+- 数据库结构版本记录在 `SchemaVersion` 表，迁移前依赖启动备份机制
 - 禁止删除当前登录用户和最后一个管理员
 - 禁止停用当前登录用户、禁用最后一个管理员或将最后一个管理员降级
 - 禁用账号不能登录
@@ -277,7 +283,7 @@ PlcService 周期采集
 配方管理页面仿照用户管理页面：
 
 - 顶部输入查询条件，可按配方名称、材质、弯曲模式过滤
-- 提供“查询、新增、编辑、删除、下载目标角度”按钮
+- 提供“查询、新增、编辑、删除”按钮
 - 配方列表直接显示管件参数和几何计算结果
 - 右侧不再显示配方操作内容
 
@@ -292,8 +298,10 @@ PlcService 周期采集
    - 录入测量间距 `L`、实测跨度 `D1`、`D2`
    - 点击“计算补偿”
    - 公式：`Δθ = atan((D2 - D1) / L)`，`ΔL = R × Δθ`
-5. 弯曲模式为拉弯（模弯）时，隐藏推弯补偿区域。
+5. 弯曲模式为拉弯时，隐藏推弯补偿区域。
 6. 点击“保存”后写入 SQLite 数据库 `Recipes` 表。
+
+数据库层通过 `IX_Recipes_Name` 唯一索引保证配方名称唯一，服务层在保存前也会再次校验；推弯补偿以 `PushBendingCompensation` 为正式字段，旧字段 `PushStrokeCompensation` 仅用于兼容历史数据。
 
 配方参数在数据库中分字段存储：
 
@@ -301,7 +309,7 @@ PlcService 周期采集
 Id / Name / BendMode / Material / TotalLength / TubeDiameter / WallThickness
 BendRadius / LegLength / BendArcLength
 CompensationMeasurementSpan / CompensationD1 / CompensationD2
-CompensationAngleDegrees / PushStrokeCompensation / IsCompensationCalculated
+CompensationAngleDegrees / PushStrokeCompensation / PushBendingCompensation / IsCompensationCalculated
 CompensationCalculatedAt / PayloadJson / UpdatedAt
 ```
 
@@ -326,13 +334,15 @@ CompensationCalculatedAt / PayloadJson / UpdatedAt
 | 点位分组 | `taglibrary/groups.json` | 29 个分组 |
 | 连接参数 | `taglibrary/connections.json` | PLC 连接配置，可在系统设置保存 |
 | 限位参数 | `limits.json` | 压力/行程/角度限位 |
-| 本地数据库 | `data/hangrui.db` | SQLite 数据库，保存用户、配方与操作日志 |
+| 本地数据库 | `data/hangrui.db` | SQLite 数据库，保存用户、配方、操作日志与结构版本 |
+| 数据库备份 | `data/backups/*.db.bak` | 启动每日备份与后续结构升级前备份 |
+| 数据库版本 | `SchemaVersion` 表 | 记录当前数据库结构版本，当前版本为 3 |
 | 配方旧文件 | `recipes.json` | 旧版配方迁移来源；程序优先读取数据库 |
 | 用户旧文件 | `users.json` | 旧版用户迁移来源；程序优先读取数据库 |
 | 界面语言设置 | `ui-settings.json` | 当前语言（`zh-CN` / `en-US`） |
 | 操作日志旧文件 | `logs/operation.log` | 旧版日志迁移来源；新日志写入数据库 |
-| 报警归档 | `logs/alarms/alarms-yyyyMMdd.json` | 按天分片 |
-| 历史数据 | `logs/history/history-yyyyMMdd.json` | 按天分片 |
+| 报警归档 | `logs/alarms/alarms-yyyyMMdd.jsonl` | 按天分片，追加写入；旧 `*.json` 兼容读取 |
+| 历史数据 | `logs/history/history-yyyyMMdd.jsonl` | 按天分片，追加写入；旧 `*.json` 兼容读取 |
 | 崩溃日志 | `logs/crash.log` | 未处理异常 |
 | 报表输出 | `reports/*.csv` | UTF-8 BOM CSV |
 
@@ -453,7 +463,7 @@ dotnet publish HangRuiBendApp/HangRuiBendApp.csproj `
 
 | 字段 | 说明 |
 |---|---|
-| `BendMode` | 弯曲模式：`推弯` 或 `拉弯（模弯）` |
+| `BendMode` | 弯曲模式：`推弯` 或 `拉弯` |
 | `BendRadius` | 折弯半径，同时作为补偿公式中的 `R`（mm） |
 | `CompensationD1` / `CompensationD2` | 两次实测跨度（mm） |
 | `CompensationMeasurementSpan` | 两次测量截面间距 `L`（mm） |
@@ -532,7 +542,7 @@ data/hangrui.db
    - 下拉选项、报警弹窗、模拟状态消息与操作日志同步翻译
    - 切回中文后全部界面恢复中文
 6. 推弯补偿检查：
-   - 新建配方未计算补偿时保存被阻止并提示
+   - 新建配方未计算补偿时允许保存，推弯补偿字段写入 0
    - 输入 `L=1000`、`D1=734.9`、`D2=735.2`、`R=417.75`，计算得到角度补偿 `0.0172°`、额外推折 `0.125 mm`
    - 结果写入 `recipes.json` 的配方字段与选中工步 `Compensation`
    - 修改 `D2` 后补偿自动失效并要求重新计算
@@ -550,8 +560,11 @@ data/hangrui.db
    - 编辑用户时密码留空可保持原密码
    - 删除和停用操作有二次确认
    - 当前用户、最后一个管理员受到保护
-   - 用户变更写入 `users.json` 和 `logs/operation.log`
-9. 后续可补充单元测试与模拟场景自动化回归
+   - 用户变更写入数据库 `Users` 表，操作日志写入数据库 `OperationLogs` 表
+9. 基础回归检查：
+   - 运行 `dotnet run --project HangRuiBendApp.Tests/HangRuiBendApp.Tests.csproj`
+   - U 型路径两腿等长、补偿公式、翻译重复 Key、数据库每日备份均通过
+   - 启动后检查 `data/backups/` 是否生成当日数据库备份
 
 ---
 

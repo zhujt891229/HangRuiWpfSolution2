@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HangRuiBendApp.Core\HangRuiBendApp.Core.csproj" />
+    <ProjectReference Include="..\HangRuiBendApp.Infrastructure\HangRuiBendApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\HangRuiBendApp.Localization\HangRuiBendApp.Localization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\HangRuiBendApp.Localization\Translations\en-US.json"
+          Link="en-US.json"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

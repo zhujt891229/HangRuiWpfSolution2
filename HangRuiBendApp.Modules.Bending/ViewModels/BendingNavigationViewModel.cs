@@ -17,19 +17,6 @@ namespace HangRuiBendApp.Modules.Bending.ViewModels;
 /// </summary>
 public sealed class BendingNavigationViewModel : BindableBase, IDestructible
 {
-    /// <summary>仅管理员可访问的页面。</summary>
-    private static readonly HashSet<string> AdministratorOnlyViews = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ViewNames.SystemSettings,
-        ViewNames.UserManagement
-    };
-
-    /// <summary>工程师和管理员可访问的页面。</summary>
-    private static readonly HashSet<string> EngineerViews = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ViewNames.RecipeManagement
-    };
-
     /// <summary>全部导航项定义，不受角色过滤。</summary>
     private static readonly IReadOnlyList<NavigationItem> AllItems = new[]
     {
@@ -232,23 +219,7 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
     /// <returns>允许显示返回 true。</returns>
     private bool IsViewVisible(string viewName)
     {
-        var user = _authService.CurrentUser;
-        if (user is null)
-        {
-            return true;
-        }
-
-        if (AdministratorOnlyViews.Contains(viewName))
-        {
-            return user.Role == UserRole.Administrator;
-        }
-
-        if (EngineerViews.Contains(viewName))
-        {
-            return user.Role is UserRole.Engineer or UserRole.Administrator;
-        }
-
-        return true;
+        return PermissionPolicy.CanSeeNavigationItem(_authService.CurrentUser?.Role, viewName);
     }
 
     /// <summary>

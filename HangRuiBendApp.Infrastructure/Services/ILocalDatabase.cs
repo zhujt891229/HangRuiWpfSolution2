@@ -31,4 +31,16 @@ public interface ILocalDatabase
     /// <summary>追加一条操作日志。</summary>
     /// <param name="entry">日志实体。</param>
     void AppendLog(OperationLogEntity entry);
+
+    /// <summary>读取数据库结构版本。</summary>
+    /// <returns>当前版本；无记录返回 0。</returns>
+    int GetSchemaVersion();
+
+    /// <summary>写入数据库结构版本。</summary>
+    /// <param name="version">版本号。</param>
+    /// <param name="description">升级说明。</param>
+    void SetSchemaVersion(int version, string description);
+
+    /// <summary>确保配方名称唯一索引存在，并修复历史重复名称。</summary>
+    void EnsureRecipeNameUniqueIndex();
 }

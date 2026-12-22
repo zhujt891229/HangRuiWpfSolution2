@@ -5,8 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:regions="clr-namespace:Prism.Navigation.Regions;assembly=Prism.Wpf"
         xmlns:infra="clr-namespace:HangRuiBendApp.Infrastructure;assembly=HangRuiBendApp.Infrastructure"
+        xmlns:loc="clr-namespace:HangRuiBendApp.Localization;assembly=HangRuiBendApp.Localization"
         mc:Ignorable="d"
-        Title="航锐折弯机上位机"
+        Title="{DynamicResource AppTitle}"
         Height="720"
         Width="1200"
         MinWidth="1024"
@@ -131,7 +132,7 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="弯曲模式:" Style="{StaticResource StripLabelStyle}" />
+                            <TextBlock Text="{DynamicResource BendModeLabel}" Style="{StaticResource StripLabelStyle}" />
                             <ComboBox x:Name="BendModeComboBox"
                                       Width="72"
                                       Height="24"
@@ -155,7 +156,7 @@
                                            HorizontalAlignment="Center" />
                             </Border>
 
-                            <TextBlock Text="总数量:" Style="{StaticResource StripLabelStyle}" />
+                            <TextBlock Text="{DynamicResource TotalQtyLabel}" Style="{StaticResource StripLabelStyle}" />
                             <TextBox Width="48"
                                      Height="24"
                                      Margin="4,0,0,0"
@@ -176,22 +177,23 @@
                                            HorizontalAlignment="Center" />
                             </Border>
 
-                            <Button Content="开始循环" Style="{StaticResource RedButtonStyle}" Margin="4,0,0,0" />
+                            <Button Content="{DynamicResource StartCycleButton}" Style="{StaticResource RedButtonStyle}" Margin="4,0,0,0" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">
-                            <Button Content="登录" Style="{StaticResource StripButtonStyle}" Margin="8,0,0,0" Command="{Binding LoginCommand}" />
-                            <Button Content="注销" Style="{StaticResource StripButtonStyle}" Margin="4,0,0,0" Command="{Binding LogoutCommand}" />
+                            <Button Content="{DynamicResource LoginButton}" Style="{StaticResource StripButtonStyle}" Margin="8,0,0,0" Command="{Binding LoginCommand}" />
+                            <Button Content="{DynamicResource LogoutButton}" Style="{StaticResource StripButtonStyle}" Margin="4,0,0,0" Command="{Binding LogoutCommand}" />
 
                             <DockPanel Margin="10,0,0,0">
-                                <TextBlock Text="当前用户" MinWidth="60" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripWhiteBoxStyle}" MinWidth="50" Height="19">
+                                <TextBlock Text="{DynamicResource CurrentUserLabel}" MinWidth="60" Style="{StaticResource StripLabelStyle}" />
+                                <Border Style="{StaticResource StripWhiteBoxStyle}" MinWidth="50" Height="19"
+                                        loc:LocalizationManager.SkipTranslation="True">
                                     <TextBlock Text="{Binding CurrentUserName}" Foreground="#1F2937" FontSize="12" />
                                 </Border>
                             </DockPanel>
                         </StackPanel>
 
-                        <Button Grid.Column="2" Content="F5停止"
+                        <Button Grid.Column="2" Content="{DynamicResource F5StopButton}"
                                 Style="{StaticResource RedButtonStyle}"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
@@ -243,7 +245,7 @@
                 BorderThickness="0,1,0,0"
                 Padding="24,10">
             <DockPanel>
-                <TextBlock Text="就绪 · 模拟数据 · 未连接 PLC"
+                <TextBlock Text="{DynamicResource ReadyStatusText}"
                            FontSize="12"
                            Foreground="#64748B" />
                 <TextBlock DockPanel.Dock="Right"

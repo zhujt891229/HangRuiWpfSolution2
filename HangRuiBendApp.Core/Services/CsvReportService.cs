@@ -128,6 +128,33 @@ public sealed class CsvReportService : IReportService
         };
     }
 
+    /// <inheritdoc />
+    public int CleanOldReports(int keepDays)
+    {
+        var threshold = DateTime.Now.AddDays(-Math.Max(0, keepDays));
+        var deleted = 0;
+
+        foreach (var file in Directory.GetFiles(ReportDirectory, "*.csv"))
+        {
+            try
+            {
+                if (File.GetLastWriteTime(file) >= threshold)
+                {
+                    continue;
+                }
+
+                File.Delete(file);
+                deleted++;
+            }
+            catch (IOException)
+            {
+                // 文件被占用时跳过，后续清理可重试。
+            }
+        }
+
+        return deleted;
+    }
+
     /// <summary>写入报表文件并返回文件路径。</summary>
     /// <param name="prefix">文件名前缀。</param>
     /// <param name="lines">CSV 行集合。</param>

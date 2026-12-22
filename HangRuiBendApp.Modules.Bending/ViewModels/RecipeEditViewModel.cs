@@ -13,6 +13,7 @@ public sealed class RecipeEditViewModel : BindableBase
     private readonly IBendCompensationService _compensationService;
     private readonly BendRecipe? _source;
     private readonly bool _isNew;
+    private readonly HashSet<string> _existingNames = new(StringComparer.OrdinalIgnoreCase);
 
     private bool _suppressNameChanged;
     private bool _nameEdited;
@@ -42,15 +43,25 @@ public sealed class RecipeEditViewModel : BindableBase
     /// <param name="source">编辑的配方；新增时传 null。</param>
     /// <param name="isNew">是否为新增模式。</param>
     /// <param name="compensationService">推弯补偿计算服务。</param>
+    /// <param name="existingNames">已存在的配方名称，用于重名校验。</param>
     public RecipeEditViewModel(
         BendRecipe? source,
         bool isNew,
-        IBendCompensationService compensationService)
+        IBendCompensationService compensationService,
+        IEnumerable<string>? existingNames = null)
     {
         _source = source;
         _isNew = isNew;
         _compensationService = compensationService;
-        BendModes = new[] { "推弯", "拉弯（模弯）" };
+        foreach (var name in existingNames ?? Enumerable.Empty<string>())
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                _existingNames.Add(name.Trim());
+            }
+        }
+
+        BendModes = new[] { "推弯", "拉弯" };
         CalculateCompensationCommand = new DelegateCommand(CalculateCompensation, () => IsPushBend);
 
         if (source is null)
@@ -299,6 +310,12 @@ public sealed class RecipeEditViewModel : BindableBase
             return false;
         }
 
+        if (_existingNames.Contains(Name.Trim()))
+        {
+            StatusMessage = "配方名称已存在，请修改后再保存。";
+            return false;
+        }
+
         if (string.IsNullOrWhiteSpace(Material))
         {
             StatusMessage = "材质不能为空。";
@@ -314,12 +331,6 @@ public sealed class RecipeEditViewModel : BindableBase
         if (TotalLength <= BendArcLength)
         {
             StatusMessage = "管件总长必须大于弯曲弧长。";
-            return false;
-        }
-
-        if (IsPushBend && !IsCompensationCalculated)
-        {
-            StatusMessage = "推弯模式下请先计算补偿。";
             return false;
         }
 
@@ -354,28 +365,33 @@ public sealed class RecipeEditViewModel : BindableBase
         recipe.CompensationBendRadius = BendRadius;
         recipe.CompensationAngleDegrees = IsPushBend ? CompensationAngleDegrees : 0;
         recipe.PushStrokeCompensation = IsPushBend ? PushStrokeCompensation : 0;
+        recipe.PushBendingCompensation = IsPushBend && IsCompensationCalculated
+            ? PushStrokeCompensation
+            : 0;
         recipe.IsCompensationCalculated = IsPushBend && IsCompensationCalculated;
         recipe.CompensationCalculatedAt = recipe.IsCompensationCalculated ? DateTime.Now : null;
 
-        if (recipe.Steps.Count == 0)
+        // U 型弯用两个工步表达：第一腿 + 180° 弯弧，第二腿 + 0° 弯弧。
+        // 两条腿长度均为 (总长 - 弯曲弧长) / 2，保证成形后两腿等长。
+        recipe.Steps.Clear();
+        recipe.Steps.Add(new BendProcessStep
         {
-            recipe.Steps.Add(new BendProcessStep
-            {
-                StepNo = 1,
-                SegmentLength = LegLength,
-                BendAngle = 180,
-                RotationAngle = 0,
-                ToolRadius = BendRadius,
-                Compensation = recipe.PushStrokeCompensation
-            });
-        }
-        else
+            StepNo = 1,
+            SegmentLength = LegLength,
+            BendAngle = 180,
+            RotationAngle = 0,
+            ToolRadius = BendRadius,
+            Compensation = recipe.PushStrokeCompensation
+        });
+        recipe.Steps.Add(new BendProcessStep
         {
-            var first = recipe.Steps[0];
-            first.SegmentLength = LegLength;
-            first.ToolRadius = BendRadius;
-            first.Compensation = recipe.PushStrokeCompensation;
-        }
+            StepNo = 2,
+            SegmentLength = LegLength,
+            BendAngle = 0,
+            RotationAngle = 0,
+            ToolRadius = BendRadius,
+            Compensation = 0
+        });
 
         return recipe;
     }

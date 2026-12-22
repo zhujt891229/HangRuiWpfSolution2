@@ -16,9 +16,17 @@ public sealed class UserEntity
     [SugarColumn(Length = 100)]
     public string DisplayName { get; set; } = string.Empty;
 
-    /// <summary>登录密码。</summary>
+    /// <summary>旧版明文密码；迁移完成后为空，仅兼容旧数据。</summary>
     [SugarColumn(Length = 200)]
     public string Password { get; set; } = string.Empty;
+
+    /// <summary>PBKDF2 密码哈希。</summary>
+    [SugarColumn(Length = 200)]
+    public string PasswordHash { get; set; } = string.Empty;
+
+    /// <summary>PBKDF2 盐。</summary>
+    [SugarColumn(Length = 200)]
+    public string PasswordSalt { get; set; } = string.Empty;
 
     /// <summary>角色名称。</summary>
     [SugarColumn(Length = 50)]

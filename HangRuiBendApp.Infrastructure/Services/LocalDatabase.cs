@@ -43,6 +43,7 @@ public sealed class LocalDatabase : ILocalDatabase, IDisposable
         _db.CodeFirst.InitTables<UserEntity>();
         _db.CodeFirst.InitTables<RecipeEntity>();
         _db.CodeFirst.InitTables<OperationLogEntity>();
+        _db.CodeFirst.InitTables<SchemaVersionEntity>();
     }
 
     /// <inheritdoc />
@@ -110,6 +111,74 @@ public sealed class LocalDatabase : ILocalDatabase, IDisposable
                 _db.Deleteable<OperationLogEntity>().In(oldIds).ExecuteCommand();
             }
         }
+    }
+
+    /// <inheritdoc />
+    public int GetSchemaVersion()
+    {
+        return _db.Queryable<SchemaVersionEntity>()
+            .Where(item => item.Id == 1)
+            .Select(item => item.Version)
+            .ToList()
+            .FirstOrDefault();
+    }
+
+    /// <inheritdoc />
+    public void SetSchemaVersion(int version, string description)
+    {
+        var existing = _db.Queryable<SchemaVersionEntity>().First(item => item.Id == 1);
+        if (existing is null)
+        {
+            _db.Insertable(new SchemaVersionEntity
+            {
+                Id = 1,
+                Version = version,
+                Description = description,
+                AppliedAt = DateTime.Now
+            }).ExecuteCommand();
+            return;
+        }
+
+        existing.Version = version;
+        existing.Description = description;
+        existing.AppliedAt = DateTime.Now;
+        _db.Updateable(existing).ExecuteCommand();
+    }
+
+    /// <inheritdoc />
+    public void EnsureRecipeNameUniqueIndex()
+    {
+        var recipes = _db.Queryable<RecipeEntity>().ToList();
+        var duplicates = recipes
+            .GroupBy(item => string.IsNullOrWhiteSpace(item.Name) ? string.Empty : item.Name.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1)
+            .ToList();
+
+        foreach (var group in duplicates)
+        {
+            var index = 2;
+            foreach (var recipe in group.Skip(1))
+            {
+                var baseName = string.IsNullOrWhiteSpace(group.Key) ? "未命名配方" : group.Key;
+                string candidate;
+                do
+                {
+                    candidate = $"{baseName} ({index++})";
+                }
+                while (recipes.Any(item => !ReferenceEquals(item, recipe)
+                                           && string.Equals(item.Name, candidate, StringComparison.OrdinalIgnoreCase)));
+
+                recipe.Name = Truncate(candidate, 200);
+                _db.Updateable(recipe).ExecuteCommand();
+            }
+        }
+
+        _db.Ado.ExecuteCommand("CREATE UNIQUE INDEX IF NOT EXISTS IX_Recipes_Name ON Recipes(Name);");
+    }
+
+    private static string Truncate(string value, int maxLength)
+    {
+        return value.Length <= maxLength ? value : value[..maxLength];
     }
 
     /// <summary>释放数据库资源。</summary>

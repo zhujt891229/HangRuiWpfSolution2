@@ -215,7 +215,7 @@ public sealed class AlarmService : IAlarmService
         RaiseChanged();
     }
 
-    /// <summary>加载最近 7 天的报警历史到内存。</summary>
+    /// <summary>加载最近 7 天的报警历史到内存，兼容旧 JSON 与新 JSONL 文件。</summary>
     private void LoadRecentHistory()
     {
         if (!Directory.Exists(_historyDirectory))
@@ -223,63 +223,105 @@ public sealed class AlarmService : IAlarmService
             return;
         }
 
-        var files = Directory.GetFiles(_historyDirectory, "alarms-*.json")
-            .Where(file => File.GetLastWriteTime(file) >= DateTime.Now.AddDays(-7))
-            .OrderByDescending(file => file);
+        var threshold = DateTime.Now.AddDays(-7);
+        var files = Directory.GetFiles(_historyDirectory, "alarms-*.json*")
+            .Where(file => File.GetLastWriteTime(file) >= threshold)
+            .OrderBy(file => file, StringComparer.OrdinalIgnoreCase);
 
+        var latestById = new Dictionary<Guid, AlarmRecord>();
         foreach (var file in files)
         {
-            try
+            foreach (var record in ReadAlarmFile(file))
             {
-                var records = JsonSerializer.Deserialize<List<AlarmRecord>>(File.ReadAllText(file), JsonOptions);
-                if (records is null)
+                if (!latestById.TryGetValue(record.Id, out var existing) || IsNewer(record, existing))
                 {
-                    continue;
-                }
-
-                foreach (var record in records)
-                {
-                    _history.Add(record);
-                    if (record.IsActive)
-                    {
-                        _active.Add(record);
-                    }
+                    latestById[record.Id] = record;
                 }
             }
-            catch (JsonException)
+        }
+
+        foreach (var record in latestById.Values.OrderBy(item => item.OccurredAt))
+        {
+            _history.Add(record);
+            if (record.IsActive)
             {
-                // 单个历史文件损坏时跳过，不影响程序启动。
+                _active.Add(record);
             }
         }
     }
 
-    /// <summary>把单个报警写入按天分片的文件。</summary>
+    /// <summary>读取单个报警文件，兼容 JSONL 与旧 JSON 数组。</summary>
+    private IReadOnlyList<AlarmRecord> ReadAlarmFile(string path)
+    {
+        var result = new List<AlarmRecord>();
+
+        try
+        {
+            if (path.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var line in File.ReadLines(path))
+                {
+                    if (string.IsNullOrWhiteSpace(line))
+                    {
+                        continue;
+                    }
+
+                    var record = JsonSerializer.Deserialize<AlarmRecord>(line, JsonOptions);
+                    if (record is not null)
+                    {
+                        result.Add(record);
+                    }
+                }
+
+                return result;
+            }
+
+            var records = JsonSerializer.Deserialize<List<AlarmRecord>>(File.ReadAllText(path), JsonOptions);
+            if (records is not null)
+            {
+                result.AddRange(records);
+            }
+        }
+        catch (JsonException)
+        {
+            // 单个历史文件损坏时跳过，不影响程序启动。
+        }
+
+        return result;
+    }
+
+    /// <summary>判断候选报警记录是否比已有记录更新。</summary>
+    private static bool IsNewer(AlarmRecord candidate, AlarmRecord existing)
+    {
+        if (candidate.OccurredAt != existing.OccurredAt)
+        {
+            return candidate.OccurredAt > existing.OccurredAt;
+        }
+
+        if (candidate.ClearedAt.HasValue != existing.ClearedAt.HasValue)
+        {
+            return candidate.ClearedAt.HasValue;
+        }
+
+        if (candidate.AcknowledgedAt.HasValue != existing.AcknowledgedAt.HasValue)
+        {
+            return candidate.AcknowledgedAt.HasValue;
+        }
+
+        return (candidate.ClearedAt ?? DateTime.MinValue) > (existing.ClearedAt ?? DateTime.MinValue)
+               || (candidate.AcknowledgedAt ?? DateTime.MinValue) > (existing.AcknowledgedAt ?? DateTime.MinValue);
+    }
+
+    /// <summary>把单个报警以追加方式写入当天 JSONL 文件。</summary>
     /// <param name="alarm">待写入报警。</param>
     private void PersistAlarm(AlarmRecord alarm)
     {
         try
         {
-            var path = Path.Combine(_historyDirectory, $"alarms-{alarm.OccurredAt:yyyyMMdd}.json");
-            List<AlarmRecord> records;
-
-            if (File.Exists(path))
-            {
-                records = JsonSerializer.Deserialize<List<AlarmRecord>>(File.ReadAllText(path), JsonOptions)
-                          ?? new List<AlarmRecord>();
-            }
-            else
-            {
-                records = new List<AlarmRecord>();
-            }
-
-            var existing = records.FirstOrDefault(item => item.Id == alarm.Id);
-            if (existing is not null)
-            {
-                records.Remove(existing);
-            }
-
-            records.Add(alarm);
-            File.WriteAllText(path, JsonSerializer.Serialize(records, JsonOptions));
+            var path = Path.Combine(_historyDirectory, $"alarms-{alarm.OccurredAt:yyyyMMdd}.jsonl");
+            using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
+            using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
+            writer.WriteLine(JsonSerializer.Serialize(alarm, JsonOptions));
         }
         catch (Exception)
         {
