@@ -4,7 +4,7 @@
 >
 > 当前技术栈：WPF（.NET 10）+ Prism 9（DryIoc）+ S7.Net Plus + HelixToolkit.WPF + SqlSugarCore + SQLite。
 >
-> 文档更新时间：2026-12-21
+> 文档更新时间：2026-12-22
 >
 > **文档维护约定：每次新增/修改功能、页面、配置、数据文件或依赖后，必须同步更新本文件，并视情况更新 `docs/` 下的相关文档。**
 
@@ -136,7 +136,7 @@ HangRuiWpfSolution2/
 | 运行总览 | `MachineDashboardView` | `MachineDashboardViewModel` | 设备状态、关键参数概览 |
 | 生产流程 | `ProductionFlowView` | `ProductionFlowViewModel` | 上料至下料工序状态、节拍、激活信号、阶段历史与阶段耗时报表导出 |
 | 弯管参数 | `ProcessParametersView` | `ProcessParametersViewModel` | 管件参数、轨迹点、角度修正 |
-| 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 配方加载、编辑、保存、推弯补偿计算与保存校验 |
+| 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 按条件查询配方列表；弹窗新增/编辑；删除确认；数据库分字段存储；下载目标角度 |
 | 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
 | 手动控制 | `ManualControlView` | `ManualControlViewModel` | 点动、夹紧、回零、停止等手动指令 |
 | 报警列表 | `AlarmListView` | `AlarmListViewModel` | 当前与历史报警简表 |
@@ -270,28 +270,42 @@ PlcService 周期采集
 - 禁用账号不能登录
 - 所有用户变更写入本地数据库，并记录到操作日志表
 
-### 4.6 推弯补偿标定与保存流程
+### 4.6 配方管理与推弯补偿流程
 
 主页“弯曲模式”选择“拉弯”时，会弹出“请输入模具半径”对话框；选择“推弯”时，主页模具半径显示为 `0 mm`。
 
-推弯模式折 U 型弯时，补偿只在**新建配方（或修改关键参数后的首件复标定）时计算一次**，结果存入配方，后续生产直接复用：
+配方管理页面仿照用户管理页面：
 
-1. 进入“配方管理”，点击“新建”创建空白配方。
-2. 填写管件参数并添加工步。
-3. 在“推弯补偿”区域：
-   - 弯曲模式选择“推弯”或“拉弯（模弯）”
-   - 推弯模式录入测量间距 `L`、实测跨度 `D1`、`D2`、弯曲半径 `R`
+- 顶部输入查询条件，可按配方名称、材质、弯曲模式过滤
+- 提供“查询、新增、编辑、删除、下载目标角度”按钮
+- 配方列表直接显示管件参数和几何计算结果
+- 右侧不再显示配方操作内容
+
+新增/编辑配方通过弹窗完成：
+
+1. 输入弯曲模式、材质、总长、管件直径、壁厚、折弯半径。
+2. 配方名称自动按“弯曲模式-材质-总长-折弯半径”生成，允许修改。
+3. 腿长与弯曲弧长同步计算：
+   - 弯曲弧长：`π × 折弯半径`
+   - 单侧腿长：`(总长 - 弯曲弧长) / 2`
+4. 弯曲模式为推弯时，弹窗显示推弯补偿区域：
+   - 录入测量间距 `L`、实测跨度 `D1`、`D2`
    - 点击“计算补偿”
-4. 计算公式：
-   - 角度补偿：`Δθ = atan((D2 - D1) / L)`（弧度）
-   - 推弯补偿（额外推折长度）：`ΔL = R × Δθ`
-5. 计算结果：
-   - 角度补偿（°）、推弯补偿（mm）显示在界面
-   - 保存到配方字段：`BendMode`、`CompensationD1/D2`、`CompensationMeasurementSpan`、`CompensationBendRadius`、`CompensationAngleDegrees`、`PushStrokeCompensation`、`IsCompensationCalculated`、`CompensationCalculatedAt`
-   - 同时写入当前选中工步的 `Compensation`（额外推折长度）
-6. 点击“保存到本地”写入 `recipes.json`；推弯模式下未计算补偿时禁止保存配方。
-7. 修改弯曲模式、`D1/D2/L/R`、管径、壁厚或材料后，补偿结果自动标记为“未计算”并清零，必须重新计算后才能保存。
-8. 拉弯（模弯）模式不强制计算推弯补偿。
+   - 公式：`Δθ = atan((D2 - D1) / L)`，`ΔL = R × Δθ`
+5. 弯曲模式为拉弯（模弯）时，隐藏推弯补偿区域。
+6. 点击“保存”后写入 SQLite 数据库 `Recipes` 表。
+
+配方参数在数据库中分字段存储：
+
+```text
+Id / Name / BendMode / Material / TotalLength / TubeDiameter / WallThickness
+BendRadius / LegLength / BendArcLength
+CompensationMeasurementSpan / CompensationD1 / CompensationD2
+CompensationAngleDegrees / PushStrokeCompensation / IsCompensationCalculated
+CompensationCalculatedAt / PayloadJson / UpdatedAt
+```
+
+其中 `PayloadJson` 仅保留工步等复杂内容；旧数据库和旧 `recipes.json` 会在首次运行时兼容迁移。
 
 ### 4.7 界面语言切换
 
@@ -435,14 +449,14 @@ dotnet publish HangRuiBendApp/HangRuiBendApp.csproj `
 
 ### 6.4 推弯补偿配置与公式
 
-配方 JSON 中推弯补偿相关字段：
+数据库 `Recipes` 表中推弯补偿相关字段：
 
 | 字段 | 说明 |
 |---|---|
 | `BendMode` | 弯曲模式：`推弯` 或 `拉弯（模弯）` |
+| `BendRadius` | 折弯半径，同时作为补偿公式中的 `R`（mm） |
 | `CompensationD1` / `CompensationD2` | 两次实测跨度（mm） |
 | `CompensationMeasurementSpan` | 两次测量截面间距 `L`（mm） |
-| `CompensationBendRadius` | 弯曲半径 `R`（mm） |
 | `CompensationAngleDegrees` | 计算得到的角度补偿（°） |
 | `PushStrokeCompensation` | 计算得到的额外推折长度（mm） |
 | `IsCompensationCalculated` | 补偿结果是否有效 |

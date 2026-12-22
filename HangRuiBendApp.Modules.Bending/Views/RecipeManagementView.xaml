@@ -8,286 +8,51 @@
              d:DesignHeight="680"
              d:DesignWidth="1100"
              mvvm:ViewModelLocator.AutoWireViewModel="True">
-    <UserControl.Resources>
-        <Style x:Key="ToolButtonStyle" TargetType="Button">
-            <Setter Property="Margin" Value="5,4" />
-            <Setter Property="Padding" Value="10,7" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Background" Value="#FFF1D6" />
-            <Setter Property="BorderBrush" Value="#E2C88D" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="#7A4E00" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Margin" Value="5,4" />
-            <Setter Property="Padding" Value="10,7" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Background" Value="#2563EB" />
-            <Setter Property="BorderBrush" Value="#1D4ED8" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-
-        <Style x:Key="DangerButtonStyle" TargetType="Button">
-            <Setter Property="Margin" Value="5,4" />
-            <Setter Property="Padding" Value="10,7" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Background" Value="#FEE2E2" />
-            <Setter Property="BorderBrush" Value="#FCA5A5" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="#991B1B" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-
-        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="#64748B" />
-        </Style>
-
-        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#0F172A" />
-        </Style>
-
-        <Style x:Key="FieldTextBoxStyle" TargetType="TextBox">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Margin" Value="0,2,6,6" />
-            <Setter Property="Padding" Value="5,4" />
-            <Setter Property="BorderBrush" Value="#CBD5E1" />
-            <Setter Property="BorderThickness" Value="1" />
-        </Style>
-    </UserControl.Resources>
-
-    <Grid Background="#EEF2F6">
+    <Grid Margin="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#263B57" Padding="14,10">
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="配方管理" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
             <DockPanel>
-                <TextBlock Text="配方 / 工序管理"
-                           Foreground="White"
-                           FontSize="18"
-                           FontWeight="SemiBold" />
-                <TextBlock DockPanel.Dock="Right"
-                           Text="{Binding IsConnected, StringFormat=PLC连接：{0}}"
-                           Foreground="#CBD5E1"
-                           FontSize="14" />
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <TextBlock Text="查询条件" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
+                    <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="查询" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                    <Button Content="新增" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+                    <Button Content="编辑" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding EditCommand}" />
+                    <Button Content="删除" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding DeleteCommand}" />
+                    <Button Content="下载目标角度" Width="120" Height="30" Command="{Binding DownloadCommand}" />
+                </StackPanel>
             </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1" Margin="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="210" />
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0"
-                    Background="White"
-                    BorderBrush="#CBD5E1"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="8">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top"
-                               Text="配方列表"
-                               Style="{StaticResource SectionTitleStyle}"
-                               Margin="2,0,0,8" />
-                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
-                        <Button Content="新建" Style="{StaticResource ToolButtonStyle}" Command="{Binding NewCommand}" />
-                        <Button Content="删除" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteCommand}" />
-                    </StackPanel>
-                    <ListBox ItemsSource="{Binding Recipes}"
-                             SelectedItem="{Binding SelectedRecipe}"
-                             DisplayMemberPath="Name"
-                             FontSize="14"
-                             BorderBrush="#CBD5E1"
-                             BorderThickness="1" />
-                </DockPanel>
-            </Border>
-
-            <Border Grid.Column="1"
-                    Background="White"
-                    BorderBrush="#CBD5E1"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Margin="8,0"
-                    Padding="10">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <GroupBox Grid.Row="0" Header="管件参数" Padding="10" FontSize="14">
-                        <UniformGrid Columns="5">
-                            <StackPanel Margin="0,0,6,0">
-                                <TextBlock Text="配方名称" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding Editing.Name, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                            </StackPanel>
-                            <StackPanel Margin="6,0,6,0">
-                                <TextBlock Text="管直径 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding Editing.TubeDiameter, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                            </StackPanel>
-                            <StackPanel Margin="6,0,6,0">
-                                <TextBlock Text="壁厚 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding Editing.WallThickness, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                            </StackPanel>
-                            <StackPanel Margin="6,0,6,0">
-                                <TextBlock Text="总长 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding Editing.TotalLength, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                            </StackPanel>
-                            <StackPanel Margin="6,0,0,0">
-                                <TextBlock Text="材料" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding Editing.Material, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                            </StackPanel>
-                        </UniformGrid>
-                    </GroupBox>
-
-                    <GroupBox Grid.Row="1" Header="工序步骤" Padding="8" Margin="0,10,0,0" FontSize="14">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <DataGrid ItemsSource="{Binding Steps}"
-                                      SelectedItem="{Binding SelectedStep}"
-                                      AutoGenerateColumns="False"
-                                      CanUserAddRows="False"
-                                      HeadersVisibility="Column"
-                                      GridLinesVisibility="All"
-                                      FontSize="14"
-                                      RowHeight="30">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="工步" Binding="{Binding StepNo}" Width="55" IsReadOnly="True" />
-                                    <DataGridTextColumn Header="长度 (mm)" Binding="{Binding SegmentLength, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F1}}" Width="*" />
-                                    <DataGridTextColumn Header="弯曲角 (°)" Binding="{Binding BendAngle, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F1}}" Width="*" />
-                                    <DataGridTextColumn Header="旋转角 (°)" Binding="{Binding RotationAngle, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F1}}" Width="*" />
-                                    <DataGridTextColumn Header="模具半径" Binding="{Binding ToolRadius, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F1}}" Width="*" />
-                                    <DataGridTextColumn Header="补偿" Binding="{Binding Compensation, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F2}}" Width="*" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-
-                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
-                                <Button Content="添加工步" Style="{StaticResource ToolButtonStyle}" Command="{Binding AddStepCommand}" />
-                                <Button Content="删除工步" Style="{StaticResource DangerButtonStyle}" Command="{Binding RemoveStepCommand}" />
-                                <Button Content="上移" Style="{StaticResource ToolButtonStyle}" Command="{Binding MoveStepUpCommand}" />
-                                <Button Content="下移" Style="{StaticResource ToolButtonStyle}" Command="{Binding MoveStepDownCommand}" />
-                            </StackPanel>
-                        </Grid>
-                    </GroupBox>
-
-                    <GroupBox Grid.Row="2" Header="推弯补偿" Padding="10" Margin="0,10,0,0" FontSize="14">
-                        <StackPanel>
-                            <UniformGrid Columns="5">
-                                <StackPanel Margin="0,0,6,0">
-                                    <TextBlock Text="弯曲模式" Style="{StaticResource FieldLabelStyle}" />
-                                    <ComboBox Height="30"
-                                              ItemsSource="{Binding BendModes}"
-                                              SelectedItem="{Binding Editing.BendMode, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <StackPanel Margin="6,0,6,0">
-                                    <TextBlock Text="测量间距 L (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                    <TextBox Text="{Binding Editing.CompensationMeasurementSpan, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                                </StackPanel>
-                                <StackPanel Margin="6,0,6,0">
-                                    <TextBlock Text="D1 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                    <TextBox Text="{Binding Editing.CompensationD1, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                                </StackPanel>
-                                <StackPanel Margin="6,0,6,0">
-                                    <TextBlock Text="D2 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                    <TextBox Text="{Binding Editing.CompensationD2, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                                </StackPanel>
-                                <StackPanel Margin="6,0,0,0">
-                                    <TextBlock Text="弯曲半径 R (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                    <TextBox Text="{Binding Editing.CompensationBendRadius, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
-                                </StackPanel>
-                            </UniformGrid>
-
-                            <DockPanel Margin="0,6,0,0">
-                                <Button DockPanel.Dock="Left"
-                                        Content="计算补偿"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        Command="{Binding CalculateCompensationCommand}" />
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
-                                    <TextBlock Text="角度补偿：" Foreground="#334155" />
-                                    <TextBlock Text="{Binding Editing.CompensationAngleDegrees, StringFormat={}{0:F4}°}"
-                                               Foreground="#0F172A"
-                                               FontWeight="SemiBold" />
-                                    <TextBlock Text="推弯补偿：" Margin="16,0,0,0" Foreground="#334155" />
-                                    <TextBlock Text="{Binding Editing.PushStrokeCompensation, StringFormat={}{0:F3} mm}"
-                                               Foreground="#0F172A"
-                                               FontWeight="SemiBold" />
-                                    <TextBlock Text="状态：" Margin="16,0,0,0" Foreground="#334155" />
-                                    <TextBlock Text="{Binding CompensationStateText}"
-                                               Foreground="#0F172A"
-                                               FontWeight="SemiBold" />
-                                </StackPanel>
-                            </DockPanel>
-
-                            <TextBlock Text="说明：推弯模式创建配方时需输入 D1、D2、L、R 计算补偿；结果保存到配方并写入当前选中工步，修改关键参数后需重新计算。"
-                                       TextWrapping="Wrap"
-                                       Margin="0,6,0,0"
-                                       FontSize="12"
-                                       Foreground="#64748B" />
-                        </StackPanel>
-                    </GroupBox>
-                </Grid>
-            </Border>
-
-            <Border Grid.Column="2"
-                    Background="#FFF8E8"
-                    BorderBrush="#E2C88D"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="10">
-                <StackPanel>
-                    <TextBlock Text="配方操作" Style="{StaticResource SectionTitleStyle}" Margin="2,0,0,8" />
-                    <Button Content="保存到本地" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveLocalCommand}" />
-                    <Button Content="下载目标角度" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding DownloadCommand}" />
-
-                    <Border Background="#E0E7FF" CornerRadius="6" Padding="12" Margin="2,16,2,6">
-                        <StackPanel>
-                            <TextBlock Text="下载预览" FontSize="14" Foreground="#3730A3" />
-                            <TextBlock Text="{Binding DownloadHint}"
-                                       TextWrapping="Wrap"
-                                       Margin="0,6,0,0"
-                                       FontSize="14"
-                                       Foreground="#4338CA" />
-                            <TextBlock Text="{Binding Snapshot.State, StringFormat=设备状态：{0}}"
-                                       Margin="0,6,0,0"
-                                       FontSize="14"
-                                       Foreground="#4338CA" />
-                        </StackPanel>
-                    </Border>
-
-                    <TextBlock Text="说明：下载仅在 PLC 已连接、设备无故障且未处于自动循环时允许。"
-                               TextWrapping="Wrap"
-                               Margin="2,12,0,0"
-                               FontSize="14"
-                               Foreground="#7A4E00" />
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <Border Grid.Row="2"
-                Background="White"
-                BorderBrush="#CBD5E1"
-                BorderThickness="0,1,0,0"
-                Padding="12,10">
-            <TextBlock Text="{Binding StatusMessage}"
-                       FontSize="14"
-                       Foreground="#475569"
-                       TextWrapping="Wrap" />
+        <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
+            <DataGrid ItemsSource="{Binding Recipes}" SelectedItem="{Binding SelectedRecipe}"
+                      AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All"
+                      HeadersVisibility="Column" RowHeight="32">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="配方名称" Binding="{Binding Name}" Width="220" />
+                    <DataGridTextColumn Header="弯曲模式" Binding="{Binding BendMode}" Width="110" />
+                    <DataGridTextColumn Header="材质" Binding="{Binding Material}" Width="90" />
+                    <DataGridTextColumn Header="总长(mm)" Binding="{Binding TotalLength, StringFormat={}{0:F1}}" Width="100" />
+                    <DataGridTextColumn Header="管径(mm)" Binding="{Binding TubeDiameter, StringFormat={}{0:F1}}" Width="100" />
+                    <DataGridTextColumn Header="壁厚(mm)" Binding="{Binding WallThickness, StringFormat={}{0:F1}}" Width="100" />
+                    <DataGridTextColumn Header="折弯半径(mm)" Binding="{Binding BendRadius, StringFormat={}{0:F1}}" Width="120" />
+                    <DataGridTextColumn Header="腿长(mm)" Binding="{Binding LegLength, StringFormat={}{0:F2}}" Width="100" />
+                    <DataGridTextColumn Header="弧长(mm)" Binding="{Binding BendArcLength, StringFormat={}{0:F2}}" Width="100" />
+                </DataGrid.Columns>
+            </DataGrid>
         </Border>
     </Grid>
 </UserControl>

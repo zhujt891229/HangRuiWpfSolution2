@@ -26,6 +26,15 @@ public sealed class BendRecipe : ObservableObject
     /// <summary>弯曲模式：推弯或拉弯（模弯）。</summary>
     private string _bendMode = "推弯";
 
+    /// <summary>折弯半径（mm）。</summary>
+    private double _bendRadius;
+
+    /// <summary>单侧腿长（mm）。</summary>
+    private double _legLength;
+
+    /// <summary>弯曲弧长（mm）。</summary>
+    private double _bendArcLength;
+
     /// <summary>推弯补偿计算输入的第一次实测跨度 D1（mm）。</summary>
     private double _compensationD1;
 
@@ -100,6 +109,27 @@ public sealed class BendRecipe : ObservableObject
     {
         get => _bendMode;
         set => SetProperty(ref _bendMode, value);
+    }
+
+    /// <summary>折弯半径（mm）。</summary>
+    public double BendRadius
+    {
+        get => _bendRadius;
+        set => SetProperty(ref _bendRadius, value);
+    }
+
+    /// <summary>单侧腿长（mm）。</summary>
+    public double LegLength
+    {
+        get => _legLength;
+        set => SetProperty(ref _legLength, value);
+    }
+
+    /// <summary>弯曲弧长（mm）。</summary>
+    public double BendArcLength
+    {
+        get => _bendArcLength;
+        set => SetProperty(ref _bendArcLength, value);
     }
 
     /// <summary>推弯补偿计算输入的第一次实测跨度 D1（mm）。</summary>
@@ -180,6 +210,9 @@ public sealed class BendRecipe : ObservableObject
             Material = Material,
             TotalLength = TotalLength,
             BendMode = BendMode,
+            BendRadius = BendRadius,
+            LegLength = LegLength,
+            BendArcLength = BendArcLength,
             CompensationD1 = CompensationD1,
             CompensationD2 = CompensationD2,
             CompensationMeasurementSpan = CompensationMeasurementSpan,

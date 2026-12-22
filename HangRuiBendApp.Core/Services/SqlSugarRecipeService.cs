@@ -78,6 +78,11 @@ public sealed class SqlSugarRecipeService : IRecipeService
             _recipes.Add(CreateDefaultRecipe());
         }
 
+        foreach (var recipe in _recipes)
+        {
+            EnsureGeometry(recipe);
+        }
+
         Persist();
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -125,7 +130,12 @@ public sealed class SqlSugarRecipeService : IRecipeService
                 return false;
             }
 
-            _recipes.AddRange(loaded);
+            foreach (var recipe in loaded)
+            {
+                EnsureGeometry(recipe);
+                _recipes.Add(recipe);
+            }
+
             return true;
         }
         catch (Exception)
@@ -141,20 +151,86 @@ public sealed class SqlSugarRecipeService : IRecipeService
     {
         try
         {
-            var recipe = JsonSerializer.Deserialize<BendRecipe>(entity.PayloadJson, SerializerOptions);
-            if (recipe is null)
-            {
-                return null;
-            }
+            var recipe = JsonSerializer.Deserialize<BendRecipe>(entity.PayloadJson, SerializerOptions)
+                         ?? new BendRecipe();
 
             recipe.Id = entity.Id;
             recipe.Name = entity.Name;
             recipe.BendMode = entity.BendMode;
+            recipe.Material = string.IsNullOrWhiteSpace(entity.Material) ? recipe.Material : entity.Material;
+            recipe.TotalLength = FirstNonZero(entity.TotalLength, recipe.TotalLength);
+            recipe.TubeDiameter = FirstNonZero(entity.TubeDiameter, recipe.TubeDiameter);
+            recipe.WallThickness = FirstNonZero(entity.WallThickness, recipe.WallThickness);
+            recipe.BendRadius = FirstNonZero(entity.BendRadius, recipe.BendRadius);
+            recipe.LegLength = FirstNonZero(entity.LegLength, recipe.LegLength);
+            recipe.BendArcLength = FirstNonZero(entity.BendArcLength, recipe.BendArcLength);
+
+            if (recipe.BendRadius <= 0)
+            {
+                recipe.BendRadius = FirstNonZero(recipe.CompensationBendRadius, 60);
+            }
+
+            recipe.CompensationMeasurementSpan = FirstNonZero(entity.CompensationMeasurementSpan, recipe.CompensationMeasurementSpan);
+            recipe.CompensationD1 = FirstNonZero(entity.CompensationD1, recipe.CompensationD1);
+            recipe.CompensationD2 = FirstNonZero(entity.CompensationD2, recipe.CompensationD2);
+            recipe.CompensationAngleDegrees = FirstNonZero(entity.CompensationAngleDegrees, recipe.CompensationAngleDegrees);
+            recipe.PushStrokeCompensation = FirstNonZero(entity.PushStrokeCompensation, recipe.PushStrokeCompensation);
+            recipe.IsCompensationCalculated = entity.IsCompensationCalculated || recipe.IsCompensationCalculated;
+            recipe.CompensationCalculatedAt = entity.CompensationCalculatedAt ?? recipe.CompensationCalculatedAt;
+            recipe.CompensationBendRadius = recipe.BendRadius;
+
+            if (recipe.BendArcLength <= 0)
+            {
+                recipe.BendArcLength = Math.PI * recipe.BendRadius;
+            }
+
+            if (recipe.LegLength <= 0 && recipe.TotalLength > recipe.BendArcLength)
+            {
+                recipe.LegLength = (recipe.TotalLength - recipe.BendArcLength) / 2d;
+            }
+
             return recipe;
         }
         catch (Exception)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// 数据库旧行可能没有新字段，优先使用非 0 的实体值。
+    /// </summary>
+    /// <param name="entityValue">数据库值。</param>
+    /// <param name="fallback">旧 JSON 中的值。</param>
+    /// <returns>优先使用的值。</returns>
+    private static double FirstNonZero(double entityValue, double fallback)
+    {
+        return Math.Abs(entityValue) > 0.000001 ? entityValue : fallback;
+    }
+
+    /// <summary>
+    /// 为旧配方补齐折弯半径、腿长和弯曲弧长。
+    /// </summary>
+    /// <param name="recipe">待补算的配方。</param>
+    private static void EnsureGeometry(BendRecipe recipe)
+    {
+        if (recipe.BendRadius <= 0)
+        {
+            recipe.BendRadius = recipe.CompensationBendRadius > 0
+                ? recipe.CompensationBendRadius
+                : 60;
+        }
+
+        recipe.CompensationBendRadius = recipe.BendRadius;
+
+        if (recipe.BendArcLength <= 0)
+        {
+            recipe.BendArcLength = Math.PI * recipe.BendRadius;
+        }
+
+        if (recipe.LegLength <= 0 && recipe.TotalLength > recipe.BendArcLength)
+        {
+            recipe.LegLength = (recipe.TotalLength - recipe.BendArcLength) / 2d;
         }
     }
 
@@ -168,6 +244,20 @@ public sealed class SqlSugarRecipeService : IRecipeService
             Id = recipe.Id,
             Name = recipe.Name,
             BendMode = recipe.BendMode,
+            Material = recipe.Material,
+            TotalLength = recipe.TotalLength,
+            TubeDiameter = recipe.TubeDiameter,
+            WallThickness = recipe.WallThickness,
+            BendRadius = recipe.BendRadius,
+            LegLength = recipe.LegLength,
+            BendArcLength = recipe.BendArcLength,
+            CompensationMeasurementSpan = recipe.CompensationMeasurementSpan,
+            CompensationD1 = recipe.CompensationD1,
+            CompensationD2 = recipe.CompensationD2,
+            CompensationAngleDegrees = recipe.CompensationAngleDegrees,
+            PushStrokeCompensation = recipe.PushStrokeCompensation,
+            IsCompensationCalculated = recipe.IsCompensationCalculated,
+            CompensationCalculatedAt = recipe.CompensationCalculatedAt,
             PayloadJson = JsonSerializer.Serialize(recipe, SerializerOptions),
             UpdatedAt = DateTime.Now
         };
@@ -190,6 +280,9 @@ public sealed class SqlSugarRecipeService : IRecipeService
     /// <returns>默认配方。</returns>
     private static BendRecipe CreateDefaultRecipe()
     {
+        var bendRadius = 60d;
+        var arcLength = Math.PI * bendRadius;
+        var legLength = (1200d - arcLength) / 2d;
         return new BendRecipe
         {
             Name = "U型弯示例-Φ25圆管",
@@ -197,24 +290,20 @@ public sealed class SqlSugarRecipeService : IRecipeService
             WallThickness = 2,
             Material = "Q235",
             TotalLength = 1200,
+            BendMode = "推弯",
+            BendRadius = bendRadius,
+            BendArcLength = arcLength,
+            LegLength = legLength,
+            CompensationBendRadius = bendRadius,
             Steps = new List<BendProcessStep>
             {
                 new()
                 {
                     StepNo = 1,
-                    SegmentLength = 600,
+                    SegmentLength = legLength,
                     BendAngle = 180,
                     RotationAngle = 0,
-                    ToolRadius = 60,
-                    Compensation = 0.6
-                },
-                new()
-                {
-                    StepNo = 2,
-                    SegmentLength = 600,
-                    BendAngle = 0,
-                    RotationAngle = 0,
-                    ToolRadius = 60,
+                    ToolRadius = bendRadius,
                     Compensation = 0
                 }
             }

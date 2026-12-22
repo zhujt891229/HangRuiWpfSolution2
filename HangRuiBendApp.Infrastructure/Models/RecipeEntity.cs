@@ -3,7 +3,7 @@ using SqlSugar;
 namespace HangRuiBendApp.Infrastructure.Models;
 
 /// <summary>
-/// 配方数据库实体：关键字段单独列存，完整配方内容以 JSON 保存。
+/// 配方数据库实体：配方参数分字段存储，工步等复杂内容以 JSON 保存。
 /// </summary>
 [SugarTable("Recipes")]
 public sealed class RecipeEntity
@@ -20,7 +20,50 @@ public sealed class RecipeEntity
     [SugarColumn(Length = 50)]
     public string BendMode { get; set; } = "推弯";
 
-    /// <summary>完整配方 JSON。</summary>
+    /// <summary>管件材质。</summary>
+    [SugarColumn(Length = 100)]
+    public string Material { get; set; } = string.Empty;
+
+    /// <summary>管件总长（mm）。</summary>
+    public double TotalLength { get; set; }
+
+    /// <summary>管件直径（mm）。</summary>
+    public double TubeDiameter { get; set; }
+
+    /// <summary>管件壁厚（mm）。</summary>
+    public double WallThickness { get; set; }
+
+    /// <summary>折弯半径（mm）。</summary>
+    public double BendRadius { get; set; }
+
+    /// <summary>单侧腿长（mm）。</summary>
+    public double LegLength { get; set; }
+
+    /// <summary>弯曲弧长（mm）。</summary>
+    public double BendArcLength { get; set; }
+
+    /// <summary>推弯补偿测量间距 L（mm）。</summary>
+    public double CompensationMeasurementSpan { get; set; }
+
+    /// <summary>推弯补偿 D1（mm）。</summary>
+    public double CompensationD1 { get; set; }
+
+    /// <summary>推弯补偿 D2（mm）。</summary>
+    public double CompensationD2 { get; set; }
+
+    /// <summary>推弯补偿角度（度）。</summary>
+    public double CompensationAngleDegrees { get; set; }
+
+    /// <summary>额外推折长度（mm）。</summary>
+    public double PushStrokeCompensation { get; set; }
+
+    /// <summary>推弯补偿是否已计算。</summary>
+    public bool IsCompensationCalculated { get; set; }
+
+    /// <summary>最近一次补偿计算时间。</summary>
+    public DateTime? CompensationCalculatedAt { get; set; }
+
+    /// <summary>工步等复杂内容 JSON。</summary>
     [SugarColumn(ColumnDataType = "TEXT")]
     public string PayloadJson { get; set; } = string.Empty;
 
