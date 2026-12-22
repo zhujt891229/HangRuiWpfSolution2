@@ -6,7 +6,8 @@
         Width="420"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="#F4F6FA">
+        Background="#F4F6FA"
+        KeyDown="LoginWindow_KeyDown">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

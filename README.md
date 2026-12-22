@@ -154,10 +154,11 @@ HangRuiWpfSolution2/
 
 其他窗口/控件：
 
-- `LoginWindow`：登录对话框
+- `LoginWindow`：登录对话框；输入账号和密码后按 Enter 可直接提交登录
 - `MoldRadiusDialog`：弯模半径录入
 - `AngleCorrectionWindow`：角度修正；U 型示意图含 D1、D2 水平双向箭头与 L 竖直双向箭头，用于对照测量输入
-- `RemoteControlView`：左侧导航区域
+- `RemoteControlView`：左侧导航区域；遥控器按钮使用蓝牙图标贴图，点击后打开蓝牙设备弹窗
+- `BluetoothDeviceWindow`：蓝牙设备弹窗，提供扫描设备、建立连接、配对处理与设备列表占位；真实蓝牙功能待设备型号确认后接入
 - `BendingNavigationView`：顶部页面导航
 
 ### 3.5 `HangRuiBendApp.Visualization`
@@ -169,7 +170,7 @@ HangRuiWpfSolution2/
 
 ### 3.6 `HangRuiBendApp`（启动项目）
 
-- `App.xaml.cs`：注册所有服务与模块、初始化本地化管理器、创建主窗口、全局异常处理
+- `App.xaml.cs`：注册所有服务与模块、初始化本地化管理器、创建主窗口、未登录按钮拦截、全局异常处理
 - `MainWindow.xaml` / `MainWindowViewModel`：顶部设备状态条、登录/注销、模式选择、总数量、实时报警弹窗、导航区域承载
 - `Services/LoginDialogService.cs`、`MoldRadiusDialogService.cs`：对话框服务
 
@@ -251,6 +252,10 @@ PlcService 周期采集
 ### 4.5 用户与权限
 
 - 用户数据保存在本地 SQLite 数据库 `data/hangrui.db`；首次运行自动从旧 `users.json` 迁移
+- 未登录时点击“登录”按钮直接打开登录窗口；点击主界面其他按钮会先弹出登录提示再打开登录窗口；登录弹窗内部的“登录/取消”按钮不参与拦截；登录成功后顶部“登录”按钮自动置灰不可用，注销后恢复可用，并按角色刷新导航
+- 操作员：隐藏“系统设置”“配方管理”“用户管理”
+- 工程师：隐藏“系统设置”“用户管理”，保留“配方管理”
+- 管理员：显示全部导航菜单
 - 首次启动自动生成默认账户：`operator` / `engineer` / `admin`，默认密码 `123456`
 - 角色：操作员、工程师、管理员
 - 权限通过 `Permission` 控制，例如：
@@ -266,6 +271,8 @@ PlcService 周期采集
 - 所有用户变更写入本地数据库，并记录到操作日志表
 
 ### 4.6 推弯补偿标定与保存流程
+
+主页“弯曲模式”选择“拉弯”时，会弹出“请输入模具半径”对话框；选择“推弯”时，主页模具半径显示为 `0 mm`。
 
 推弯模式折 U 型弯时，补偿只在**新建配方（或修改关键参数后的首件复标定）时计算一次**，结果存入配方，后续生产直接复用：
 

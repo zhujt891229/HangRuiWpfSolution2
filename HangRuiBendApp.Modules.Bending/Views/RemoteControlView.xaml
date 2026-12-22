@@ -22,6 +22,10 @@
         <ImageBrush x:Key="RemoteKeyIcon12" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key12.png" Stretch="Uniform" />
         <ImageBrush x:Key="RemoteKeyIcon13" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key13.png" Stretch="Uniform" />
         <ImageBrush x:Key="RemoteKeyIcon14" ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/key14.png" Stretch="Uniform" />
+        <ImageBrush x:Key="RemoteBluetoothKeyIcon"
+                    ImageSource="pack://application:,,,/HangRuiBendApp.Modules.Bending;component/Assets/RemoteKeys/remote_bluetooth.png"
+                    Stretch="Uniform"
+                    AlignmentY="Center" />
 
         <Style x:Key="RemoteKeyStyle" TargetType="Button">
             <Setter Property="Background" Value="#F1F5F9" />
@@ -51,6 +55,12 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <Style x:Key="RemoteBluetoothKeyStyle" TargetType="Button" BasedOn="{StaticResource RemoteKeyStyle}">
+            <Setter Property="Background" Value="{StaticResource RemoteBluetoothKeyIcon}" />
+            <Setter Property="BorderBrush" Value="#BFDBFE" />
+            <Setter Property="Foreground" Value="Transparent" />
         </Style>
 
         <Style x:Key="RemoteMainKeyStyle" TargetType="Button" BasedOn="{StaticResource RemoteKeyStyle}">
@@ -89,10 +99,12 @@
     <ScrollViewer VerticalScrollBarVisibility="Visible">
         <StackPanel Margin="10,12,10,12">
             <Border x:Name="RemoteKeyHost">
-                <Button Style="{StaticResource RemoteMainKeyStyle}"
+                <Button Style="{StaticResource RemoteBluetoothKeyStyle}"
                         Width="{Binding ActualWidth, ElementName=RemoteKeyHost}"
                         Height="{Binding ActualWidth, ElementName=RemoteKeyHost}"
-                        Content="遥控器" />
+                        Content="遥控器"
+                        ToolTip="遥控器"
+                        Click="RemoteButton_Click" />
             </Border>
 
             <UniformGrid Columns="2" Margin="0,8,0,0">

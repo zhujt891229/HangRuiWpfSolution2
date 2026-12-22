@@ -59,6 +59,24 @@ public static class LocalizationManager
         ApplyLanguageToAllStates();
     }
 
+    /// <summary>
+    /// 重新扫描当前已加载窗口并应用语言；用于动态增删控件后立即刷新文本。
+    /// </summary>
+    public static void Refresh()
+    {
+        if (Application.Current is null)
+        {
+            return;
+        }
+
+        foreach (Window window in Application.Current.Windows)
+        {
+            TrackTree(window);
+        }
+
+        ApplyLanguageToAllStates();
+    }
+
     /// <summary>翻译指定文本（用于代码中直接弹出的对话框等非控件文本）。</summary>
     /// <param name="text">中文源文本。</param>
     /// <returns>当前语言文本。</returns>

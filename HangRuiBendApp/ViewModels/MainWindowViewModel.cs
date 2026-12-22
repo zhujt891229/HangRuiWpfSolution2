@@ -163,7 +163,7 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
         _alarmService = alarmService;
         BendModes = new[] { "推弯", "拉弯" };
 
-        LoginCommand = new DelegateCommand(Login);
+        LoginCommand = new DelegateCommand(Login, () => !_authService.IsLoggedIn);
         LogoutCommand = new DelegateCommand(Logout, () => _authService.IsLoggedIn);
         AcknowledgeAlarmNoticeCommand = new DelegateCommand(AcknowledgeAlarmNotice, CanAcknowledgeAlarmNotice);
         DismissAlarmNoticeCommand = new DelegateCommand(DismissAlarmNotice);
@@ -210,18 +210,18 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     }
 
     /// <summary>
-    /// 应用弯管模式：选择“推弯”时提示录入弯模半径，“拉弯”时半径置零。
+    /// 应用弯管模式：选择“拉弯”时提示录入弯模半径，“推弯”时半径置零。
     /// </summary>
     /// <param name="mode">弯管模式名称。</param>
     public void ApplyBendMode(string? mode)
     {
         SelectedBendMode = mode;
 
-        if (string.Equals(mode, "推弯", StringComparison.Ordinal))
+        if (string.Equals(mode, "拉弯", StringComparison.Ordinal))
         {
             PromptMoldRadius();
         }
-        else if (string.Equals(mode, "拉弯", StringComparison.Ordinal))
+        else if (string.Equals(mode, "推弯", StringComparison.Ordinal))
         {
             MoldRadiusText = "0 mm";
         }
@@ -419,6 +419,7 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
         RaisePropertyChanged(nameof(CurrentUserName));
         RaisePropertyChanged(nameof(CurrentUserRole));
         RaisePropertyChanged(nameof(IsLoggedIn));
+        LoginCommand.RaiseCanExecuteChanged();
         LogoutCommand.RaiseCanExecuteChanged();
         AcknowledgeAlarmNoticeCommand.RaiseCanExecuteChanged();
     }

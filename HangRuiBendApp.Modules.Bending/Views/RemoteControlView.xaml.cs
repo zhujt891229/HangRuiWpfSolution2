@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 
 namespace HangRuiBendApp.Modules.Bending.Views;
@@ -11,5 +12,19 @@ public partial class RemoteControlView : UserControl
     public RemoteControlView()
     {
         InitializeComponent();
+    }
+
+    /// <summary>
+    /// 打开蓝牙设备弹窗。
+    /// </summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="e">路由事件参数。</param>
+    private void RemoteButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new BluetoothDeviceWindow
+        {
+            Owner = Application.Current.MainWindow
+        };
+        window.ShowDialog();
     }
 }

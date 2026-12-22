@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using HangRuiBendApp.Infrastructure.Services;
 
 namespace HangRuiBendApp.Views;
@@ -46,6 +48,23 @@ public partial class LoginWindow : Window
 
         DialogResult = true;
         Close();
+    }
+
+    /// <summary>
+    /// 登录窗口键盘事件：在用户名或密码输入框按 Enter 时执行登录。
+    /// </summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="e">键盘事件参数。</param>
+    private void LoginWindow_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter
+            || !(e.OriginalSource is TextBox || e.OriginalSource is PasswordBox))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        Login_Click(this, new RoutedEventArgs());
     }
 
     /// <summary>

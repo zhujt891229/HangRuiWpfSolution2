@@ -105,9 +105,15 @@ public sealed class AuthService : IAuthService
             return false;
         }
 
+        if (viewName.Contains("User", StringComparison.OrdinalIgnoreCase)
+            || viewName.Contains("Settings", StringComparison.OrdinalIgnoreCase))
+        {
+            return CurrentUser.Role == UserRole.Administrator;
+        }
+
         if (viewName.Contains("Recipe", StringComparison.OrdinalIgnoreCase))
         {
-            return HasPermission(Permission.EditRecipe) || HasPermission(Permission.ViewMachine);
+            return CurrentUser.Role is UserRole.Engineer or UserRole.Administrator;
         }
 
         if (viewName.Contains("Io", StringComparison.OrdinalIgnoreCase)
@@ -123,16 +129,6 @@ public sealed class AuthService : IAuthService
             || viewName.Contains("Report", StringComparison.OrdinalIgnoreCase))
         {
             return HasPermission(Permission.ViewHistory) || HasPermission(Permission.ViewReport);
-        }
-
-        if (viewName.Contains("User", StringComparison.OrdinalIgnoreCase))
-        {
-            return HasPermission(Permission.ManageUsers) || HasPermission(Permission.SystemSettings);
-        }
-
-        if (viewName.Contains("Settings", StringComparison.OrdinalIgnoreCase))
-        {
-            return HasPermission(Permission.SystemSettings) || HasPermission(Permission.ManageUsers);
         }
 
         return HasPermission(Permission.ViewMachine) || HasPermission(Permission.ManualControl);

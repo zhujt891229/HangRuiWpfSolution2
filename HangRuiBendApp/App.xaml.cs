@@ -1,5 +1,9 @@
 ﻿using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using HangRuiBendApp.Communication.Services;
 using HangRuiBendApp.Core.Services;
@@ -19,6 +23,21 @@ namespace HangRuiBendApp;
 /// </summary>
 public partial class App : PrismApplication
 {
+    /// <summary>全局按钮登录拦截是否已完成注册。</summary>
+    private static bool _loginGuardHooked;
+
+    /// <summary>是否正在显示登录提示或登录窗口，避免递归拦截。</summary>
+    private static bool _loginGuardActive;
+
+    /// <summary>登录拦截使用的认证服务。</summary>
+    private static IAuthService? _loginGuardAuthService;
+
+    /// <summary>登录拦截使用的登录对话框服务。</summary>
+    private static ILoginDialogService? _loginGuardLoginDialogService;
+
+    /// <summary>登录拦截使用的操作日志服务。</summary>
+    private static IOperationLogService? _loginGuardOperationLogService;
+
     /// <summary>
     /// 启动入口：注册全局未处理异常处理，再执行基类启动流程。
     /// </summary>
@@ -31,11 +50,163 @@ public partial class App : PrismApplication
     }
 
     /// <summary>
+    /// 注册全局按钮拦截：未登录时点击任何按钮先提示登录。
+    /// </summary>
+    private void HookGlobalButtonLoginGuard()
+    {
+        if (_loginGuardHooked)
+        {
+            return;
+        }
+
+        _loginGuardAuthService = Container.Resolve<IAuthService>();
+        _loginGuardLoginDialogService = Container.Resolve<ILoginDialogService>();
+        _loginGuardOperationLogService = Container.Resolve<IOperationLogService>();
+
+        EventManager.RegisterClassHandler(
+            typeof(ButtonBase),
+            UIElement.PreviewMouseDownEvent,
+            new MouseButtonEventHandler(OnButtonPreviewMouseDown));
+        EventManager.RegisterClassHandler(
+            typeof(ButtonBase),
+            UIElement.PreviewKeyDownEvent,
+            new KeyEventHandler(OnButtonPreviewKeyDown));
+
+        _loginGuardHooked = true;
+    }
+
+    /// <summary>
+    /// 鼠标点击按钮时检查登录状态。
+    /// </summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="e">鼠标事件参数。</param>
+    private static void OnButtonPreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!ShouldBlockButton(e.OriginalSource as DependencyObject))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ShowLoginPrompt();
+    }
+
+    /// <summary>
+    /// 键盘激活按钮时检查登录状态。
+    /// </summary>
+    /// <param name="sender">事件发送方。</param>
+    /// <param name="e">键盘事件参数。</param>
+    private static void OnButtonPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Space)
+            || !ShouldBlockButton(e.OriginalSource as DependencyObject))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ShowLoginPrompt();
+    }
+
+    /// <summary>
+    /// 判断当前按钮点击是否需要被登录拦截。
+    /// </summary>
+    /// <param name="source">事件源。</param>
+    /// <returns>未登录且不在登录流程中返回 true。</returns>
+    private static bool ShouldBlockButton(DependencyObject? source)
+    {
+        if (_loginGuardActive || _loginGuardAuthService?.CurrentUser is not null)
+        {
+            return false;
+        }
+
+        var button = FindAncestor<ButtonBase>(source);
+        if (button is null || IsLoginButton(button))
+        {
+            return false;
+        }
+
+        var window = FindAncestor<Window>(source);
+        if (window is not null && !ReferenceEquals(window, Application.Current?.MainWindow))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// 判断按钮是否为登录按钮；登录按钮不拦截，避免重复提示。
+    /// </summary>
+    /// <param name="button">按钮控件。</param>
+    /// <returns>登录按钮返回 true。</returns>
+    private static bool IsLoginButton(ButtonBase button)
+    {
+        var text = button.Content as string ?? string.Empty;
+        return text.Trim() is "登录" or "Login" or "用户登录";
+    }
+
+    /// <summary>
+    /// 显示登录提示并打开登录窗口。
+    /// </summary>
+    private static void ShowLoginPrompt()
+    {
+        if (_loginGuardActive)
+        {
+            return;
+        }
+
+        _loginGuardActive = true;
+        try
+        {
+            MessageBox.Show(
+                LocalizationManager.Translate("请先登录后再操作。"),
+                LocalizationManager.Translate("登录提示"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            if (_loginGuardLoginDialogService?.ShowLogin() == true)
+            {
+                _loginGuardOperationLogService?.Log(
+                    "权限",
+                    $"用户 {_loginGuardAuthService?.CurrentUser?.DisplayName} 登录成功。");
+            }
+        }
+        finally
+        {
+            _loginGuardActive = false;
+        }
+    }
+
+    /// <summary>
+    /// 在可视化树中向上查找指定类型的祖先。
+    /// </summary>
+    /// <typeparam name="T">目标类型。</typeparam>
+    /// <param name="element">起始元素。</param>
+    /// <returns>找到的祖先；未找到返回 null。</returns>
+    private static T? FindAncestor<T>(DependencyObject? element)
+        where T : DependencyObject
+    {
+        while (element is not null)
+        {
+            if (element is T match)
+            {
+                return match;
+            }
+
+            element = VisualTreeHelper.GetParent(element);
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// 创建主窗口并注入其 ViewModel，同时实例化报警服务以订阅设备状态。
     /// </summary>
     /// <returns>应用主窗口。</returns>
     protected override Window CreateShell()
     {
+        HookGlobalButtonLoginGuard();
         var shell = Container.Resolve<MainWindow>();
         shell.DataContext = Container.Resolve<MainWindowViewModel>();
         Container.Resolve<IAlarmService>();
