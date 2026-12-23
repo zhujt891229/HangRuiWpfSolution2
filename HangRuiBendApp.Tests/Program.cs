@@ -174,6 +174,11 @@ Run("PermissionPolicy_RoleRules", () =>
     AssertTrue(PermissionPolicy.CanAccessView(UserRole.Administrator, ViewNames.UserManagement), "管理员可以访问用户管理");
     AssertTrue(PermissionPolicy.CanAccessView(null, ViewNames.UserManagement) == false, "未登录不能访问受限页面");
     AssertTrue(PermissionPolicy.CanSeeNavigationItem(null, ViewNames.UserManagement), "未登录仍显示导航项");
+    AssertTrue(PermissionPolicy.CanAccessView(UserRole.Operator, ViewNames.LogManagement) == false, "操作员不能访问日志管理");
+    AssertTrue(PermissionPolicy.CanAccessView(UserRole.Engineer, ViewNames.LogManagement), "工程师可以访问日志管理");
+    AssertTrue(PermissionPolicy.CanAccessView(UserRole.Administrator, ViewNames.LogManagement), "管理员可以访问日志管理");
+    AssertTrue(PermissionPolicy.CanViewLogs(UserRole.Engineer) && PermissionPolicy.CanViewLogs(UserRole.Administrator), "日志查看权限");
+    AssertTrue(PermissionPolicy.CanViewLogs(UserRole.Operator) == false, "操作员无日志查看权限");
 });
 
 Run("UserAccount_RoleTextAndStatusText", () =>

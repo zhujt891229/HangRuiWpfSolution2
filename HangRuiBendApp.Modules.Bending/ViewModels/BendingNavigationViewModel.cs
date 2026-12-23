@@ -35,8 +35,9 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         new NavigationItem("分系统监控", "上料/弯曲/测量/平台", ViewNames.SubsystemMonitor, "分"),
         new NavigationItem("报表中心", "报警与历史报表导出", ViewNames.ReportCenter, "表"),
         new NavigationItem("用户管理", "账户、角色与启用状态", ViewNames.UserManagement, "用"),
+        new NavigationItem("日志管理", "操作日志查询与清理", ViewNames.LogManagement, "志"),
         new NavigationItem("通信诊断", "点位监视与连接诊断", ViewNames.CommunicationDiagnostics, "通"),
-        new NavigationItem("系统设置", "语言、权限与日志", ViewNames.SystemSettings, "系"),
+        new NavigationItem("系统设置", "语言与连接参数", ViewNames.SystemSettings, "系"),
         new NavigationItem("功率监测", "伺服负载与能耗", ViewNames.PowerMonitor, "功")
     };
 

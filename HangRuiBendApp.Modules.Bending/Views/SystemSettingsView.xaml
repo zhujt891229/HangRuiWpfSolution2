@@ -124,7 +124,8 @@
                         </StackPanel>
                     </DockPanel>
                     <DataGrid ItemsSource="{Binding StorageItems}" AutoGenerateColumns="False" IsReadOnly="True"
-                              GridLinesVisibility="All" RowHeight="28" MaxHeight="170">
+                              GridLinesVisibility="All" RowHeight="28"
+                              ScrollViewer.VerticalScrollBarVisibility="Disabled">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="用途" Binding="{Binding Name}" Width="100" />
                             <DataGridTextColumn Header="路径" Binding="{Binding Path}" Width="*" />
@@ -135,24 +136,6 @@
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="最近操作日志" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
-                        <Button Content="清空界面日志" Width="110" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding ClearLogsCommand}" />
-                    </DockPanel>
-                    <DataGrid ItemsSource="{Binding RecentLogs}" AutoGenerateColumns="False" IsReadOnly="True"
-                              GridLinesVisibility="All" RowHeight="28" MaxHeight="240">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
-                            <DataGridTextColumn Header="级别" Binding="{Binding Level}" Width="70" />
-                            <DataGridTextColumn Header="用户" Binding="{Binding User}" Width="90" />
-                            <DataGridTextColumn Header="类别" Binding="{Binding Category}" Width="90" />
-                            <DataGridTextColumn Header="内容" Binding="{Binding Message}" Width="*" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </StackPanel>
-            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

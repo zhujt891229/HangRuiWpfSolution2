@@ -23,7 +23,7 @@ public static class PermissionPolicy
             return role == UserRole.Administrator;
         }
 
-        if (Contains(viewName, "Recipe"))
+        if (Contains(viewName, "Recipe", "Log"))
         {
             return role is UserRole.Engineer or UserRole.Administrator;
         }
@@ -51,6 +51,9 @@ public static class PermissionPolicy
 
     /// <summary>判断是否可导出报表。</summary>
     public static bool CanExportReport(UserRole? role) => role is UserRole.Engineer or UserRole.Administrator;
+
+    /// <summary>判断是否可查看日志管理。</summary>
+    public static bool CanViewLogs(UserRole? role) => role is UserRole.Engineer or UserRole.Administrator;
 
     private static bool IsOperatorView(string viewName)
     {

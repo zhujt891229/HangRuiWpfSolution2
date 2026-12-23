@@ -58,4 +58,7 @@ public static class ViewNames
 
     /// <summary>报警统计页。</summary>
     public const string AlarmStatistics = "AlarmStatisticsView";
+
+    /// <summary>日志管理页。</summary>
+    public const string LogManagement = "LogManagementView";
 }

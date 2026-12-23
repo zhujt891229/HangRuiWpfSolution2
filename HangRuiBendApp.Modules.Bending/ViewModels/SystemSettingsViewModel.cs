@@ -14,7 +14,7 @@ using Prism.Mvvm;
 namespace HangRuiBendApp.Modules.Bending.ViewModels;
 
 /// <summary>
-/// 系统设置 ViewModel：管理 PLC 连接参数、存储目录清理与操作日志查看。
+/// 系统设置 ViewModel：管理 PLC 连接参数、离线模拟与存储目录清理。
 /// </summary>
 public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 {
@@ -78,12 +78,10 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
         CpuTypes = new[] { "S7200", "S7200Smart", "S7300", "S7400", "S71200", "S71500" };
         StorageItems = new ObservableCollection<StorageItem>();
-        RecentLogs = new ObservableCollection<OperationLogEntry>();
 
         ApplyConnectionCommand = new DelegateCommand(ApplyConnection);
         RefreshStorageCommand = new DelegateCommand(RefreshStorage);
         PurgeHistoryCommand = new DelegateCommand(PurgeHistory);
-        ClearLogsCommand = new DelegateCommand(ClearLogs);
         StartSimulationCommand = new DelegateCommand(StartSimulation);
         StopSimulationCommand = new DelegateCommand(StopSimulation);
 
@@ -92,11 +90,9 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         CurrentUserText = FormatCurrentUser();
         _authService.AuthChanged += OnAuthChanged;
         _plcService.ConnectionChanged += OnConnectionChanged;
-        _operationLogService.Changed += OnOperationLogsChanged;
         _simulationService.StateChanged += OnSimulationChanged;
 
         RefreshStorage();
-        RefreshLogs();
         StatusMessage = HasSettingsPermission
             ? "可修改连接参数并应用到当前会话，修改会写入 connections.json。"
             : "当前账号没有系统设置权限，仅可查看。";
@@ -208,9 +204,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     /// <summary>存储目录信息。</summary>
     public ObservableCollection<StorageItem> StorageItems { get; }
 
-    /// <summary>最近操作日志。</summary>
-    public ObservableCollection<OperationLogEntry> RecentLogs { get; }
-
     /// <summary>可选离线模拟场景。</summary>
     public IReadOnlyList<string> SimulationScenarios => _simulationService.Scenarios;
 
@@ -258,9 +251,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     /// <summary>清理过期历史命令。</summary>
     public DelegateCommand PurgeHistoryCommand { get; }
 
-    /// <summary>清空内存日志命令。</summary>
-    public DelegateCommand ClearLogsCommand { get; }
-
     /// <summary>启动离线模拟命令。</summary>
     public DelegateCommand StartSimulationCommand { get; }
 
@@ -272,7 +262,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     {
         _authService.AuthChanged -= OnAuthChanged;
         _plcService.ConnectionChanged -= OnConnectionChanged;
-        _operationLogService.Changed -= OnOperationLogsChanged;
         _simulationService.StateChanged -= OnSimulationChanged;
     }
 
@@ -383,19 +372,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         RefreshStorage();
     }
 
-    /// <summary>清空内存日志列表（不删除日志文件）。</summary>
-    private void ClearLogs()
-    {
-        if (!EnsurePermission())
-        {
-            return;
-        }
-
-        _operationLogService.Clear();
-        _operationLogService.Log("系统设置", "清空操作日志内存列表。");
-        StatusMessage = "已清空界面中的日志缓存，日志文件保持不动。";
-    }
-
     /// <summary>启动离线模拟；PLC 已连接时拒绝启动。</summary>
     private void StartSimulation()
     {
@@ -430,16 +406,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
                 SimulationStatus = "离线模拟已停止。";
             }
         });
-    }
-
-    /// <summary>刷新最近 100 条操作日志。</summary>
-    private void RefreshLogs()
-    {
-        RecentLogs.Clear();
-        foreach (var entry in _operationLogService.Entries.Take(100))
-        {
-            RecentLogs.Add(entry);
-        }
     }
 
     /// <summary>校验系统设置权限。</summary>
@@ -521,11 +487,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
             ConnectionStatus = e.IsConnected ? "已连接" : "未连接";
             StatusMessage = e.Message;
         });
-    }
-
-    private void OnOperationLogsChanged(object? sender, EventArgs e)
-    {
-        Application.Current.Dispatcher.Invoke(RefreshLogs);
     }
 
     /// <summary>存储目录统计项。</summary>

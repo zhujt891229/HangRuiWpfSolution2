@@ -50,6 +50,7 @@ public sealed class BendingModule : IModule
         containerRegistry.RegisterForNavigation<ReportCenterView, ReportCenterViewModel>(ViewNames.ReportCenter);
         containerRegistry.RegisterForNavigation<UserManagementView, UserManagementViewModel>(ViewNames.UserManagement);
         containerRegistry.RegisterForNavigation<AlarmStatisticsView, AlarmStatisticsViewModel>(ViewNames.AlarmStatistics);
+        containerRegistry.RegisterForNavigation<LogManagementView, LogManagementViewModel>(ViewNames.LogManagement);
     }
 
     /// <summary>

@@ -45,39 +45,39 @@
                         <StackPanel Margin="0,0,8,8">
                             <TextBlock Text="弯曲模式" Style="{StaticResource FieldLabelStyle}" />
                             <ComboBox Height="32" ItemsSource="{Binding BendModes}"
-                                      SelectedItem="{Binding BendMode, UpdateSourceTrigger=PropertyChanged}" />
+                                      SelectedItem="{Binding BendMode, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Margin="8,0,0,8">
                             <TextBlock Text="材质" Style="{StaticResource FieldLabelStyle}" />
-                            <TextBox Text="{Binding Material, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                            <TextBox Text="{Binding Material, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,8,8">
                             <TextBlock Text="总长 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                            <TextBox Text="{Binding TotalLength, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                            <TextBox Text="{Binding TotalLength, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Margin="8,0,0,8">
                             <TextBlock Text="管件直径 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                            <TextBox Text="{Binding TubeDiameter, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                            <TextBox Text="{Binding TubeDiameter, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,8,8">
                             <TextBlock Text="壁厚 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                            <TextBox Text="{Binding WallThickness, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                            <TextBox Text="{Binding WallThickness, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Margin="8,0,0,8">
                             <TextBlock Text="折弯半径 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                            <TextBox Text="{Binding BendRadius, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                            <TextBox Text="{Binding BendRadius, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,8,8">
                             <TextBlock Text="腿长 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                            <TextBox Text="{Binding LegLength, Mode=OneWay, StringFormat={}{0:F2}}" Style="{StaticResource FieldTextBoxStyle}" IsReadOnly="True" Background="#F1F5F9" />
+                            <TextBox Text="{Binding LegLength, Mode=OneWay, StringFormat={}{0:F2}}" Style="{StaticResource FieldTextBoxStyle}" IsReadOnly="True" Background="#F1F5F9" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Margin="8,0,0,8">
                             <TextBlock Text="弯曲弧长 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                            <TextBox Text="{Binding BendArcLength, Mode=OneWay, StringFormat={}{0:F2}}" Style="{StaticResource FieldTextBoxStyle}" IsReadOnly="True" Background="#F1F5F9" />
+                            <TextBox Text="{Binding BendArcLength, Mode=OneWay, StringFormat={}{0:F2}}" Style="{StaticResource FieldTextBoxStyle}" IsReadOnly="True" Background="#F1F5F9" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Grid.ColumnSpan="2" Margin="0,0,0,4">
                             <TextBlock Text="配方名称（可修改）" Style="{StaticResource FieldLabelStyle}" />
-                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                         </StackPanel>
                     </UniformGrid>
                 </GroupBox>
@@ -88,15 +88,15 @@
                         <UniformGrid Columns="3">
                             <StackPanel Margin="0,0,8,8">
                                 <TextBlock Text="测量间距 L (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding CompensationMeasurementSpan, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                <TextBox Text="{Binding CompensationMeasurementSpan, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="8,0,8,8">
                                 <TextBlock Text="D1 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding CompensationD1, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                <TextBox Text="{Binding CompensationD1, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="8,0,0,8">
                                 <TextBlock Text="D2 (mm)" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding CompensationD2, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" />
+                                <TextBox Text="{Binding CompensationD2, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                         </UniformGrid>
                         <DockPanel>
