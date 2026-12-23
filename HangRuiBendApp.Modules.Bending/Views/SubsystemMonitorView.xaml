@@ -24,7 +24,7 @@
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <TextBlock Text="分系统" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox Width="180" ItemsSource="{Binding Subsystems}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedSubsystem}" />
+                    <ComboBox Width="180" ItemsSource="{Binding Subsystems}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedSubsystem}" VerticalContentAlignment="Center"/>
                     <TextBlock Text="{Binding SelectedSubsystem.Description}" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="#64748B" />
                 </StackPanel>
                 <Button Content="刷新" Width="90" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding RefreshCommand}" />

@@ -36,6 +36,7 @@
                         <TextBlock Text="界面语言" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
                         <ComboBox Width="160"
                                   Height="30"
+                                  VerticalContentAlignment="Center"
                                   ItemsSource="{Binding Languages}"
                                   DisplayMemberPath="DisplayName"
                                   SelectedItem="{Binding SelectedLanguage}" />
@@ -75,21 +76,21 @@
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="IP 地址" Style="{StaticResource FieldLabel}" />
-                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Ip, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Ip, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
                         <TextBlock Grid.Row="0" Grid.Column="2" Text="端口" Style="{StaticResource FieldLabel}" />
-                        <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" />
+                        <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
                         <TextBlock Grid.Row="0" Grid.Column="4" Text="CPU 型号" Style="{StaticResource FieldLabel}" />
-                        <ComboBox Grid.Row="0" Grid.Column="5" ItemsSource="{Binding CpuTypes}" SelectedItem="{Binding CpuType}" Height="30" Margin="0,0,0,10" />
+                        <ComboBox Grid.Row="0" Grid.Column="5" ItemsSource="{Binding CpuTypes}" SelectedItem="{Binding CpuType}" Height="30" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
 
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="机架号" Style="{StaticResource FieldLabel}" />
-                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Rack, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Rack, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
                         <TextBlock Grid.Row="1" Grid.Column="2" Text="槽位号" Style="{StaticResource FieldLabel}" />
-                        <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding Slot, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" />
+                        <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding Slot, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
                         <TextBlock Grid.Row="1" Grid.Column="4" Text="轮询周期 ms" Style="{StaticResource FieldLabel}" />
-                        <TextBox Grid.Row="1" Grid.Column="5" Text="{Binding PollIntervalMs, UpdateSourceTrigger=PropertyChanged}" Height="30" />
+                        <TextBox Grid.Row="1" Grid.Column="5" Text="{Binding PollIntervalMs, UpdateSourceTrigger=PropertyChanged}" Height="30" VerticalContentAlignment="Center"/>
 
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="读取超时 ms" Style="{StaticResource FieldLabel}" Margin="0,10,8,0" />
-                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ReadTimeoutMs, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,10,14,0" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ReadTimeoutMs, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,10,14,0" VerticalContentAlignment="Center"/>
                         <CheckBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Content="断线自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,10,0,0" />
                         <Button Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="2" Content="保存并应用" Height="32" HorizontalAlignment="Right" Width="120" Command="{Binding ApplyConnectionCommand}" />
                     </Grid>
@@ -102,7 +103,7 @@
                         <TextBlock Text="离线模拟（无 PLC 时演练）" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
                             <TextBlock Text="场景" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <ComboBox Width="130" Height="30" ItemsSource="{Binding SimulationScenarios}" SelectedItem="{Binding SimulationScenario}" Margin="0,0,10,0" />
+                            <ComboBox Width="130" Height="30" ItemsSource="{Binding SimulationScenarios}" SelectedItem="{Binding SimulationScenario}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
                             <Button Content="启动模拟" Width="90" Height="30" Margin="0,0,10,0" Command="{Binding StartSimulationCommand}" />
                             <Button Content="停止模拟" Width="90" Height="30" Command="{Binding StopSimulationCommand}" />
                         </StackPanel>
@@ -117,7 +118,7 @@
                         <TextBlock Text="存储管理" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
                             <TextBlock Text="保留天数" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBox Width="56" Height="28" Text="{Binding PurgeDays, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0" />
+                            <TextBox Width="56" Height="28" Text="{Binding PurgeDays, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
                             <Button Content="清理过期历史" Width="110" Margin="0,0,10,0" Command="{Binding PurgeHistoryCommand}" />
                             <Button Content="刷新统计" Width="86" Command="{Binding RefreshStorageCommand}" />
                         </StackPanel>

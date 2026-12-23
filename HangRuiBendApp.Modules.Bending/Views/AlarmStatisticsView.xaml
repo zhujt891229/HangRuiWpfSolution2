@@ -83,7 +83,7 @@
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="统计范围" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox Width="140" Height="30" ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" Margin="0,0,10,0" />
+                    <ComboBox Width="140" Height="30" ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
                     <Button Content="刷新统计" Width="90" Height="30" Command="{Binding RefreshCommand}" />
                 </StackPanel>
                 <TextBlock Margin="0,8,0,0"

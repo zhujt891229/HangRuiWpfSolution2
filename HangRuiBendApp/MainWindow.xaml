@@ -138,6 +138,7 @@
                                       Height="24"
                                       Margin="4,0,0,0"
                                       VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
                                       FontSize="12"
                                       ItemsSource="{Binding BendModes}"
                                       SelectedItem="{Binding SelectedBendMode, Mode=TwoWay}"

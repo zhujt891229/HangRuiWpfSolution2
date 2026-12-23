@@ -24,7 +24,7 @@
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <TextBlock Text="{DynamicResource QueryConditionLabel}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
-                    <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
                     <Button Content="{DynamicResource QueryButton}" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
                 </StackPanel>
 

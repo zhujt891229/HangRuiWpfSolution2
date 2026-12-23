@@ -58,9 +58,9 @@
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <TextBlock Text="关键字" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <TextBox Width="180" Height="30" Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0" />
+                    <TextBox Width="180" Height="30" Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0" VerticalContentAlignment="Center"/>
                     <TextBlock Text="级别" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox Width="110" Height="30" ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}" Margin="0,0,10,0" />
+                    <ComboBox Width="110" Height="30" ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
                     <Button Content="查询" Width="76" Command="{Binding SearchCommand}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">

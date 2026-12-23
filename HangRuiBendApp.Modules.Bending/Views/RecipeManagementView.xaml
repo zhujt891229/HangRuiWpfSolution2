@@ -24,12 +24,12 @@
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <TextBlock Text="{DynamicResource QueryConditionLabel}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
-                    <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
                     <TextBlock Text="{DynamicResource BendModeFilterLabel}" VerticalAlignment="Center" Margin="12,0,6,0" Foreground="#475569" />
                     <ComboBox Width="90"
                               Height="30"
                               ItemsSource="{Binding BendModeFilterOptions}"
-                              SelectedItem="{Binding BendModeFilter, Mode=TwoWay}" />
+                              SelectedItem="{Binding BendModeFilter, Mode=TwoWay}" VerticalContentAlignment="Center"/>
                     <Button Content="{DynamicResource QueryButton}" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
                 </StackPanel>
 

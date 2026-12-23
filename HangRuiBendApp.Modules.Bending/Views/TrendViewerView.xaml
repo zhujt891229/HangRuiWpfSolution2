@@ -24,7 +24,7 @@
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <TextBlock Text="点位" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox Width="260" ItemsSource="{Binding TagNames}" SelectedItem="{Binding SelectedTagName}" />
+                    <ComboBox Width="260" ItemsSource="{Binding TagNames}" SelectedItem="{Binding SelectedTagName}" VerticalContentAlignment="Center"/>
                     <TextBlock Text="开始" VerticalAlignment="Center" Margin="16,0,8,0" />
                     <DatePicker Width="130" SelectedDate="{Binding From}" />
                     <TextBlock Text="结束" VerticalAlignment="Center" Margin="16,0,8,0" />
