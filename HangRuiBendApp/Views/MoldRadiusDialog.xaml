@@ -26,18 +26,18 @@
                          Width="220"
                          Height="34"
                          Padding="8,6"
-                         FontSize="14"
+                         FontSize="{DynamicResource FontSize14}"
                          VerticalContentAlignment="Center"
                          BorderBrush="#CBD5E1" />
                 <TextBlock Text="mm"
                            Margin="10,0,0,0"
                            VerticalAlignment="Center"
-                           FontSize="14"
+                           FontSize="{DynamicResource FontSize14}"
                            Foreground="#475569" />
             </StackPanel>
             <TextBlock x:Name="ErrorTextBlock"
                        Margin="0,8,0,0"
-                       FontSize="13"
+                       FontSize="{DynamicResource FontSize13}"
                        Foreground="#DC2626" />
         </StackPanel>
 
@@ -46,14 +46,14 @@
                     Width="88"
                     Height="36"
                     Margin="0,0,10,0"
-                    FontSize="14"
+                    FontSize="{DynamicResource FontSize14}"
                     Background="White"
                     BorderBrush="#CBD5E1"
                     Click="Cancel_Click" />
             <Button Content="确认"
                     Width="88"
                     Height="36"
-                    FontSize="14"
+                    FontSize="{DynamicResource FontSize14}"
                     Background="#2563EB"
                     Foreground="White"
                     BorderThickness="0"

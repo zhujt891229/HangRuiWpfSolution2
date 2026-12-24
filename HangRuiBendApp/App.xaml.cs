@@ -44,6 +44,7 @@ public partial class App : PrismApplication
     /// <param name="e">启动参数。</param>
     protected override void OnStartup(StartupEventArgs e)
     {
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         Dispatcher.UnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         base.OnStartup(e);
@@ -224,6 +225,11 @@ public partial class App : PrismApplication
             Path.Combine(AppContext.BaseDirectory, "ui-settings.json"));
         LocalizationManager.Initialize(localizationService);
         ResourceDictionaryManager.Initialize(localizationService);
+
+        var fontSizeService = new FontSizeService(
+            Path.Combine(AppContext.BaseDirectory, "font-settings.json"));
+        ResourceDictionaryManager.Initialize(fontSizeService);
+        containerRegistry.RegisterInstance<IFontSizeService>(fontSizeService);
         containerRegistry.RegisterInstance<ILocalizationService>(localizationService);
 
         var tagCatalogPath = Path.Combine(AppContext.BaseDirectory, "plctags.json");
@@ -269,6 +275,7 @@ public partial class App : PrismApplication
             localDatabase,
             authService,
             Path.Combine(AppContext.BaseDirectory, "logs", "operation.log")));
+        containerRegistry.RegisterSingleton<ITipsService, HangRuiBendApp.Services.TipsService>();
         containerRegistry.RegisterSingleton<IDeviceStatusService, MockDeviceStatusService>();
         containerRegistry.RegisterInstance<ILimitSettingsService>(
             new JsonLimitSettingsService(Path.Combine(AppContext.BaseDirectory, "limits.json")));

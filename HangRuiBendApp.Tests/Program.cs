@@ -1,4 +1,8 @@
+using System.Collections;
 using System.IO;
+using System.Reflection;
+using HangRuiBendApp.Communication.Models;
+using HangRuiBendApp.Communication.Services;
 using HangRuiBendApp.Core.Models;
 using HangRuiBendApp.Infrastructure;
 using HangRuiBendApp.Infrastructure.Models;
@@ -91,6 +95,163 @@ Run("TranslationValidator_DetectsDuplicates", () =>
     var result = TranslationValidator.Validate(json);
     AssertTrue(!result.IsValid, "重复Key应被检出");
     AssertTrue(result.DuplicateStringKeys.Contains("A"), "应检出字符串重复Key A");
+});
+
+Run("LimitSettings_SaveAndApply", () =>
+{
+    var path = Path.Combine(Path.GetTempPath(), "hangrui-limits-" + Guid.NewGuid().ToString("N") + ".json");
+    try
+    {
+        var service = new JsonLimitSettingsService(path);
+        var reference = service.Settings;
+        service.Save(new MachineLimitSettings
+        {
+            MaxPressure = 30,
+            MaxY1Position = 450,
+            MaxXPosition = 1500,
+            MaxBendAngle = 170,
+            MaxAngleDeviation = 8
+        });
+
+        AssertTrue(ReferenceEquals(reference, service.Settings), "Settings 引用应保持不变以便立即生效");
+        AssertTrue(File.Exists(path), "limits.json 应被写入");
+        AssertTrue(service.Settings.MaxPressure == 30, "最大压力应立即生效");
+        AssertTrue(service.Settings.MaxXPosition == 1500, "X 最大位置应立即生效");
+
+        var reloaded = new JsonLimitSettingsService(path);
+        AssertTrue(reloaded.Settings.MaxPressure == 30, "重新加载应读到已保存的最大压力");
+        AssertTrue(reloaded.Settings.MaxAngleDeviation == 8, "重新加载应读到已保存的最大角度偏差");
+    }
+    finally
+    {
+        if (File.Exists(path)) File.Delete(path);
+    }
+});
+
+Run("PlcService_SplitsReadByPduLimit", () =>
+{
+    var method = typeof(PlcService).GetMethod("SplitByRequestSize", BindingFlags.Static | BindingFlags.NonPublic);
+    AssertTrue(method is not null, "应存在分块方法");
+
+    var tags = Enumerable.Range(0, 30)
+        .Select(i => new TagDescriptor { Name = $"T{i}", Address = $"DB12.DBX{i % 8}.0", DataType = TagDataType.Bit })
+        .ToList();
+
+    var chunks = (IList)method!.Invoke(null, new object[] { tags })!;
+    var total = 0;
+    foreach (var chunk in chunks)
+    {
+        var list = (IList)chunk;
+        total += list.Count;
+        AssertTrue(list.Count > 0 && list.Count < tags.Count, "30点应被拆成多块");
+        var bytes = list.Cast<TagDescriptor>().Sum(t => 48 + Estimate(t.DataType));
+        AssertTrue(bytes <= 900, $"每块请求字节应不超过预算，实际 {bytes}");
+    }
+    AssertTrue(total == tags.Count, "分块后点位总数应保持一致");
+    AssertTrue(chunks.Count >= 2, "30点按52字节/点约1560字节，应至少拆成2块");
+
+    var big = Enumerable.Range(0, 304)
+        .Select(i => new TagDescriptor { Name = $"B{i}", Address = $"DB1.DBX{i % 8}.0", DataType = TagDataType.Bit })
+        .ToList();
+    var bigChunks = (IList)method.Invoke(null, new object[] { big })!;
+    AssertTrue(bigChunks.Count >= 15, "304点分组应拆成足够多的块");
+    AssertTrue(bigChunks.Cast<object>().Sum(c => ((IList)c).Count) == big.Count, "大分组分块后总数应一致");
+
+    static int Estimate(TagDataType t) => t switch
+    {
+        TagDataType.Bit or TagDataType.Byte => 1,
+        TagDataType.Word or TagDataType.Int => 2,
+        TagDataType.LReal => 8,
+        _ => 4
+    };
+});
+
+Run("FontSizeService_MinFontSize", () =>
+{
+    var path = Path.Combine(Path.GetTempPath(), "hangrui-font-" + Guid.NewGuid().ToString("N") + ".json");
+    try
+    {
+        var service = new FontSizeService(path);
+        AssertTrue(service.MinFontSize == 13, "默认最小字号应为 13");
+        AssertTrue(service.FontSizeOptions.Count == 2 && service.FontSizeOptions[0] == 13 && service.FontSizeOptions[1] == 15,
+            "字号选项应为 13 与 15");
+        var changed = 0;
+        service.FontSizeChanged += (_, _) => changed++;
+
+        service.SetMinFontSize(15);
+        AssertTrue(service.MinFontSize == 15, "切换到 15 应生效");
+        AssertTrue(changed == 1, "切换应触发事件");
+        service.SetMinFontSize(15);
+        AssertTrue(changed == 1, "重复设置不应重复触发");
+        service.SetMinFontSize(99);
+        AssertTrue(service.MinFontSize == 15, "非法字号应被忽略");
+
+        var reloaded = new FontSizeService(path);
+        AssertTrue(reloaded.MinFontSize == 15, "重新加载应读到已保存的 15");
+    }
+    finally
+    {
+        if (File.Exists(path)) File.Delete(path);
+    }
+});
+
+Run("LimitSettings_SupportsDoubleValues", () =>
+{
+    var path = Path.Combine(Path.GetTempPath(), "hangrui-limits-float-" + Guid.NewGuid().ToString("N") + ".json");
+    try
+    {
+        var service = new JsonLimitSettingsService(path);
+        service.Save(new MachineLimitSettings
+        {
+            MaxPressure = 25.5,
+            MaxY1Position = 500.25,
+            MaxXPosition = 1200.75,
+            MaxBendAngle = 179.5,
+            MaxAngleDeviation = 10.125
+        });
+
+        var raw = File.ReadAllText(path);
+        AssertTrue(raw.Contains("25.5", StringComparison.Ordinal), "JSON 应保留浮点小数");
+        AssertTrue(raw.Contains("10.125", StringComparison.Ordinal), "JSON 应保留三位小数");
+
+        var reloaded = new JsonLimitSettingsService(path);
+        AssertTrue(Math.Abs(reloaded.Settings.MaxPressure - 25.5) < 1e-9, "最大压力浮点值应无损重载");
+        AssertTrue(Math.Abs(reloaded.Settings.MaxY1Position - 500.25) < 1e-9, "Y1 最大位置浮点值应无损重载");
+        AssertTrue(Math.Abs(reloaded.Settings.MaxXPosition - 1200.75) < 1e-9, "X 最大位置浮点值应无损重载");
+        AssertTrue(Math.Abs(reloaded.Settings.MaxBendAngle - 179.5) < 1e-9, "最大弯曲角度浮点值应无损重载");
+        AssertTrue(Math.Abs(reloaded.Settings.MaxAngleDeviation - 10.125) < 1e-9, "最大角度偏差浮点值应无损重载");
+    }
+    finally
+    {
+        if (File.Exists(path)) File.Delete(path);
+    }
+});
+
+Run("LocalizationService_MessagePreservesArgs", () =>
+{
+    var path = Path.Combine(Path.GetTempPath(), "hangrui-ui-" + Guid.NewGuid().ToString("N") + ".json");
+    try
+    {
+        var service = new LocalizationService(path);
+        service.SetLanguage("en-US");
+
+        var translated = service.TranslateMessage("配方“推弯-Q235-1200-60”已新增并写入数据库。");
+        AssertTrue(translated.Contains("Recipe", StringComparison.Ordinal), "句子骨架应翻译");
+        AssertTrue(translated.Contains("推弯-Q235-1200-60", StringComparison.Ordinal), "配方名参数应原样保留");
+        AssertTrue(!translated.Contains("Push Bending-Q235", StringComparison.Ordinal), "参数不应被词汇表误译");
+
+        var userLog = service.TranslateMessage("用户 管理员 登录成功。");
+        AssertTrue(userLog.Contains("logged in", StringComparison.Ordinal), "登录日志应翻译");
+        AssertTrue(userLog.Contains("管理员", StringComparison.Ordinal), "用户名参数应原样保留");
+
+        AssertTrue(service.Translate("开始生产") == "Start Cycle", "开始生产按钮英文应为 Start Cycle");
+        AssertTrue(service.Translate("零件设置") == "Part Settings", "零件设置导航英文应为 Part Settings");
+        AssertTrue(service.Translate("零") == "Pt", "零件设置导航图标英文应为 Pt");
+    }
+    finally
+    {
+        if (File.Exists(path)) File.Delete(path);
+    }
 });
 
 Run("PasswordHasher_Verify", () =>

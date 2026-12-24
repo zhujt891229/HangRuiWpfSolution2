@@ -27,7 +27,7 @@
 
 - PLC 连接、断开、自动重连、周期采集、批量/分组读取与参数热更新
 - 点位资产库：全部点位 1309 点、29 个分组，当前运行加载 30 个折弯相关点位
-- 设备总览、弯管参数、配方管理、3D 折弯演示、手动控制
+- 设备总览、弯管参数、零件设置（配方管理）、3D 折弯演示、手动控制
 - 报警列表、报警中心（实时/历史查询、确认审计、清理历史）
 - 报警统计（时段 KPI、MTTR、MTBF、按代码/区域频次分布）
 - 整机工序状态模型：按 PLC 反馈推断上料至下料的当前阶段，记录节拍、完成数量与阶段历史
@@ -112,7 +112,7 @@ HangRuiWpfSolution2/
 | `BendCompensationService` / `IBendCompensationService` | 按 Δθ = atan((D2−D1)/L)、ΔL = R×Δθ 计算推弯角度补偿与额外推折长度 |
 | `TubePathCalculator` / `ITubePathCalculator` | 路径解算外观，委托给当前几何策略 |
 | `IBendGeometryStrategy` / `UShapeBendGeometryStrategy` | 可替换的折弯几何策略；当前实现为等长双工步 U 型弯 |
-| `JsonLimitSettingsService` | 限位参数读取 |
+| `JsonLimitSettingsService` | 限位参数读取与保存 |
 | `FaultReasonMapper` | 故障代码到中文故障原因的映射 |
 
 ### 3.3 `HangRuiBendApp.Infrastructure`
@@ -121,6 +121,7 @@ HangRuiWpfSolution2/
 |---|---|
 | `AuthService` / `IAuthService` | 登录认证、角色权限、用户新增/修改/启用停用/删除、`users.json` 持久化、账号保护规则 |
 | `FileOperationLogService` | 操作审计日志写入 `logs/operation.log` 并维护内存最近记录 |
+| `ITipsService` | 轻量提示服务接口；成功操作弹出自动消失的非阻塞 Tips（类似 SunnyUI ShowTips），WPF 实现见 `HangRuiBendApp/Services/TipsService.cs` |
 | `MockDeviceStatusService` | 顶部设备状态栏事件发布 |
 | `MockMachineService` / `MockTubeProgramService` | 无设备时的基础模拟服务 |
 | `UserAccount` / `UserRole` / `Permission` | 用户账户、角色与权限模型 |
@@ -138,7 +139,7 @@ HangRuiWpfSolution2/
 | 运行总览 | `MachineDashboardView` | `MachineDashboardViewModel` | 设备状态、关键参数概览 |
 | 生产流程 | `ProductionFlowView` | `ProductionFlowViewModel` | 上料至下料工序状态、节拍、激活信号、阶段历史与阶段耗时报表导出 |
 | 弯管参数 | `ProcessParametersView` | `ProcessParametersViewModel` | 管件参数、轨迹点、角度修正 |
-| 配方管理 | `RecipeManagementView` | `RecipeManagementViewModel` | 按关键字和弯曲模式查询配方列表；弹窗新增/编辑；删除确认；数据库分字段存储 |
+| 零件设置 | `RecipeManagementView` | `RecipeManagementViewModel` | 按关键字和弯曲模式查询配方列表；弹窗新增/编辑；删除确认；数据库分字段存储 |
 | 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
 | 手动控制 | `ManualControlView` | `ManualControlViewModel` | 点动、夹紧、回零、停止等手动指令 |
 | 报警列表 | `AlarmListView` | `AlarmListViewModel` | 当前与历史报警简表 |
@@ -258,8 +259,8 @@ PlcService 周期采集
 
 - 用户数据保存在本地 SQLite 数据库 `data/hangrui.db`；首次运行自动从旧 `users.json` 迁移
 - 未登录时点击“登录”按钮直接打开登录窗口；点击主界面其他按钮会先弹出登录提示再打开登录窗口；登录弹窗内部的“登录/取消”按钮不参与拦截；登录成功后顶部“登录”按钮自动置灰不可用，注销后恢复可用，并按角色刷新导航
-- 操作员：隐藏“系统设置”“配方管理”“用户管理”“日志管理”
-- 工程师：隐藏“系统设置”“用户管理”，保留“配方管理”“日志管理”
+- 操作员：隐藏“系统设置”“零件设置”“用户管理”“日志管理”
+- 工程师：隐藏“系统设置”“用户管理”，保留“零件设置”“日志管理”
 - 管理员：显示全部导航菜单
 - 首次启动自动生成默认账户：`operator` / `engineer` / `admin`，默认密码 `123456`
 - 角色：操作员、工程师、管理员
@@ -335,7 +336,7 @@ CompensationCalculatedAt / PayloadJson / UpdatedAt
 | 全部点位库 | `taglibrary/tags.all.json` | 1309 个点位 |
 | 点位分组 | `taglibrary/groups.json` | 29 个分组 |
 | 连接参数 | `taglibrary/connections.json` | PLC 连接配置，可在系统设置保存 |
-| 限位参数 | `limits.json` | 压力/行程/角度限位 |
+| 限位参数 | `limits.json` | 压力/Y1/X 位置/角度/角度偏差限位，可在系统设置“限位设置”中查看与修改，保存后立即生效 |
 | 本地数据库 | `data/hangrui.db` | SQLite 数据库，保存用户、配方、操作日志与结构版本 |
 | 数据库备份 | `data/backups/*.db.bak` | 启动每日备份与后续结构升级前备份 |
 | 数据库版本 | `SchemaVersion` 表 | 记录当前数据库结构版本，当前版本为 3 |

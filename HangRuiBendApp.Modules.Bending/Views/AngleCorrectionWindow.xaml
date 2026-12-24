@@ -38,7 +38,7 @@
                       Fill="Transparent" />
                 <TextBlock Canvas.Left="162" Canvas.Top="126"
                            Text="D1"
-                           FontSize="13"
+                           FontSize="{DynamicResource FontSize13}"
                            Foreground="#475569" />
 
                 <Path Data="M 80,215 L 260,215 M 80,215 L 92,209 M 80,215 L 92,221 M 260,215 L 248,209 M 260,215 L 248,221"
@@ -47,7 +47,7 @@
                       Fill="Transparent" />
                 <TextBlock Canvas.Left="162" Canvas.Top="191"
                            Text="D2"
-                           FontSize="13"
+                           FontSize="{DynamicResource FontSize13}"
                            Foreground="#475569" />
 
                 <Path Data="M 22,150 L 22,215 M 22,150 L 16,162 M 22,150 L 28,162 M 22,215 L 16,203 M 22,215 L 28,203"
@@ -56,7 +56,7 @@
                       Fill="Transparent" />
                 <TextBlock Canvas.Left="2" Canvas.Top="176"
                            Text="L"
-                           FontSize="13"
+                           FontSize="{DynamicResource FontSize13}"
                            Foreground="#475569" />
             </Canvas>
         </Border>
@@ -64,20 +64,20 @@
         <StackPanel Grid.Column="1" Margin="16,8,0,0">
             <TextBlock Text="Enter measured values"
                        Margin="0,0,0,10"
-                       FontSize="13"
+                       FontSize="{DynamicResource FontSize13}"
                        FontWeight="SemiBold"
                        Foreground="#334155" />
 
-            <TextBlock Text="D1" FontSize="12" Foreground="#64748B" />
+            <TextBlock Text="D1" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
             <TextBox Text="{Binding D1, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" Padding="4,3" />
 
-            <TextBlock Text="D2" FontSize="12" Foreground="#64748B" />
+            <TextBlock Text="D2" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
             <TextBox Text="{Binding D2, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" Padding="4,3" />
 
-            <TextBlock Text="Distance between" FontSize="12" Foreground="#64748B" />
+            <TextBlock Text="Distance between" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
             <TextBox Text="{Binding DistanceBetween, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" Padding="4,3" />
 
-            <TextBlock Text="Angle correction" FontSize="12" Foreground="#64748B" />
+            <TextBlock Text="Angle correction" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
             <TextBox Text="{Binding AngleCorrection, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" Padding="4,3" />
         </StackPanel>
 

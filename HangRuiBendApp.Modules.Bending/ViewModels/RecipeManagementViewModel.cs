@@ -20,6 +20,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     private readonly IAuthService _authService;
     private readonly IOperationLogService _operationLogService;
     private readonly IBendCompensationService _compensationService;
+    private readonly ITipsService _tipsService;
     private readonly List<BendRecipe> _allRecipes = new();
 
     private BendRecipe? _selectedRecipe;
@@ -34,16 +35,19 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     /// <param name="authService">认证服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
     /// <param name="compensationService">推弯补偿计算服务。</param>
+    /// <param name="tipsService">轻量提示服务。</param>
     public RecipeManagementViewModel(
         IRecipeService recipeService,
         IAuthService authService,
         IOperationLogService operationLogService,
-        IBendCompensationService compensationService)
+        IBendCompensationService compensationService,
+        ITipsService tipsService)
     {
         _recipeService = recipeService;
         _authService = authService;
         _operationLogService = operationLogService;
         _compensationService = compensationService;
+        _tipsService = tipsService;
 
         Recipes = new ObservableCollection<BendRecipe>();
         QueryCommand = new DelegateCommand(ApplyQuery);
@@ -183,6 +187,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         Refresh();
         SelectedRecipe = Recipes.FirstOrDefault(item => item.Id == recipe.Id);
         StatusMessage = $"配方“{recipe.Name}”已新增并写入数据库。";
+        _tipsService.ShowSuccess(StatusMessage);
         _operationLogService.Log("配方", StatusMessage);
     }
 
@@ -221,6 +226,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         Refresh();
         SelectedRecipe = Recipes.FirstOrDefault(item => item.Id == recipe.Id);
         StatusMessage = $"配方“{recipe.Name}”已修改并写入数据库。";
+        _tipsService.ShowSuccess(StatusMessage);
         _operationLogService.Log("配方", StatusMessage);
     }
 
@@ -246,6 +252,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         _recipeService.Delete(SelectedRecipe.Id);
         Refresh();
         StatusMessage = $"配方“{name}”已删除。";
+        _tipsService.ShowSuccess(StatusMessage);
         _operationLogService.Log("配方", StatusMessage);
     }
 

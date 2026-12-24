@@ -24,6 +24,11 @@ public interface ILocalizationService
     /// <returns>翻译后的文本；无匹配时返回原文。</returns>
     string Translate(string text);
 
+    /// <summary>翻译结构化消息：仅匹配模板并保留参数原值，不使用词汇表兜底。</summary>
+    /// <param name="text">中文消息文本。</param>
+    /// <returns>翻译后的消息；无匹配时返回原文。</returns>
+    string TranslateMessage(string text);
+
     /// <summary>索引器：供绑定或按键查询使用。</summary>
     /// <param name="key">中文源文本。</param>
     /// <returns>当前语言文本。</returns>

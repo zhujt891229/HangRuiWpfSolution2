@@ -10,6 +10,8 @@ public static class ResourceDictionaryManager
 {
     private const string DictionaryPrefix = "/Resources/Strings.";
     private static bool _hooked;
+    private static bool _fontSizeHooked;
+    private static ResourceDictionary? _fontSizeDictionary;
 
     /// <summary>
     /// 初始化资源字典语言，并订阅语言切换事件。
@@ -26,6 +28,50 @@ public static class ResourceDictionaryManager
 
         service.LanguageChanged += (_, _) => ApplyLanguage(service.CurrentLanguage);
         _hooked = true;
+    }
+
+    /// <summary>
+    /// 初始化最小字号，并订阅字号切换事件。
+    /// </summary>
+    /// <param name="service">最小字体服务。</param>
+    public static void Initialize(IFontSizeService service)
+    {
+        ApplyMinFontSize(service.MinFontSize);
+
+        if (_fontSizeHooked)
+        {
+            return;
+        }
+
+        service.FontSizeChanged += (_, _) => ApplyMinFontSize(service.MinFontSize);
+        _fontSizeHooked = true;
+    }
+
+    /// <summary>
+    /// 应用最小字号：把小于最小字号的档位统一抬升到最小字号，实时生效。
+    /// </summary>
+    /// <param name="minFontSize">当前最小字号（13 或 15）。</param>
+    public static void ApplyMinFontSize(int minFontSize)
+    {
+        if (Application.Current is null)
+        {
+            return;
+        }
+
+        var dictionaries = Application.Current.Resources.MergedDictionaries;
+        if (_fontSizeDictionary is not null)
+        {
+            dictionaries.Remove(_fontSizeDictionary);
+        }
+
+        var dictionary = new ResourceDictionary();
+        foreach (var baseSize in new[] { 11, 12, 13, 14 })
+        {
+            dictionary[$"FontSize{baseSize}"] = (double)Math.Max(baseSize, minFontSize);
+        }
+
+        _fontSizeDictionary = dictionary;
+        dictionaries.Insert(0, dictionary);
     }
 
     /// <summary>

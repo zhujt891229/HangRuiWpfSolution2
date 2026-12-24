@@ -27,6 +27,9 @@ public sealed class ReportCenterViewModel : BindableBase
     /// <summary>操作日志服务。</summary>
     private readonly IOperationLogService _operationLogService;
 
+    /// <summary>轻量提示服务。</summary>
+    private readonly ITipsService _tipsService;
+
     /// <summary>报表起始时间。</summary>
     private DateTime _from;
 
@@ -49,16 +52,19 @@ public sealed class ReportCenterViewModel : BindableBase
     /// <param name="authService">认证服务。</param>
     /// <param name="productionFlowService">工序状态服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
+    /// <param name="tipsService">轻量提示服务。</param>
     public ReportCenterViewModel(
         IReportService reportService,
         IAuthService authService,
         IProductionFlowService productionFlowService,
-        IOperationLogService operationLogService)
+        IOperationLogService operationLogService,
+        ITipsService tipsService)
     {
         _reportService = reportService;
         _authService = authService;
         _productionFlowService = productionFlowService;
         _operationLogService = operationLogService;
+        _tipsService = tipsService;
 
         _from = DateTime.Today;
         _to = DateTime.Now;
@@ -229,6 +235,7 @@ public sealed class ReportCenterViewModel : BindableBase
 
         var deleted = _reportService.CleanOldReports(ReportRetentionDays);
         StatusMessage = $"已清理 {deleted} 个超过 {ReportRetentionDays} 天的报表文件。";
+        _tipsService.ShowSuccess(StatusMessage);
         _operationLogService.Log("报表", StatusMessage);
     }
 
@@ -263,6 +270,7 @@ public sealed class ReportCenterViewModel : BindableBase
     {
         Results.Insert(0, result);
         StatusMessage = $"{title}：{result.Summary} 文件：{result.FilePath}";
+        _tipsService.ShowSuccess($"{title}导出成功，{result.RowCount} 行。");
         _operationLogService.Log("报表", $"{title}导出，{result.RowCount} 行。");
         RaiseCommands();
     }

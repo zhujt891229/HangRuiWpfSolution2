@@ -27,7 +27,7 @@
                     Text="{Binding Title}" />
                 <TextBlock
                     Margin="0,6,0,8"
-                    FontSize="12"
+                    FontSize="{DynamicResource FontSize12}"
                     Foreground="#DC2626"
                     Text="{Binding StatusMessage}"
                     TextWrapping="Wrap" />
@@ -61,7 +61,7 @@
                     PasswordChanged="PasswordBox_PasswordChanged" />
                 <TextBlock
                     Margin="0,0,0,8"
-                    FontSize="11"
+                    FontSize="{DynamicResource FontSize11}"
                     Foreground="#94A3B8"
                     Text="新增用户必填；编辑用户留空表示保持原密码。"
                     TextWrapping="Wrap" />

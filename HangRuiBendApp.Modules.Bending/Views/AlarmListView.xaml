@@ -51,7 +51,7 @@
                        Foreground="#0F172A" />
             <TextBlock Text="记录故障、急停与操作异常，支持确认和清理历史。"
                        Margin="0,6,0,16"
-                       FontSize="14"
+                       FontSize="{DynamicResource FontSize14}"
                        Foreground="#64748B" />
         </StackPanel>
 
@@ -59,7 +59,7 @@
             <DockPanel>
                 <StackPanel>
                     <TextBlock Text="{Binding CurrentAlarmText}" FontSize="15" Foreground="#991B1B" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding ActiveCountText}" Margin="0,6,0,0" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Text="{Binding ActiveCountText}" Margin="0,6,0,0" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="确认全部" Style="{StaticResource ActionButtonStyle}" Command="{Binding AcknowledgeAllCommand}" />
@@ -77,8 +77,8 @@
                       RowHeight="30">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="代码" Binding="{Binding Code}" Width="90" />
-                    <DataGridTextColumn Header="等级" Binding="{Binding Level}" Width="90" />
-                    <DataGridTextColumn Header="报警内容" Binding="{Binding Message}" Width="*" />
+                    <DataGridTextColumn Header="等级" Binding="{Binding Level}" Width="90" CellStyle="{StaticResource TranslateCellStyle}" />
+                    <DataGridTextColumn Header="报警内容" Binding="{Binding Message}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
                     <DataGridCheckBoxColumn Header="活动中" Binding="{Binding IsActive}" Width="80" />
                     <DataGridTextColumn Header="发生时间" Binding="{Binding OccurredAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="170" />
                     <DataGridTextColumn Header="清除时间" Binding="{Binding ClearedAt, StringFormat={}{0:HH:mm:ss}}" Width="100" />

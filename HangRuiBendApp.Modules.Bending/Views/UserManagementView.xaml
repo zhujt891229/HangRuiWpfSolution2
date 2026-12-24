@@ -17,7 +17,7 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="{DynamicResource UserManagementTitle}" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
-            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" TextWrapping="Wrap" />
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
@@ -44,7 +44,7 @@
                     <DataGridTextColumn Header="{DynamicResource LoginNameHeader}" Binding="{Binding UserName}" Width="180" />
                     <DataGridTextColumn Header="{DynamicResource DisplayNameHeader}" Binding="{Binding DisplayName}" Width="220" />
                     <DataGridTextColumn Header="{DynamicResource RoleHeader}" Binding="{Binding Role}" Width="160" />
-                    <DataGridTextColumn Header="{DynamicResource StatusHeader}" Binding="{Binding StatusText}" Width="100" />
+                    <DataGridTextColumn Header="{DynamicResource StatusHeader}" Binding="{Binding StatusText}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

@@ -1,5 +1,6 @@
 using HangRuiBendApp.Core.Models;
 using HangRuiBendApp.Core.Services;
+using HangRuiBendApp.Localization;
 using Prism.Commands;
 using Prism.Mvvm;
 
@@ -412,7 +413,8 @@ public sealed class RecipeEditViewModel : BindableBase
         }
 
         _suppressNameChanged = true;
-        Name = $"{BendMode}-{Material}-{TotalLength:F0}-{BendRadius:F0}";
+        var modePrefix = LocalizationManager.Translate(BendMode);
+        Name = $"{modePrefix}-{Material}-{TotalLength:F0}-{BendRadius:F0}";
         _suppressNameChanged = false;
     }
 

@@ -1,25 +1,26 @@
-<Window x:Class="HangRuiBendApp.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:regions="clr-namespace:Prism.Navigation.Regions;assembly=Prism.Wpf"
-        xmlns:infra="clr-namespace:HangRuiBendApp.Infrastructure;assembly=HangRuiBendApp.Infrastructure"
-        xmlns:loc="clr-namespace:HangRuiBendApp.Localization;assembly=HangRuiBendApp.Localization"
-        mc:Ignorable="d"
-        Title="{DynamicResource AppTitle}"
-        Height="720"
-        Width="1200"
-        MinWidth="1024"
-        MinHeight="640"
-        WindowStartupLocation="CenterScreen"
-        Background="#F4F6FA">
+<Window
+    x:Class="HangRuiBendApp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:infra="clr-namespace:HangRuiBendApp.Infrastructure;assembly=HangRuiBendApp.Infrastructure"
+    xmlns:loc="clr-namespace:HangRuiBendApp.Localization;assembly=HangRuiBendApp.Localization"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:regions="clr-namespace:Prism.Navigation.Regions;assembly=Prism.Wpf"
+    Title="{DynamicResource AppTitle}"
+    Width="1200"
+    Height="720"
+    MinWidth="1024"
+    MinHeight="640"
+    Background="#F4F6FA"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
         <Style x:Key="StripLabelStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#334155" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
@@ -48,7 +49,7 @@
             <Setter Property="Foreground" Value="#334155" />
             <Setter Property="BorderBrush" Value="#CBD5E1" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
             <Setter Property="Padding" Value="8,3" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
@@ -57,7 +58,7 @@
             <Setter Property="Background" Value="#DC2626" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
             <Setter Property="Padding" Value="10,3" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
@@ -70,60 +71,67 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0"
-                Background="White"
-                BorderBrush="#E2E8F0"
-                BorderThickness="0,0,0,1"
-                Padding="16,10">
+        <Border
+            Grid.Row="0"
+            Padding="16,10"
+            Background="White"
+            BorderBrush="#E2E8F0"
+            BorderThickness="0,0,0,1">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="220" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0"
-                        VerticalAlignment="Center"
-                        Background="{Binding StatusBackground}"
-                        BorderBrush="{Binding StatusBorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="10,8">
+                <Border
+                    Grid.Column="0"
+                    Padding="10,8"
+                    VerticalAlignment="Center"
+                    Background="{Binding StatusBackground}"
+                    BorderBrush="{Binding StatusBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
                     <DockPanel>
-                        <Border Width="26"
-                                Height="26"
-                                Background="{Binding StatusIndicatorBrush}"
-                                CornerRadius="13"
-                                Margin="0,0,10,0"
-                                VerticalAlignment="Center">
-                            <TextBlock Text="{Binding StatusIcon}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontSize="13"
-                                       FontWeight="Bold"
-                                       Foreground="White" />
+                        <Border
+                            Width="26"
+                            Height="26"
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            Background="{Binding StatusIndicatorBrush}"
+                            CornerRadius="13">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="{DynamicResource FontSize13}"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="{Binding StatusIcon}" />
                         </Border>
 
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding StatusTitle}"
-                                       FontSize="15"
-                                       FontWeight="SemiBold"
-                                       Foreground="{Binding StatusForeground}" />
-                            <TextBlock Text="{Binding StatusMessage}"
-                                       Margin="0,3,0,0"
-                                       FontSize="11"
-                                       Foreground="{Binding StatusForeground}"
-                                       TextWrapping="Wrap" />
+                            <TextBlock
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{Binding StatusForeground}"
+                                Text="{Binding StatusTitle}" />
+                            <TextBlock
+                                Margin="0,3,0,0"
+                                FontSize="{DynamicResource FontSize11}"
+                                Foreground="{Binding StatusForeground}"
+                                Text="{Binding StatusMessage}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </Border>
 
-                <Border Grid.Column="1"
-                        Margin="16,0,0,0"
-                        Background="#F8FAFC"
-                        BorderBrush="#E2E8F0"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="10,8">
+                <Border
+                    Grid.Column="1"
+                    Margin="16,0,0,0"
+                    Padding="10,8"
+                    Background="#F8FAFC"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1"
+                    CornerRadius="6">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="4*" MinWidth="430" />
@@ -131,77 +139,116 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource BendModeLabel}" Style="{StaticResource StripLabelStyle}" />
-                            <ComboBox x:Name="BendModeComboBox"
-                                      Width="72"
-                                      Height="24"
-                                      Margin="4,0,0,0"
-                                      VerticalAlignment="Center"
-                                      VerticalContentAlignment="Center"
-                                      FontSize="12"
-                                      ItemsSource="{Binding BendModes}"
-                                      SelectedItem="{Binding SelectedBendMode, Mode=TwoWay}"
-                                      SelectionChanged="BendModeComboBox_SelectionChanged">
+                        <StackPanel
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource StripLabelStyle}" Text="{DynamicResource BendModeLabel}" />
+                            <ComboBox
+                                x:Name="BendModeComboBox"
+                                Width="72"
+                                Height="24"
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                FontSize="{DynamicResource FontSize13}"
+                                ItemsSource="{Binding BendModes}"
+                                SelectedItem="{Binding SelectedBendMode, Mode=TwoWay}"
+                                SelectionChanged="BendModeComboBox_SelectionChanged">
                                 <ComboBox.ItemContainerStyle>
                                     <Style TargetType="ComboBoxItem">
-                                        <EventSetter Event="PreviewMouseLeftButtonUp"
-                                                     Handler="BendModeComboBoxItem_PreviewMouseLeftButtonUp" />
+                                        <EventSetter Event="PreviewMouseLeftButtonUp" Handler="BendModeComboBoxItem_PreviewMouseLeftButtonUp" />
                                     </Style>
                                 </ComboBox.ItemContainerStyle>
                             </ComboBox>
-                            <Border Style="{StaticResource StripGrayBoxStyle}" Width="66" Margin="6,0,6,0">
-                                <TextBlock Text="{Binding MoldRadiusText}"
-                                           Foreground="#1F2937"
-                                           FontSize="12"
-                                           HorizontalAlignment="Center" />
+                            <Border
+                                Width="66"
+                                Margin="6,0,6,0"
+                                Style="{StaticResource StripGrayBoxStyle}">
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    FontSize="{DynamicResource FontSize13}"
+                                    Foreground="#1F2937"
+                                    Text="{Binding MoldRadiusText}" />
                             </Border>
 
-                            <TextBlock Text="{DynamicResource TotalQtyLabel}" Style="{StaticResource StripLabelStyle}" />
-                            <TextBox Width="48"
-                                     Height="24"
-                                     Margin="4,0,0,0"
-                                     Padding="4,0"
-                                     VerticalAlignment="Center"
-                                     VerticalContentAlignment="Center"
-                                     FontSize="12"
-                                     Foreground="#1F2937"
-                                     Background="White"
-                                     BorderBrush="#CBD5E1"
-                                     BorderThickness="1"
-                                     MaxLength="6"
-                                     Text="{Binding TotalQuantityInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <Border Style="{StaticResource StripGrayBoxStyle}" Width="60" Margin="4,0,0,0">
-                                <TextBlock Text="{Binding TotalQuantityText}"
-                                           Foreground="#1F2937"
-                                           FontSize="12"
-                                           HorizontalAlignment="Center" />
+                            <TextBlock Style="{StaticResource StripLabelStyle}" Text="{DynamicResource TotalQtyLabel}" />
+                            <TextBox
+                                Width="48"
+                                Height="24"
+                                Margin="4,0,0,0"
+                                Padding="4,0"
+                                VerticalAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Background="White"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                FontSize="{DynamicResource FontSize13}"
+                                Foreground="#1F2937"
+                                MaxLength="6"
+                                Text="{Binding TotalQuantityInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <Border
+                                Width="60"
+                                Margin="4,0,0,0"
+                                Style="{StaticResource StripGrayBoxStyle}">
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    FontSize="{DynamicResource FontSize13}"
+                                    Foreground="#1F2937"
+                                    Text="{Binding TotalQuantityText}" />
                             </Border>
 
-                            <Button Content="{DynamicResource StartCycleButton}" Style="{StaticResource RedButtonStyle}" Margin="4,0,0,0" />
+                            <Button
+                                Margin="4,0,0,0"
+                                Content="{DynamicResource StartCycleButton}"
+                                Style="{StaticResource RedButtonStyle}" />
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">
-                            <Button Content="{DynamicResource LoginButton}" Style="{StaticResource StripButtonStyle}" Margin="8,0,0,0" Command="{Binding LoginCommand}" />
-                            <Button Content="{DynamicResource LogoutButton}" Style="{StaticResource StripButtonStyle}" Margin="4,0,0,0" Command="{Binding LogoutCommand}" />
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="12,0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <Button
+                                Margin="8,0,0,0"
+                                Command="{Binding LoginCommand}"
+                                Content="{DynamicResource LoginButton}"
+                                Style="{StaticResource StripButtonStyle}" />
+                            <Button
+                                Margin="4,0,0,0"
+                                Command="{Binding LogoutCommand}"
+                                Content="{DynamicResource LogoutButton}"
+                                Style="{StaticResource StripButtonStyle}" />
 
                             <DockPanel Margin="10,0,0,0">
-                                <TextBlock Text="{DynamicResource CurrentUserLabel}" MinWidth="60" Style="{StaticResource StripLabelStyle}" />
-                                <Border Style="{StaticResource StripWhiteBoxStyle}" MinWidth="50" Height="19"
-                                        loc:LocalizationManager.SkipTranslation="True">
-                                    <TextBlock Text="{Binding CurrentUserName}" Foreground="#1F2937" FontSize="12" />
+                                <TextBlock
+                                    MinWidth="60"
+                                    Style="{StaticResource StripLabelStyle}"
+                                    Text="{DynamicResource CurrentUserLabel}" />
+                                <Border
+                                    Height="25"
+                                    MinWidth="50"
+                                    loc:LocalizationManager.SkipTranslation="True"
+                                    Style="{StaticResource StripWhiteBoxStyle}">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="{DynamicResource FontSize13}"
+                                        Foreground="#1F2937"
+                                        Text="{Binding CurrentUserName}" />
                                 </Border>
                             </DockPanel>
                         </StackPanel>
 
-                        <Button Grid.Column="2" Content="{DynamicResource F5StopButton}"
-                                Style="{StaticResource RedButtonStyle}"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                FontSize="14"
-                                FontWeight="SemiBold"
-                                Padding="16,6"
-                                Margin="12,0,0,0" />
+                        <Button
+                            Grid.Column="2"
+                            Margin="12,0,0,0"
+                            Padding="16,6"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Content="{DynamicResource F5StopButton}"
+                            FontSize="{DynamicResource FontSize14}"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource RedButtonStyle}" />
                     </Grid>
                 </Border>
             </Grid>
@@ -213,10 +260,11 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0"
-                    Background="White"
-                    BorderBrush="#E2E8F0"
-                    BorderThickness="0,0,1,0">
+            <Border
+                Grid.Column="0"
+                Background="White"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,0,1,0">
                 <ContentControl regions:RegionManager.RegionName="{x:Static infra:RegionNames.Navigation}" />
             </Border>
 
@@ -226,95 +274,109 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0"
-                        Background="White"
-                        BorderBrush="#E2E8F0"
-                        BorderThickness="0,0,0,1"
-                        Padding="12,8">
+                <Border
+                    Grid.Row="0"
+                    Padding="12,8"
+                    Background="White"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="0,0,0,1">
                     <ContentControl regions:RegionManager.RegionName="{x:Static infra:RegionNames.NavigationBar}" />
                 </Border>
 
-                <ContentControl Grid.Row="1"
-                                Margin="20"
-                                regions:RegionManager.RegionName="{x:Static infra:RegionNames.Content}" />
+                <ContentControl
+                    Grid.Row="1"
+                    Margin="20"
+                    regions:RegionManager.RegionName="{x:Static infra:RegionNames.Content}" />
             </Grid>
         </Grid>
 
-        <Border Grid.Row="2"
-                Background="White"
-                BorderBrush="#E2E8F0"
-                BorderThickness="0,1,0,0"
-                Padding="24,10">
+        <Border
+            Grid.Row="2"
+            Padding="24,10"
+            Background="White"
+            BorderBrush="#E2E8F0"
+            BorderThickness="0,1,0,0">
             <DockPanel>
-                <TextBlock Text="{DynamicResource ReadyStatusText}"
-                           FontSize="12"
-                           Foreground="#64748B" />
-                <TextBlock DockPanel.Dock="Right"
-                           Text="Prism + DryIoc"
-                           FontSize="12"
-                           Foreground="#94A3B8"
-                           Margin="18,0,0,0" />
-                <TextBlock x:Name="ClockTextBlock"
-                           DockPanel.Dock="Right"
-                           Text="----/--/-- --:--:--"
-                           FontSize="12"
-                           Foreground="#64748B"
-                           Margin="18,0,0,0" />
+                <TextBlock
+                    FontSize="{DynamicResource FontSize12}"
+                    Foreground="#64748B"
+                    Text="{DynamicResource ReadyStatusText}" />
+                <TextBlock
+                    Margin="18,0,0,0"
+                    DockPanel.Dock="Right"
+                    FontSize="{DynamicResource FontSize12}"
+                    Foreground="#94A3B8"
+                    Text="Prism + DryIoc" />
+                <TextBlock
+                    x:Name="ClockTextBlock"
+                    Margin="18,0,0,0"
+                    DockPanel.Dock="Right"
+                    FontSize="{DynamicResource FontSize12}"
+                    Foreground="#64748B"
+                    Text="----/--/-- --:--:--" />
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="0"
-                Grid.RowSpan="3"
-                Panel.ZIndex="100"
-                Width="380"
-                Margin="0,86,24,0"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Top"
-                Background="{Binding AlarmNoticeBackground}"
-                BorderBrush="{Binding AlarmNoticeBorder}"
-                BorderThickness="1"
-                CornerRadius="10"
-                Padding="14"
-                Visibility="{Binding IsAlarmNoticeVisible, Converter={StaticResource BoolToVisibility}}">
+        <Border
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            Width="380"
+            Margin="0,86,24,0"
+            Padding="14"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Panel.ZIndex="100"
+            Background="{Binding AlarmNoticeBackground}"
+            BorderBrush="{Binding AlarmNoticeBorder}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Visibility="{Binding IsAlarmNoticeVisible, Converter={StaticResource BoolToVisibility}}">
             <StackPanel>
                 <DockPanel>
-                    <Border Width="28"
-                            Height="28"
-                            CornerRadius="14"
-                            Background="{Binding AlarmNoticeBorder}"
-                            Margin="0,0,10,0"
-                            DockPanel.Dock="Left">
-                        <TextBlock Text="{Binding AlarmNoticeBadge}"
-                                   Foreground="White"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
+                    <Border
+                        Width="28"
+                        Height="28"
+                        Margin="0,0,10,0"
+                        Background="{Binding AlarmNoticeBorder}"
+                        CornerRadius="14"
+                        DockPanel.Dock="Left">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontWeight="Bold"
+                            Foreground="White"
+                            Text="{Binding AlarmNoticeBadge}" />
                     </Border>
                     <StackPanel>
-                        <TextBlock Text="{Binding AlarmNoticeTitle}"
-                                   FontSize="15"
-                                   FontWeight="SemiBold"
-                                   Foreground="{Binding AlarmNoticeForeground}" />
-                        <TextBlock Text="{Binding AlarmNoticeTime}"
-                                   FontSize="11"
-                                   Foreground="{Binding AlarmNoticeForeground}"
-                                   Opacity="0.8" />
+                        <TextBlock
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{Binding AlarmNoticeForeground}"
+                            Text="{Binding AlarmNoticeTitle}" />
+                        <TextBlock
+                            FontSize="{DynamicResource FontSize11}"
+                            Foreground="{Binding AlarmNoticeForeground}"
+                            Opacity="0.8"
+                            Text="{Binding AlarmNoticeTime}" />
                     </StackPanel>
                 </DockPanel>
 
-                <TextBlock Text="{Binding AlarmNoticeMessage}"
-                           Margin="0,10,0,12"
-                           Foreground="{Binding AlarmNoticeForeground}"
-                           TextWrapping="Wrap" />
+                <TextBlock
+                    Margin="0,10,0,12"
+                    Foreground="{Binding AlarmNoticeForeground}"
+                    Text="{Binding AlarmNoticeMessage}"
+                    TextWrapping="Wrap" />
 
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="确认报警"
-                            Width="86"
-                            Margin="0,0,8,0"
-                            Command="{Binding AcknowledgeAlarmNoticeCommand}" />
-                    <Button Content="关闭"
-                            Width="70"
-                            Command="{Binding DismissAlarmNoticeCommand}" />
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button
+                        Width="86"
+                        Margin="0,0,8,0"
+                        Command="{Binding AcknowledgeAlarmNoticeCommand}"
+                        Content="确认报警" />
+                    <Button
+                        Width="70"
+                        Command="{Binding DismissAlarmNoticeCommand}"
+                        Content="关闭" />
                 </StackPanel>
             </StackPanel>
         </Border>

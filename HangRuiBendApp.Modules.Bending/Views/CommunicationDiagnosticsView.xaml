@@ -52,7 +52,7 @@
                        Foreground="#0F172A" />
             <TextBlock Text="连接 S7-1500 后逐点核对地址、数据类型、原始值与工程值。"
                        Margin="0,6,0,16"
-                       FontSize="14"
+                       FontSize="{DynamicResource FontSize14}"
                        Foreground="#64748B" />
         </StackPanel>
 
@@ -70,7 +70,7 @@
                                Foreground="#0F172A" />
                     <TextBlock Text="{Binding ConnectionText}"
                                Margin="0,6,0,0"
-                               FontSize="12"
+                               FontSize="{DynamicResource FontSize12}"
                                Foreground="#64748B" />
                 </StackPanel>
 
@@ -108,7 +108,7 @@
         </Border>
 
         <Border Grid.Row="3" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="12,8" Margin="0,12,0,0">
-            <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#64748B" />
+            <TextBlock Text="{Binding StatusMessage}" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
         </Border>
     </Grid>
 </UserControl>

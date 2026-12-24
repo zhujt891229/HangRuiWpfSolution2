@@ -18,7 +18,7 @@
             <Setter Property="Margin" Value="0,0,10,0" />
         </Style>
         <Style x:Key="KpiLabelStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize12}" />
             <Setter Property="Foreground" Value="#64748B" />
         </Style>
         <Style x:Key="KpiValueStyle" TargetType="TextBlock">
@@ -43,7 +43,7 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="报警统计" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
-            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" TextWrapping="Wrap" />
         </StackPanel>
 
         <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,12">
@@ -87,7 +87,7 @@
                     <Button Content="刷新统计" Width="90" Height="30" Command="{Binding RefreshCommand}" />
                 </StackPanel>
                 <TextBlock Margin="0,8,0,0"
-                           FontSize="12"
+                           FontSize="{DynamicResource FontSize12}"
                            Foreground="#94A3B8"
                            Text="MTTR 为已恢复报警的平均恢复时长；MTBF 为时段内相邻故障级报警的平均间隔（近似值，至少需要 2 次故障级报警）。" />
             </StackPanel>
@@ -113,7 +113,7 @@
                               HeadersVisibility="Column">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="代码" Binding="{Binding Label}" Width="90" />
-                            <DataGridTextColumn Header="报警内容" Binding="{Binding Description}" Width="*" />
+                            <DataGridTextColumn Header="报警内容" Binding="{Binding Description}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
                             <DataGridTextColumn Header="次数" Binding="{Binding Count}" Width="60" />
                             <DataGridTemplateColumn Header="占比" Width="128">
                                 <DataGridTemplateColumn.CellTemplate>

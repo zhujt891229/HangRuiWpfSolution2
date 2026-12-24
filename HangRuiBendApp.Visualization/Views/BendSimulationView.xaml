@@ -19,7 +19,7 @@
         <media3d:DiffuseMaterial x:Key="TubeMaterial" Brush="#F97316" />
 
         <Style x:Key="PanelButtonStyle" TargetType="Button">
-            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
             <Setter Property="Padding" Value="10,7" />
             <Setter Property="Margin" Value="4" />
             <Setter Property="Background" Value="#F1F5F9" />
@@ -46,7 +46,7 @@
                 <TextBlock DockPanel.Dock="Right"
                            Text="{Binding ModeText, StringFormat=模式：{0}}"
                            Foreground="#CBD5E1"
-                           FontSize="14" />
+                           FontSize="{DynamicResource FontSize14}" />
             </DockPanel>
         </Border>
 
@@ -144,12 +144,12 @@
                                   SelectedItem="{Binding SelectedRecipe}"
                                   DisplayMemberPath="Name"
                                   Margin="0,8,0,12"
-                                  FontSize="14" />
+                                  FontSize="{DynamicResource FontSize14}" />
 
                         <TextBlock Text="数据来源" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
-                            <RadioButton Content="演示" IsChecked="{Binding IsDemoMode}" Margin="0,0,16,0" FontSize="14" />
-                            <RadioButton Content="实时" IsChecked="{Binding UseLiveData}" FontSize="14" />
+                            <RadioButton Content="演示" IsChecked="{Binding IsDemoMode}" Margin="0,0,16,0" FontSize="{DynamicResource FontSize14}" />
+                            <RadioButton Content="实时" IsChecked="{Binding UseLiveData}" FontSize="{DynamicResource FontSize14}" />
                         </StackPanel>
 
                         <TextBlock Text="成形流程进度" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
@@ -159,7 +159,7 @@
                                 Margin="0,8,0,4" />
                         <TextBlock Text="{Binding Progress, StringFormat={}{0:P0}}"
                                    HorizontalAlignment="Right"
-                                   FontSize="14"
+                                   FontSize="{DynamicResource FontSize14}"
                                    Foreground="#64748B" />
 
                         <WrapPanel Margin="0,12,0,0">
@@ -169,15 +169,15 @@
                             <Button Content="复位视角" Style="{StaticResource PanelButtonStyle}" Click="ResetView_Click" />
                         </WrapPanel>
 
-                        <CheckBox Content="显示机床" IsChecked="{Binding ShowMachine}" Margin="0,14,0,0" FontSize="14" />
+                        <CheckBox Content="显示机床" IsChecked="{Binding ShowMachine}" Margin="0,14,0,0" FontSize="{DynamicResource FontSize14}" />
 
                         <Border Background="#E0E7FF" CornerRadius="6" Padding="12" Margin="0,16,0,0">
                             <StackPanel>
-                                <TextBlock Text="实时状态" FontSize="14" Foreground="#3730A3" />
-                                <TextBlock Text="{Binding Snapshot.State, StringFormat=状态：{0}}" Margin="0,6,0,0" FontSize="14" Foreground="#4338CA" />
-                                <TextBlock Text="{Binding Snapshot.XPosition, StringFormat=X轴：{0:F1} mm}" Margin="0,4,0,0" FontSize="14" Foreground="#4338CA" />
-                                <TextBlock Text="{Binding Snapshot.Y1Position, StringFormat=滑块：{0:F1} mm}" Margin="0,4,0,0" FontSize="14" Foreground="#4338CA" />
-                                <TextBlock Text="{Binding Snapshot.CurrentAngle, StringFormat=角度：{0:F1}°}" Margin="0,4,0,0" FontSize="14" Foreground="#4338CA" />
+                                <TextBlock Text="实时状态" FontSize="{DynamicResource FontSize14}" Foreground="#3730A3" />
+                                <TextBlock Text="{Binding Snapshot.State, StringFormat=状态：{0}}" Margin="0,6,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.XPosition, StringFormat=X轴：{0:F1} mm}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.Y1Position, StringFormat=滑块：{0:F1} mm}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.CurrentAngle, StringFormat=角度：{0:F1}°}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -190,7 +190,7 @@
                 BorderBrush="#CBD5E1"
                 BorderThickness="0,1,0,0"
                 Padding="12,10">
-            <TextBlock Text="{Binding StatusMessage}" FontSize="14" Foreground="#475569" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StatusMessage}" FontSize="{DynamicResource FontSize14}" Foreground="#475569" TextWrapping="Wrap" />
         </Border>
     </Grid>
 </UserControl>

@@ -57,6 +57,46 @@ public static class LocalizationManager
     public static bool GetSkipTranslation(DependencyObject element) =>
         (bool)element.GetValue(SkipTranslationProperty);
 
+    /// <summary>
+    /// 单元格翻译开关附加属性：DataGridCell 默认跳过翻译，
+    /// 仅当单元格通过 CellStyle 显式标记为 True 时，才对受控词表内容进行翻译。
+    /// </summary>
+    public static readonly DependencyProperty TranslateCellProperty =
+        DependencyProperty.RegisterAttached("TranslateCell",
+            typeof(bool), typeof(LocalizationManager), new PropertyMetadata(false));
+
+    /// <summary>设置单元格是否参与翻译。</summary>
+    /// <param name="element">单元格元素。</param>
+    /// <param name="value">是否翻译。</param>
+    public static void SetTranslateCell(DependencyObject element, bool value) =>
+        element.SetValue(TranslateCellProperty, value);
+
+    /// <summary>获取单元格是否参与翻译。</summary>
+    /// <param name="element">单元格元素。</param>
+    /// <returns>翻译返回 true。</returns>
+    public static bool GetTranslateCell(DependencyObject element) =>
+        (bool)element.GetValue(TranslateCellProperty);
+
+    /// <summary>
+    /// 消息单元格附加属性：用于日志正文、报警描述等结构化消息列。
+    /// 仅翻译句子模板并保留参数原值，不使用词汇表兜底。
+    /// </summary>
+    public static readonly DependencyProperty TranslateMessageCellProperty =
+        DependencyProperty.RegisterAttached("TranslateMessageCell",
+            typeof(bool), typeof(LocalizationManager), new PropertyMetadata(false));
+
+    /// <summary>设置单元格是否按消息模板模式翻译。</summary>
+    /// <param name="element">单元格元素。</param>
+    /// <param name="value">是否按消息模式翻译。</param>
+    public static void SetTranslateMessageCell(DependencyObject element, bool value) =>
+        element.SetValue(TranslateMessageCellProperty, value);
+
+    /// <summary>获取单元格是否按消息模板模式翻译。</summary>
+    /// <param name="element">单元格元素。</param>
+    /// <returns>消息模式返回 true。</returns>
+    public static bool GetTranslateMessageCell(DependencyObject element) =>
+        (bool)element.GetValue(TranslateMessageCellProperty);
+
     /// <summary>初始化本地化管理器并应用当前语言。</summary>
     /// <param name="service">本地化服务。</param>
     public static void Initialize(ILocalizationService service)
@@ -196,7 +236,12 @@ public static class LocalizationManager
         switch (element)
         {
             case TextBlock textBlock:
-                Track(textBlock, TextBlock.TextProperty, typeof(TextBlock), textBlock.Text);
+                Track(
+                    textBlock,
+                    TextBlock.TextProperty,
+                    typeof(TextBlock),
+                    textBlock.Text,
+                    HasMessageModeAncestor(textBlock));
                 break;
             case Window window:
                 Track(window, Window.TitleProperty, typeof(Window), window.Title);
@@ -256,8 +301,28 @@ public static class LocalizationManager
                 return true;
             }
 
-            // DataGrid 单元格内容来自数据库，保持原值；表头由 DataGridColumn 单独注册，不受影响。
-            if (current is DataGridCell)
+            // DataGrid 单元格默认保持原值（业务数据不翻译）；
+            // 仅显式标记 TranslateCell / TranslateMessageCell 的列参与翻译。表头由 DataGridColumn 单独注册。
+            if (current is DataGridCell
+                && !GetTranslateCell(current)
+                && !GetTranslateMessageCell(current))
+            {
+                return true;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return false;
+    }
+
+    /// <summary>检查元素自身或祖先是否标记为消息模板模式。</summary>
+    private static bool HasMessageModeAncestor(DependencyObject element)
+    {
+        DependencyObject? current = element;
+        while (current is not null)
+        {
+            if (GetTranslateMessageCell(current))
             {
                 return true;
             }
@@ -354,7 +419,12 @@ public static class LocalizationManager
     /// <param name="property">依赖属性。</param>
     /// <param name="ownerType">属性所属类型。</param>
     /// <param name="initialValue">初始文本。</param>
-    private static void Track(DependencyObject target, DependencyProperty property, Type ownerType, string? initialValue)
+    private static void Track(
+        DependencyObject target,
+        DependencyProperty property,
+        Type ownerType,
+        string? initialValue,
+        bool useMessageMode = false)
     {
         var states = StateTable.GetOrCreateValue(target);
         if (states.ContainsKey(property))
@@ -368,7 +438,7 @@ public static class LocalizationManager
             return;
         }
 
-        var state = new PropertyState(target, property, descriptor, initialValue);
+        var state = new PropertyState(target, property, descriptor, initialValue, useMessageMode);
         states[property] = state;
         _states.Add(new WeakReference<PropertyState>(state));
 
@@ -418,7 +488,9 @@ public static class LocalizationManager
             return;
         }
 
-        var translated = _service.Translate(source);
+        var translated = state.UseMessageMode
+            ? _service.TranslateMessage(source)
+            : _service.Translate(source);
         if (string.Equals(translated, source, StringComparison.Ordinal))
         {
             return;
@@ -534,12 +606,14 @@ public static class LocalizationManager
             DependencyObject target,
             DependencyProperty property,
             DependencyPropertyDescriptor descriptor,
-            string? initialValue)
+            string? initialValue,
+            bool useMessageMode = false)
         {
             Target = new WeakReference<DependencyObject>(target);
             Property = property;
             Descriptor = descriptor;
             OriginalValue = initialValue;
+            UseMessageMode = useMessageMode;
         }
 
         /// <summary>目标对象弱引用。</summary>
@@ -550,6 +624,9 @@ public static class LocalizationManager
 
         /// <summary>属性描述器。</summary>
         public DependencyPropertyDescriptor Descriptor { get; }
+
+        /// <summary>是否按结构化消息模板模式翻译（参数保真，不走词汇表兜底）。</summary>
+        public bool UseMessageMode { get; }
 
         /// <summary>最近一次的中文源文本。</summary>
         public string? OriginalValue { get; set; }

@@ -18,37 +18,37 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="报警中心" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
-            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" />
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" />
         </StackPanel>
 
         <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,12">
             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="活动报警" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Text="活动报警" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                     <TextBlock Text="{Binding Statistics.ActiveCount}" FontSize="24" FontWeight="SemiBold" Foreground="#DC2626" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="未确认" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Text="未确认" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                     <TextBlock Text="{Binding Statistics.UnacknowledgedCount}" FontSize="24" FontWeight="SemiBold" Foreground="#D97706" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="故障级" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Text="故障级" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                     <TextBlock Text="{Binding Statistics.FaultCount}" FontSize="24" FontWeight="SemiBold" Foreground="#B91C1C" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="警告级" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Text="警告级" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                     <TextBlock Text="{Binding Statistics.WarningCount}" FontSize="24" FontWeight="SemiBold" Foreground="#CA8A04" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14">
                 <StackPanel>
-                    <TextBlock Text="历史总数" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Text="历史总数" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                     <TextBlock Text="{Binding Statistics.TotalCount}" FontSize="24" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
@@ -76,9 +76,9 @@
                       AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="30">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="代码" Binding="{Binding Code}" Width="95" />
-                    <DataGridTextColumn Header="级别" Binding="{Binding Level}" Width="80" />
-                    <DataGridTextColumn Header="报警内容" Binding="{Binding Message}" Width="*" />
-                    <DataGridTextColumn Header="区域" Binding="{Binding Area}" Width="100" />
+                    <DataGridTextColumn Header="级别" Binding="{Binding Level}" Width="80" CellStyle="{StaticResource TranslateCellStyle}" />
+                    <DataGridTextColumn Header="报警内容" Binding="{Binding Message}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
+                    <DataGridTextColumn Header="区域" Binding="{Binding Area}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />
                     <DataGridCheckBoxColumn Header="活动中" Binding="{Binding IsActive}" Width="70" />
                     <DataGridTextColumn Header="发生时间" Binding="{Binding OccurredAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
                     <DataGridTextColumn Header="确认时间" Binding="{Binding AcknowledgedAt, StringFormat={}{0:HH:mm:ss}}" Width="90" />

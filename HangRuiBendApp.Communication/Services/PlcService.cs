@@ -269,8 +269,15 @@ public sealed class PlcService : IPlcService
         }
     }
 
+    /// <summary>单次读请求的字节预算，低于 S7 协议 PDU 上限（960），留有余量。</summary>
+    private const int MaxReadRequestBytes = 900;
+
+    /// <summary>每个点位在 S7 多变量读请求中的协议开销估算（约 52 字节/点）。</summary>
+    private const int EstimatedItemOverheadBytes = 48;
+
     /// <summary>
-    /// 批量读取多个点位，尽量减少网络往返。
+    /// 批量读取多个点位：按 S7 PDU 上限自动分块，避免单次请求超限；
+    /// 仍尽量减少网络往返，并在同一信号量内串行化。
     /// </summary>
     /// <param name="tags">待读取的点位集合。</param>
     /// <param name="cancellationToken">取消令牌。</param>
@@ -286,33 +293,18 @@ public sealed class PlcService : IPlcService
             return Array.Empty<PlcTagReadResult>();
         }
 
-        var dataItems = tagList.Select(tag =>
-        {
-            var item = DataItem.FromAddress(tag.Address);
-            item.Count = 1;
-            return item;
-        }).ToList();
+        var timestamp = System.DateTime.Now;
+        var chunks = SplitByRequestSize(tagList);
+        var readings = new List<PlcTagReadResult>(tagList.Count);
 
         await _sync.WaitAsync(cancellationToken);
 
         try
         {
-            var result = await _plc.ReadMultipleVarsAsync(dataItems, cancellationToken);
-            var timestamp = System.DateTime.Now;
-            var readings = new List<PlcTagReadResult>(tagList.Count);
-
-            for (var i = 0; i < tagList.Count && i < result.Count; i++)
+            foreach (var chunk in chunks)
             {
-                var tag = tagList[i];
-                var raw = result[i].Value;
-                readings.Add(new PlcTagReadResult(
-                    tag.Name,
-                    raw,
-                    ToEngineeringValue(tag, raw),
-                    tag.Unit,
-                    timestamp,
-                    tag.Group,
-                    true));
+                var chunkReadings = await ReadChunkAsync(chunk, timestamp, cancellationToken);
+                readings.AddRange(chunkReadings);
             }
 
             return readings;
@@ -321,6 +313,120 @@ public sealed class PlcService : IPlcService
         {
             _sync.Release();
         }
+    }
+
+    /// <summary>按估算的请求大小把点位拆分为多个块，每块不超过 PDU 预算。</summary>
+    private static List<List<TagDescriptor>> SplitByRequestSize(List<TagDescriptor> tags)
+    {
+        var chunks = new List<List<TagDescriptor>>();
+        var current = new List<TagDescriptor>();
+        var bytes = 0;
+
+        foreach (var tag in tags)
+        {
+            var size = EstimatedItemOverheadBytes + EstimateDataBytes(tag.DataType);
+            if (current.Count > 0 && bytes + size > MaxReadRequestBytes)
+            {
+                chunks.Add(current);
+                current = new List<TagDescriptor>();
+                bytes = 0;
+            }
+
+            current.Add(tag);
+            bytes += size;
+        }
+
+        if (current.Count > 0)
+        {
+            chunks.Add(current);
+        }
+
+        return chunks;
+    }
+
+    /// <summary>估算单个点位的数据字节数。</summary>
+    private static int EstimateDataBytes(TagDataType dataType) => dataType switch
+    {
+        TagDataType.Bit => 1,
+        TagDataType.Byte => 1,
+        TagDataType.Word or TagDataType.Int => 2,
+        TagDataType.DWord or TagDataType.DInt or TagDataType.Real => 4,
+        TagDataType.LReal => 8,
+        _ => 4
+    };
+
+    /// <summary>读取一个分块；若仍触发 PDU 超限则自动拆半递归重试，适配更低的 PDU 上限。</summary>
+    private async Task<List<PlcTagReadResult>> ReadChunkAsync(
+        List<TagDescriptor> chunk,
+        System.DateTime timestamp,
+        CancellationToken cancellationToken)
+    {
+        var dataItems = chunk.Select(CreateDataItem).ToList();
+        try
+        {
+            var result = await _plc.ReadMultipleVarsAsync(dataItems, cancellationToken);
+            return BuildReadings(chunk, result, timestamp);
+        }
+        catch (Exception ex) when (chunk.Count > 1 && IsPduLimitError(ex))
+        {
+            var mid = chunk.Count / 2;
+            var left = await ReadChunkAsync(chunk.GetRange(0, mid), timestamp, cancellationToken);
+            var right = await ReadChunkAsync(chunk.GetRange(mid, chunk.Count - mid), timestamp, cancellationToken);
+            left.AddRange(right);
+            return left;
+        }
+    }
+
+    /// <summary>判断异常是否为 S7 PDU 请求超限。</summary>
+    private static bool IsPduLimitError(Exception ex)
+    {
+        var message = ex.Message;
+        return message.Contains("Too many vars", StringComparison.OrdinalIgnoreCase)
+               || message.Contains("protocol limit", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 按点位配置构造 S7 DataItem：DataItem.FromAddress 对 DBD 默认按 DWord 解析，
+    /// 浮点点位需按配置修正 VarType，否则 Real/LReal 读数会错。
+    /// </summary>
+    private static DataItem CreateDataItem(TagDescriptor tag)
+    {
+        var item = DataItem.FromAddress(tag.Address);
+        item.Count = 1;
+        if (tag.DataType == TagDataType.LReal)
+        {
+            item.VarType = VarType.LReal;
+        }
+        else if (tag.DataType == TagDataType.Real)
+        {
+            item.VarType = VarType.Real;
+        }
+
+        return item;
+    }
+
+    /// <summary>把一批 DataItem 结果转换为点位读数。</summary>
+    private static List<PlcTagReadResult> BuildReadings(
+        List<TagDescriptor> chunk,
+        IReadOnlyList<DataItem> result,
+        System.DateTime timestamp)
+    {
+        var readings = new List<PlcTagReadResult>(chunk.Count);
+        for (var i = 0; i < chunk.Count && i < result.Count; i++)
+        {
+            var tag = chunk[i];
+            var raw = result[i].Value;
+            readings.Add(new PlcTagReadResult(
+                tag.Name,
+                raw,
+                ToEngineeringValue(tag, raw),
+                tag.Unit,
+                timestamp,
+                tag.Group,
+                true));
+        }
+
+        return readings;
     }
 
     /// <summary>订阅一个或多个点位分组。</summary>

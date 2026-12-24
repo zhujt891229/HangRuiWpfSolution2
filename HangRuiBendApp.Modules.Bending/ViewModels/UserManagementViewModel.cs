@@ -20,6 +20,9 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
     /// <summary>操作日志服务。</summary>
     private readonly IOperationLogService _operationLogService;
 
+    /// <summary>轻量提示服务。</summary>
+    private readonly ITipsService _tipsService;
+
     /// <summary>全部用户，未经过滤。</summary>
     private readonly List<UserAccount> _allUsers = new();
 
@@ -37,10 +40,15 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
     /// </summary>
     /// <param name="authService">认证服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
-    public UserManagementViewModel(IAuthService authService, IOperationLogService operationLogService)
+    /// <param name="tipsService">轻量提示服务。</param>
+    public UserManagementViewModel(
+        IAuthService authService,
+        IOperationLogService operationLogService,
+        ITipsService tipsService)
     {
         _authService = authService;
         _operationLogService = operationLogService;
+        _tipsService = tipsService;
 
         Users = new ObservableCollection<UserAccount>();
 
@@ -153,6 +161,7 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
 
         Refresh();
         StatusMessage = $"用户“{account.UserName}”已新增并写入数据库。";
+        _tipsService.ShowSuccess(StatusMessage);
         _operationLogService.Log("用户管理", StatusMessage);
     }
 
@@ -180,6 +189,7 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
 
         Refresh();
         StatusMessage = $"用户“{account.UserName}”已修改并写入数据库。";
+        _tipsService.ShowSuccess(StatusMessage);
         _operationLogService.Log("用户管理", StatusMessage);
     }
 
@@ -210,6 +220,7 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
 
         Refresh();
         StatusMessage = $"用户“{name}”已删除。";
+        _tipsService.ShowSuccess(StatusMessage);
         _operationLogService.Log("用户管理", StatusMessage);
     }
 

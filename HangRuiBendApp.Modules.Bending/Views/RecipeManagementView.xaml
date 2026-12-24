@@ -17,7 +17,7 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="{DynamicResource RecipeManagementTitle}" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
-            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="14" Foreground="#64748B" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" TextWrapping="Wrap" />
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
@@ -47,7 +47,7 @@
                       HeadersVisibility="Column" RowHeight="32">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="{DynamicResource RecipeNameHeader}" Binding="{Binding Name}" Width="220" />
-                    <DataGridTextColumn Header="{DynamicResource BendModeHeader}" Binding="{Binding BendMode}" Width="110" />
+                    <DataGridTextColumn Header="{DynamicResource BendModeHeader}" Binding="{Binding BendMode}" Width="110" CellStyle="{StaticResource TranslateCellStyle}" />
                     <DataGridTextColumn Header="{DynamicResource MaterialHeader}" Binding="{Binding Material}" Width="90" />
                     <DataGridTextColumn Header="{DynamicResource TotalLengthHeader}" Binding="{Binding TotalLength, StringFormat={}{0:F1}}" Width="100" />
                     <DataGridTextColumn Header="{DynamicResource TubeDiameterHeader}" Binding="{Binding TubeDiameter, StringFormat={}{0:F1}}" Width="100" />

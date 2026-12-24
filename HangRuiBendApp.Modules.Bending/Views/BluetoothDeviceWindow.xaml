@@ -23,7 +23,7 @@
             <TextBlock Text="蓝牙设备" FontSize="22" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="蓝牙扫描与配对功能待设备型号确认后接入。"
                        Margin="0,6,0,12"
-                       FontSize="13"
+                       FontSize="{DynamicResource FontSize13}"
                        Foreground="#64748B"
                        TextWrapping="Wrap" />
         </StackPanel>

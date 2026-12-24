@@ -13,7 +13,7 @@
 
     <sys:String x:Key="BendModeLabel">弯曲模式:</sys:String>
     <sys:String x:Key="TotalQtyLabel">总数量:</sys:String>
-    <sys:String x:Key="StartCycleButton">开始循环</sys:String>
+    <sys:String x:Key="StartCycleButton">开始生产</sys:String>
     <sys:String x:Key="CurrentUserLabel">当前用户</sys:String>
     <sys:String x:Key="LogoutButton">注销</sys:String>
     <sys:String x:Key="F5StopButton">F5停止</sys:String>

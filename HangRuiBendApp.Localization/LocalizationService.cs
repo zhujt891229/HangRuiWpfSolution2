@@ -107,6 +107,42 @@ public sealed class LocalizationService : ILocalizationService
         return TranslateCore(text, 0);
     }
 
+    /// <summary>
+    /// 翻译结构化消息（日志正文、报警描述等）：只做精确词典与模板匹配，
+    /// 模板参数原样保留，不使用词汇表兜底，避免误译配方名、用户名等自由业务数据。
+    /// </summary>
+    /// <param name="text">中文消息文本。</param>
+    /// <returns>翻译后的消息；无匹配模板时返回原文。</returns>
+    public string TranslateMessage(string text)
+    {
+        if (string.IsNullOrEmpty(text) || !IsEnglish || !ContainsChinese(text))
+        {
+            return text;
+        }
+
+        if (_english.TryGetValue(text, out var exact))
+        {
+            return exact;
+        }
+
+        foreach (var rule in _templates)
+        {
+            var match = rule.Regex.Match(text);
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            return Regex.Replace(rule.Translation, @"\{(\d+)\}", replacement =>
+            {
+                var index = int.Parse(replacement.Groups[1].Value);
+                return index < match.Groups.Count ? match.Groups[index + 1].Value : replacement.Value;
+            });
+        }
+
+        return text;
+    }
+
     /// <summary>索引器：供按键查询使用。</summary>
     /// <param name="key">中文源文本。</param>
     /// <returns>当前语言文本。</returns>

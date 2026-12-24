@@ -22,25 +22,25 @@
                    Foreground="#0F172A" />
 
         <StackPanel Grid.Row="1" Margin="0,24,0,0">
-            <TextBlock Text="{DynamicResource UserNameLabel}" FontSize="14" Foreground="#475569" />
+            <TextBlock Text="{DynamicResource UserNameLabel}" FontSize="{DynamicResource FontSize14}" Foreground="#475569" />
             <TextBox x:Name="UserNameTextBox"
                      Height="34"
                      Margin="0,6,0,12"
                      Padding="8,6"
-                     FontSize="14"
+                     FontSize="{DynamicResource FontSize14}"
                      BorderBrush="#CBD5E1" />
 
-            <TextBlock Text="{DynamicResource PasswordLabel}" FontSize="14" Foreground="#475569" />
+            <TextBlock Text="{DynamicResource PasswordLabel}" FontSize="{DynamicResource FontSize14}" Foreground="#475569" />
             <PasswordBox x:Name="PasswordBox"
                          Height="34"
                          Margin="0,6,0,8"
                          Padding="8,6"
-                         FontSize="14"
+                         FontSize="{DynamicResource FontSize14}"
                          BorderBrush="#CBD5E1" />
 
             <TextBlock x:Name="ErrorTextBlock"
                        Text=""
-                       FontSize="13"
+                       FontSize="{DynamicResource FontSize13}"
                        Foreground="#DC2626" />
         </StackPanel>
 
@@ -49,14 +49,14 @@
                     Width="88"
                     Height="36"
                     Margin="0,0,10,0"
-                    FontSize="14"
+                    FontSize="{DynamicResource FontSize14}"
                     Background="White"
                     BorderBrush="#CBD5E1"
                     Click="Cancel_Click" />
             <Button Content="{DynamicResource LoginButton}"
                     Width="88"
                     Height="36"
-                    FontSize="14"
+                    FontSize="{DynamicResource FontSize14}"
                     Background="#2563EB"
                     Foreground="White"
                     BorderThickness="0"

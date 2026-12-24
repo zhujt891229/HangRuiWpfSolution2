@@ -47,7 +47,7 @@
         </Style>
 
         <Style x:Key="CaptionStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize12}" />
             <Setter Property="Foreground" Value="#64748B" />
         </Style>
     </UserControl.Resources>
@@ -69,7 +69,7 @@
                            Foreground="#0F172A" />
                 <TextBlock Text="{Binding Subtitle}"
                            Margin="0,6,0,0"
-                           FontSize="14"
+                           FontSize="{DynamicResource FontSize14}"
                            Foreground="#64748B" />
             </StackPanel>
 

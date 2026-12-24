@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Windows;
 using HangRuiBendApp.Communication.Models;
 using HangRuiBendApp.Communication.Services;
+using HangRuiBendApp.Core.Models;
 using HangRuiBendApp.Core.Services;
 using HangRuiBendApp.Infrastructure.Models;
 using HangRuiBendApp.Infrastructure.Services;
@@ -25,6 +27,9 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     private readonly IOperationLogService _operationLogService;
     private readonly ISimulationService _simulationService;
     private readonly ILocalizationService _localizationService;
+    private readonly ILimitSettingsService _limitSettings;
+    private readonly ITipsService _tipsService;
+    private readonly IFontSizeService _fontSizeService;
 
     private LanguageOption? _selectedLanguage;
     private string _ip = string.Empty;
@@ -42,6 +47,12 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     private string _simulationScenario = SimulationService.ScenarioNormal;
     private bool _isSimulationRunning;
     private string _simulationStatus = "离线模拟未运行。";
+    private string _maxPressure = string.Empty;
+    private string _maxY1Position = string.Empty;
+    private string _maxXPosition = string.Empty;
+    private string _maxBendAngle = string.Empty;
+    private string _maxAngleDeviation = string.Empty;
+    private int _minFontSize = FontSizeService.DefaultMinFontSize;
 
     /// <summary>
     /// 创建 ViewModel 并加载当前连接参数与存储信息。
@@ -53,6 +64,9 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     /// <param name="operationLogService">操作日志服务。</param>
     /// <param name="simulationService">离线模拟服务。</param>
     /// <param name="localizationService">本地化服务。</param>
+    /// <param name="limitSettings">限位参数服务。</param>
+    /// <param name="tipsService">轻量提示服务。</param>
+    /// <param name="fontSizeService">最小字体服务。</param>
     public SystemSettingsViewModel(
         IPlcService plcService,
         ITagLibraryService tagLibrary,
@@ -60,7 +74,10 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         IAuthService authService,
         IOperationLogService operationLogService,
         ISimulationService simulationService,
-        ILocalizationService localizationService)
+        ILocalizationService localizationService,
+        ILimitSettingsService limitSettings,
+        ITipsService tipsService,
+        IFontSizeService fontSizeService)
     {
         _plcService = plcService;
         _tagLibrary = tagLibrary;
@@ -69,6 +86,10 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         _operationLogService = operationLogService;
         _simulationService = simulationService;
         _localizationService = localizationService;
+        _limitSettings = limitSettings;
+        _tipsService = tipsService;
+        _fontSizeService = fontSizeService;
+        _minFontSize = fontSizeService.MinFontSize;
         _selectedLanguage = _localizationService.Languages
             .FirstOrDefault(option => string.Equals(
                 option.Code,
@@ -84,8 +105,10 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         PurgeHistoryCommand = new DelegateCommand(PurgeHistory);
         StartSimulationCommand = new DelegateCommand(StartSimulation);
         StopSimulationCommand = new DelegateCommand(StopSimulation);
+        SaveLimitSettingsCommand = new DelegateCommand(SaveLimitSettings);
 
         LoadConnectionSettings();
+        LoadLimitSettings();
         ConnectionStatus = _plcService.IsConnected ? "已连接" : "未连接";
         CurrentUserText = FormatCurrentUser();
         _authService.AuthChanged += OnAuthChanged;
@@ -110,6 +133,25 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
             if (SetProperty(ref _selectedLanguage, value) && value is not null)
             {
                 _localizationService.SetLanguage(value.Code);
+            }
+        }
+    }
+
+    /// <summary>可选最小字号（13 / 15）。</summary>
+    public IReadOnlyList<int> FontSizeOptions => _fontSizeService.FontSizeOptions;
+
+    /// <summary>当前最小字号；切换后立即生效并持久化。</summary>
+    public int MinFontSize
+    {
+        get => _minFontSize;
+        set
+        {
+            if (SetProperty(ref _minFontSize, value))
+            {
+                _fontSizeService.SetMinFontSize(value);
+                StatusMessage = $"最小字体已设为 {value}，立即生效。";
+                _tipsService.ShowSuccess(StatusMessage);
+                _operationLogService.Log("系统设置", StatusMessage);
             }
         }
     }
@@ -238,6 +280,41 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         private set => SetProperty(ref _simulationStatus, value);
     }
 
+    /// <summary>最大允许压力（MPa）编辑文本。</summary>
+    public string MaxPressure
+    {
+        get => _maxPressure;
+        set => SetProperty(ref _maxPressure, value);
+    }
+
+    /// <summary>Y1 轴最大允许位置（mm）编辑文本。</summary>
+    public string MaxY1Position
+    {
+        get => _maxY1Position;
+        set => SetProperty(ref _maxY1Position, value);
+    }
+
+    /// <summary>X 轴最大允许位置（mm）编辑文本。</summary>
+    public string MaxXPosition
+    {
+        get => _maxXPosition;
+        set => SetProperty(ref _maxXPosition, value);
+    }
+
+    /// <summary>最大允许折弯角度（度）编辑文本。</summary>
+    public string MaxBendAngle
+    {
+        get => _maxBendAngle;
+        set => SetProperty(ref _maxBendAngle, value);
+    }
+
+    /// <summary>最大允许角度偏差（度）编辑文本。</summary>
+    public string MaxAngleDeviation
+    {
+        get => _maxAngleDeviation;
+        set => SetProperty(ref _maxAngleDeviation, value);
+    }
+
     /// <summary>当前账号是否有系统设置权限。</summary>
     public bool HasSettingsPermission =>
         PermissionPolicy.CanManageSettings(_authService.CurrentUser?.Role);
@@ -256,6 +333,9 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
     /// <summary>停止离线模拟命令。</summary>
     public DelegateCommand StopSimulationCommand { get; }
+
+    /// <summary>保存限位参数命令。</summary>
+    public DelegateCommand SaveLimitSettingsCommand { get; }
 
     /// <summary>页面销毁时解除事件订阅。</summary>
     public void Destroy()
@@ -277,6 +357,72 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         PollIntervalMs = settings.PollIntervalMs;
         ReadTimeoutMs = settings.ReadTimeoutMs;
         AutoReconnect = settings.AutoReconnect;
+    }
+
+    /// <summary>从限位参数服务加载到编辑字段。</summary>
+    private void LoadLimitSettings()
+    {
+        var limits = _limitSettings.Settings;
+        MaxPressure = limits.MaxPressure.ToString(CultureInfo.InvariantCulture);
+        MaxY1Position = limits.MaxY1Position.ToString(CultureInfo.InvariantCulture);
+        MaxXPosition = limits.MaxXPosition.ToString(CultureInfo.InvariantCulture);
+        MaxBendAngle = limits.MaxBendAngle.ToString(CultureInfo.InvariantCulture);
+        MaxAngleDeviation = limits.MaxAngleDeviation.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>校验并保存限位参数到 limits.json，立即生效。</summary>
+    private void SaveLimitSettings()
+    {
+        if (!EnsurePermission())
+        {
+            return;
+        }
+
+        if (!TryParseLimit(MaxPressure, out var maxPressure)
+            || !TryParseLimit(MaxY1Position, out var maxY1Position)
+            || !TryParseLimit(MaxXPosition, out var maxXPosition)
+            || !TryParseLimit(MaxBendAngle, out var maxBendAngle)
+            || !TryParseLimit(MaxAngleDeviation, out var maxAngleDeviation)
+            || maxPressure <= 0 || maxY1Position <= 0 || maxXPosition <= 0
+            || maxBendAngle <= 0 || maxAngleDeviation <= 0)
+        {
+            StatusMessage = "保存失败：所有限位值必须为大于 0 的数字。";
+            return;
+        }
+
+        try
+        {
+            _limitSettings.Save(new MachineLimitSettings
+            {
+                MaxPressure = maxPressure,
+                MaxY1Position = maxY1Position,
+                MaxXPosition = maxXPosition,
+                MaxBendAngle = maxBendAngle,
+                MaxAngleDeviation = maxAngleDeviation
+            });
+            StatusMessage = "限位参数已保存并写入 limits.json，立即生效。";
+            _tipsService.ShowSuccess(StatusMessage);
+            _operationLogService.Log(
+                "系统设置",
+                $"限位参数已更新：压力≤{maxPressure:F1} MPa，Y1≤{maxY1Position:F1} mm，X≤{maxXPosition:F1} mm，角度≤{maxBendAngle:F1}°，偏差≤{maxAngleDeviation:F1}°。");
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"保存失败：写入 limits.json 出错：{ex.Message}";
+        }
+    }
+
+    /// <summary>解析限位编辑文本，支持小数点与逗号作为小数分隔符。</summary>
+    private static bool TryParseLimit(string? text, out double value)
+    {
+        var normalized = (text ?? string.Empty).Trim().Replace(',', '.');
+        return double.TryParse(
+            normalized,
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out value)
+            && !double.IsNaN(value)
+            && !double.IsInfinity(value);
     }
 
     /// <summary>校验并保存连接参数，然后应用到当前 PLC 服务。</summary>
@@ -328,6 +474,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
             _tagLibrary.SaveConnection(updated);
             await _plcService.ApplyConnectionSettingsAsync(updated);
             StatusMessage = $"连接参数已保存并应用：{updated.Ip}:{updated.Port}（{updated.CpuType}，Rack {updated.Rack} / Slot {updated.Slot}）。";
+            _tipsService.ShowSuccess(StatusMessage);
             _operationLogService.Log("系统设置", StatusMessage);
         }
         catch (Exception ex)
@@ -368,6 +515,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         var before = DateTime.Today.AddDays(-PurgeDays);
         _historyService.PurgeBefore(before);
         StatusMessage = $"已清理 {before:yyyy-MM-dd} 之前的历史数据文件。";
+        _tipsService.ShowSuccess(StatusMessage);
         _operationLogService.Log("系统设置", StatusMessage);
         RefreshStorage();
     }
