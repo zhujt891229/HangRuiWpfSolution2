@@ -4,14 +4,16 @@ using HangRuiBendApp.Core.Models;
 using HangRuiBendApp.Core.Services;
 using HangRuiBendApp.Infrastructure.Models;
 using HangRuiBendApp.Infrastructure.Services;
+using HangRuiBendApp.Localization;
 using Prism.Commands;
 using Prism.Mvvm;
 
 namespace HangRuiBendApp.Modules.Bending.ViewModels;
 
 /// <summary>
-/// 报警中心 ViewModel：展示报警统计与历史记录，支持筛选、单条/全部确认，
-/// 并按 AlarmAcknowledge / SystemSettings 权限控制操作。
+/// 报警中心 ViewModel：合并原报警列表、报警中心、报警统计三页能力，
+/// 提供实时活动报警摘要、历史筛选与确认审计，以及时段 KPI、MTTR/MTBF 与频次分布。
+/// 按 AlarmAcknowledge / SystemSettings 权限控制操作。
 /// </summary>
 public sealed class AlarmCenterViewModel : BindableBase, IDestructible
 {
@@ -36,8 +38,35 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     /// <summary>报警统计信息。</summary>
     private AlarmStatistics _statistics = new();
 
-    /// <summary>状态提示。</summary>
+    /// <summary>历史页状态提示。</summary>
     private string _statusMessage = string.Empty;
+
+    /// <summary>当前活动报警的文字摘要。</summary>
+    private string _currentAlarmText = "当前无活动报警。";
+
+    /// <summary>当前活动报警数量。</summary>
+    private int _activeCount;
+
+    /// <summary>统计页选择的时间范围。</summary>
+    private string _selectedRange = "最近 7 天";
+
+    /// <summary>时段内报警总数。</summary>
+    private int _totalCount;
+
+    /// <summary>时段内故障级报警次数。</summary>
+    private int _faultCount;
+
+    /// <summary>时段内未确认报警数。</summary>
+    private int _unacknowledgedCount;
+
+    /// <summary>平均恢复时长（MTTR）文字。</summary>
+    private string _mttrText = "—";
+
+    /// <summary>平均故障间隔（MTBF 近似）文字。</summary>
+    private string _mtbfText = "—";
+
+    /// <summary>统计页状态提示。</summary>
+    private string _statisticsStatusMessage = string.Empty;
 
     /// <summary>
     /// 创建 ViewModel。
@@ -55,14 +84,18 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         _operationLogService = operationLogService;
 
         History = new ObservableCollection<AlarmRecord>();
+        ByCode = new ObservableCollection<AlarmFrequencyItem>();
+        ByArea = new ObservableCollection<AlarmFrequencyItem>();
         AcknowledgeSelectedCommand = new DelegateCommand(AcknowledgeSelected, CanAcknowledgeSelected);
         AcknowledgeAllCommand = new DelegateCommand(AcknowledgeAll, CanAcknowledgeAll);
         ClearHistoryCommand = new DelegateCommand(ClearHistory, CanClearHistory);
         SearchCommand = new DelegateCommand(Refresh);
+        RefreshStatisticsCommand = new DelegateCommand(RefreshStatistics);
 
         _alarmService.Changed += OnAlarmsChanged;
         _authService.AuthChanged += OnAuthChanged;
         Refresh();
+        RefreshStatistics();
     }
 
     /// <summary>报警记录列表。</summary>
@@ -112,14 +145,92 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     }
 
     /// <summary>活动报警数量。</summary>
-    public int ActiveCount => _alarmService.ActiveAlarms.Count;
+    public int ActiveCount
+    {
+        get => _activeCount;
+        private set => SetProperty(ref _activeCount, value);
+    }
 
-    /// <summary>状态提示。</summary>
+    /// <summary>活动报警数量的文字描述。</summary>
+    public string ActiveCountText => $"当前活动报警数：{ActiveCount}";
+
+    /// <summary>当前活动报警的文字摘要。</summary>
+    public string CurrentAlarmText
+    {
+        get => _currentAlarmText;
+        private set => SetProperty(ref _currentAlarmText, value);
+    }
+
+    /// <summary>历史页状态提示。</summary>
     public string StatusMessage
     {
         get => _statusMessage;
         private set => SetProperty(ref _statusMessage, value);
     }
+
+    /// <summary>可选统计时间范围。</summary>
+    public IReadOnlyList<string> Ranges { get; } = new[] { "最近 24 小时", "最近 7 天", "最近 30 天", "全部历史" };
+
+    /// <summary>当前统计时间范围。</summary>
+    public string SelectedRange
+    {
+        get => _selectedRange;
+        set
+        {
+            if (SetProperty(ref _selectedRange, value))
+            {
+                RefreshStatistics();
+            }
+        }
+    }
+
+    /// <summary>时段内报警总数。</summary>
+    public int TotalCount
+    {
+        get => _totalCount;
+        private set => SetProperty(ref _totalCount, value);
+    }
+
+    /// <summary>时段内故障级报警次数。</summary>
+    public int FaultCount
+    {
+        get => _faultCount;
+        private set => SetProperty(ref _faultCount, value);
+    }
+
+    /// <summary>时段内未确认报警数。</summary>
+    public int UnacknowledgedCount
+    {
+        get => _unacknowledgedCount;
+        private set => SetProperty(ref _unacknowledgedCount, value);
+    }
+
+    /// <summary>平均恢复时长（MTTR）文字。</summary>
+    public string MttrText
+    {
+        get => _mttrText;
+        private set => SetProperty(ref _mttrText, value);
+    }
+
+    /// <summary>平均故障间隔（MTBF 近似）文字。</summary>
+    public string MtbfText
+    {
+        get => _mtbfText;
+        private set => SetProperty(ref _mtbfText, value);
+    }
+
+    /// <summary>统计页状态提示。</summary>
+    public string StatisticsStatusMessage
+    {
+        get => _statisticsStatusMessage;
+        private set => SetProperty(ref _statisticsStatusMessage, value);
+    }
+
+    /// <summary>按报警代码频次分布。</summary>
+    public ObservableCollection<AlarmFrequencyItem> ByCode { get; }
+
+    /// <summary>按设备区域频次分布。</summary>
+    public ObservableCollection<AlarmFrequencyItem> ByArea { get; }
 
     /// <summary>确认选中报警命令。</summary>
     public DelegateCommand AcknowledgeSelectedCommand { get; }
@@ -132,6 +243,9 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
 
     /// <summary>按筛选条件查询命令。</summary>
     public DelegateCommand SearchCommand { get; }
+
+    /// <summary>刷新统计命令。</summary>
+    public DelegateCommand RefreshStatisticsCommand { get; }
 
     /// <summary>页面销毁时解除事件订阅。</summary>
     public void Destroy()
@@ -174,9 +288,10 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         && SelectedAlarm is not null
         && SelectedAlarm.AcknowledgedAt is null;
 
-    /// <summary>是否允许确认全部：需确认权限。</summary>
+    /// <summary>是否允许确认全部：需确认权限且有活动报警。</summary>
     private bool CanAcknowledgeAll() =>
-        _authService.HasPermission(Permission.AlarmAcknowledge);
+        _authService.HasPermission(Permission.AlarmAcknowledge)
+        && _alarmService.ActiveAlarms.Count > 0;
 
     /// <summary>是否允许清理历史：需系统设置或用户管理权限。</summary>
     private bool CanClearHistory() =>
@@ -185,7 +300,11 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     /// <summary>报警变化回调。</summary>
     private void OnAlarmsChanged(object? sender, EventArgs e)
     {
-        Application.Current.Dispatcher.Invoke(Refresh);
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            Refresh();
+            RefreshStatistics();
+        });
     }
 
     /// <summary>登录状态变化回调：刷新权限相关按钮状态。</summary>
@@ -194,7 +313,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         Application.Current.Dispatcher.Invoke(RaiseCommandStates);
     }
 
-    /// <summary>刷新报警列表与统计。</summary>
+    /// <summary>刷新报警列表、活动摘要与卡片统计。</summary>
     private void Refresh()
     {
         var selectedId = SelectedAlarm?.Id;
@@ -216,11 +335,159 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
 
         SelectedAlarm = History.FirstOrDefault(alarm => alarm.Id == selectedId);
         Statistics = _alarmService.GetStatistics();
+        ActiveCount = _alarmService.ActiveAlarms.Count;
+        RaisePropertyChanged(nameof(ActiveCountText));
+        CurrentAlarmText = ActiveCount == 0
+            ? "当前无活动报警。"
+            : string.Join("；", _alarmService.ActiveAlarms.Select(alarm => $"[{alarm.Code}] {alarm.Message}"));
         StatusMessage = _authService.HasPermission(Permission.AlarmAcknowledge)
             ? $"活动报警 {Statistics.ActiveCount} 条，历史记录 {History.Count} 条，未确认 {Statistics.UnacknowledgedCount} 条。"
             : $"活动报警 {Statistics.ActiveCount} 条，历史记录 {History.Count} 条（当前账号只读）。";
-        RaisePropertyChanged(nameof(ActiveCount));
         RaiseCommandStates();
+    }
+
+    /// <summary>按当前时间范围重新统计。</summary>
+    private void RefreshStatistics()
+    {
+        var (from, label) = ResolveRange();
+        var records = (from.HasValue
+                ? _alarmService.Query(from, DateTime.Now, null, null)
+                : _alarmService.History)
+            .ToList();
+
+        var total = records.Count;
+        TotalCount = total;
+        FaultCount = records.Count(alarm => alarm.Level == AlarmLevel.Fault);
+        UnacknowledgedCount = records.Count(alarm => alarm.AcknowledgedAt is null);
+
+        var cleared = records
+            .Where(alarm => alarm.ClearedAt.HasValue && alarm.ClearedAt.Value >= alarm.OccurredAt)
+            .ToList();
+        MttrText = cleared.Count == 0
+            ? "—"
+            : FormatDuration(cleared.Average(alarm => (alarm.ClearedAt!.Value - alarm.OccurredAt).TotalSeconds));
+
+        var faults = records
+            .Where(alarm => alarm.Level == AlarmLevel.Fault)
+            .OrderBy(alarm => alarm.OccurredAt)
+            .ToList();
+        if (faults.Count >= 2)
+        {
+            var averageInterval = Enumerable.Range(1, faults.Count - 1)
+                .Average(index => (faults[index].OccurredAt - faults[index - 1].OccurredAt).TotalSeconds);
+            MtbfText = FormatDuration(averageInterval);
+        }
+        else
+        {
+            MtbfText = "—";
+        }
+
+        BuildByCode(records, total);
+        BuildByArea(records, total);
+        StatisticsStatusMessage = $"统计范围：{label}（自动跟随报警历史刷新，仅统计历史归档记录）。";
+    }
+
+    /// <summary>按报警代码分组构建频次列表。</summary>
+    /// <param name="records">时段内报警记录。</param>
+    /// <param name="total">时段内记录总数。</param>
+    private void BuildByCode(IReadOnlyList<AlarmRecord> records, int total)
+    {
+        ByCode.Clear();
+        var groups = records
+            .GroupBy(alarm => string.IsNullOrWhiteSpace(alarm.Code) ? "(无代码)" : alarm.Code)
+            .Select(group =>
+            {
+                var latest = group.OrderByDescending(alarm => alarm.OccurredAt).First();
+                return new
+                {
+                    Key = group.Key,
+                    Count = group.Count(),
+                    LatestMessage = latest.Message,
+                    LatestTime = latest.OccurredAt
+                };
+            })
+            .OrderByDescending(item => item.Count)
+            .ThenByDescending(item => item.LatestTime)
+            .Take(15);
+
+        foreach (var item in groups)
+        {
+            var share = total == 0 ? 0 : item.Count * 100.0 / total;
+            ByCode.Add(new AlarmFrequencyItem(
+                item.Key,
+                item.LatestMessage,
+                item.Count,
+                share,
+                $"{share:F1}%",
+                item.LatestTime));
+        }
+    }
+
+    /// <summary>按设备区域分组构建频次列表。</summary>
+    /// <param name="records">时段内报警记录。</param>
+    /// <param name="total">时段内记录总数。</param>
+    private void BuildByArea(IReadOnlyList<AlarmRecord> records, int total)
+    {
+        ByArea.Clear();
+        var groups = records
+            .GroupBy(alarm => string.IsNullOrWhiteSpace(alarm.Area) ? "未分区" : alarm.Area)
+            .Select(group => new
+            {
+                Key = group.Key,
+                Count = group.Count(),
+                LatestTime = group.Max(alarm => alarm.OccurredAt)
+            })
+            .OrderByDescending(item => item.Count)
+            .ThenByDescending(item => item.LatestTime);
+
+        foreach (var item in groups)
+        {
+            var share = total == 0 ? 0 : item.Count * 100.0 / total;
+            ByArea.Add(new AlarmFrequencyItem(
+                item.Key,
+                string.Empty,
+                item.Count,
+                share,
+                $"{share:F1}%",
+                item.LatestTime));
+        }
+    }
+
+    /// <summary>把当前选择的时间范围解析为起始时间。</summary>
+    /// <returns>起始时间（全部历史时为 null）与显示名称。</returns>
+    private (DateTime? From, string Label) ResolveRange()
+    {
+        var now = DateTime.Now;
+        return SelectedRange switch
+        {
+            "最近 24 小时" => (now.AddHours(-24), "最近 24 小时"),
+            "最近 30 天" => (now.AddDays(-30), "最近 30 天"),
+            "全部历史" => (null, "全部历史"),
+            _ => (now.AddDays(-7), "最近 7 天")
+        };
+    }
+
+    /// <summary>把秒数格式化为易读时长。</summary>
+    /// <param name="seconds">时长秒数。</param>
+    /// <returns>格式化后的时长文字。</returns>
+    private static string FormatDuration(double seconds)
+    {
+        if (seconds < 60)
+        {
+            return $"{seconds:F1} 秒";
+        }
+
+        if (seconds < 3600)
+        {
+            return $"{seconds / 60:F1} 分钟";
+        }
+
+        if (seconds < 86400)
+        {
+            return $"{seconds / 3600:F1} 小时";
+        }
+
+        return $"{seconds / 86400:F1} 天";
     }
 
     /// <summary>刷新命令可用状态。</summary>
@@ -229,5 +496,24 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         AcknowledgeSelectedCommand.RaiseCanExecuteChanged();
         AcknowledgeAllCommand.RaiseCanExecuteChanged();
         ClearHistoryCommand.RaiseCanExecuteChanged();
+    }
+
+    /// <summary>报警频次分布项。</summary>
+    /// <param name="Label">代码或区域名称。</param>
+    /// <param name="Description">说明文字（如报警内容）。</param>
+    /// <param name="Count">发生次数。</param>
+    /// <param name="SharePercent">占比百分比，用于进度条。</param>
+    /// <param name="ShareText">占比文字。</param>
+    /// <param name="LastOccurredAt">最近发生时间。</param>
+    public sealed record AlarmFrequencyItem(
+        string Label,
+        string Description,
+        int Count,
+        double SharePercent,
+        string ShareText,
+        DateTime LastOccurredAt)
+    {
+        /// <summary>返回按当前语言显示的代码或区域名称，便于辅助功能与调试显示。</summary>
+        public override string ToString() => LocalizationManager.Translate(Label);
     }
 }

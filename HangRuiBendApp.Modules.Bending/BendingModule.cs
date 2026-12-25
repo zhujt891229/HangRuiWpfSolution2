@@ -37,7 +37,6 @@ public sealed class BendingModule : IModule
         containerRegistry.RegisterForNavigation<ProcessParametersView, ProcessParametersViewModel>(ViewNames.ProcessParameters);
         containerRegistry.RegisterForNavigation<RecipeManagementView, RecipeManagementViewModel>(ViewNames.RecipeManagement);
         containerRegistry.RegisterForNavigation<ManualControlView, ManualControlViewModel>(ViewNames.ManualControl);
-        containerRegistry.RegisterForNavigation<AlarmListView, AlarmListViewModel>(ViewNames.AlarmList);
         containerRegistry.RegisterForNavigation<SystemSettingsView, SystemSettingsViewModel>(ViewNames.SystemSettings);
         containerRegistry.RegisterForNavigation<FunctionPageView, FunctionPageViewModel>(ViewNames.PowerMonitor);
         containerRegistry.RegisterForNavigation<CommunicationDiagnosticsView, CommunicationDiagnosticsViewModel>(ViewNames.CommunicationDiagnostics);
@@ -49,7 +48,6 @@ public sealed class BendingModule : IModule
         containerRegistry.RegisterForNavigation<SubsystemMonitorView, SubsystemMonitorViewModel>(ViewNames.SubsystemMonitor);
         containerRegistry.RegisterForNavigation<ReportCenterView, ReportCenterViewModel>(ViewNames.ReportCenter);
         containerRegistry.RegisterForNavigation<UserManagementView, UserManagementViewModel>(ViewNames.UserManagement);
-        containerRegistry.RegisterForNavigation<AlarmStatisticsView, AlarmStatisticsViewModel>(ViewNames.AlarmStatistics);
         containerRegistry.RegisterForNavigation<LogManagementView, LogManagementViewModel>(ViewNames.LogManagement);
     }
 

@@ -28,8 +28,7 @@
 - PLC 连接、断开、自动重连、周期采集、批量/分组读取与参数热更新
 - 点位资产库：全部点位 1309 点、29 个分组，当前运行加载 30 个折弯相关点位
 - 设备总览、弯管参数、零件设置（配方管理）、3D 折弯演示、手动控制
-- 报警列表、报警中心（实时/历史查询、确认审计、清理历史）
-- 报警统计（时段 KPI、MTTR、MTBF、按代码/区域频次分布）
+- 报警中心（合并原报警列表/报警统计）：实时与历史页签（活动摘要、筛选、确认审计、清理历史）+ 统计分析页签（时段 KPI、MTTR/MTBF、按代码/区域频次分布）
 - 整机工序状态模型：按 PLC 反馈推断上料至下料的当前阶段，记录节拍、完成数量与阶段历史
 - 历史数据采集、历史趋势查询与曲线
 - 分系统监控（上料/弯曲/测量/平台）
@@ -142,11 +141,10 @@ HangRuiWpfSolution2/
 | 零件设置 | `RecipeManagementView` | `RecipeManagementViewModel` | 按关键字和弯曲模式查询配方列表；弹窗新增/编辑；删除确认；数据库分字段存储 |
 | 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
 | 手动控制 | `ManualControlView` | `ManualControlViewModel` | 点动、夹紧、回零、停止等手动指令 |
-| 报警列表 | `AlarmListView` | `AlarmListViewModel` | 当前与历史报警简表 |
+
 | IO 监控 | `IoMonitorView` | `IoMonitorViewModel` | 全量点位按组监控 |
 | 轴状态 | `AxisMonitorView` | `AxisMonitorViewModel` | 伺服轴位置与速度 |
-| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 统计卡片、筛选、确认、审计列、清理历史 |
-| 报警统计 | `AlarmStatisticsView` | `AlarmStatisticsViewModel` | 时段 KPI、MTTR、MTBF、代码/区域频次分布 |
+| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 「实时与历史」「统计分析」页签：活动摘要、筛选、确认、审计列、清理历史、时段 KPI、MTTR/MTBF、代码/区域分布 |
 | 历史趋势 | `TrendViewerView` | `TrendViewerViewModel` | 点位历史曲线查询与回放 |
 | 分系统监控 | `SubsystemMonitorView` | `SubsystemMonitorViewModel` | 上料/弯曲/测量/平台分组实时监控 |
 | 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警/历史/工序阶段报表导出、打开目录、过期报表清理 |
@@ -238,7 +236,7 @@ PlcService 周期采集
   - 非故障级 10 秒自动关闭
 - 启动时会把历史文件中的残留活动报警纳入初始化列表，但不会对历史残留弹窗
 - 设备从断开/故障进入正常状态时，残留活动报警自动标记恢复
-- 报警统计页基于历史归档计算 MTTR（已恢复报警平均恢复时长）与 MTBF 近似值（相邻故障级报警平均间隔）
+- 报警中心「统计分析」页签基于历史归档计算 MTTR（已恢复报警平均恢复时长）与 MTBF 近似值（相邻故障级报警平均间隔）
 
 ### 4.4 离线模拟
 
@@ -398,7 +396,7 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
 1. 启动应用，使用默认账户登录（如 `admin` / `123456`）
 2. 进入“系统设置”
 3. 在“离线模拟”选择场景并点击“启动模拟”
-4. 切换到“运行总览 / 报警中心 / 报警统计 / 历史趋势 / 分系统监控”查看联动效果
+4. 切换到“运行总览 / 报警中心（实时与历史、统计分析）/ 历史趋势 / 分系统监控”查看联动效果
 5. 选择“急停报警”或“系统故障”可触发报警弹窗与归档
 6. 选择“恢复正常”或停止模拟结束演练
 
@@ -538,7 +536,7 @@ data/hangrui.db
    - 离线模拟正常运行不误报
    - 急停场景触发 `Fault Alarm · E-STOP`（英文）/ `故障报警 · E-STOP`（中文）弹窗
    - 历史数据文件生成
-   - 报警统计页面显示统计范围、MTTR/MTBF 与分布表格
+   - 报警中心「统计分析」页签显示统计范围、MTTR/MTBF 与分布表格
 5. 多语言检查：
    - 系统设置切换中英文立即生效并写入 `ui-settings.json`
    - 全部 19 个页面在英文模式下无中文残留
