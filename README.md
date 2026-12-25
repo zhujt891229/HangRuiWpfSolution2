@@ -175,7 +175,7 @@ HangRuiWpfSolution2/
 ### 3.6 `HangRuiBendApp`（启动项目）
 
 - `App.xaml.cs`：注册所有服务与模块、初始化本地化管理器、创建主窗口、未登录按钮拦截、全局异常处理
-- `MainWindow.xaml` / `MainWindowViewModel`：顶部设备状态条（宽度按 `28*:72*` 占顶部内容区 35%）、登录/注销、模式选择、总数量、实时报警弹窗、导航区域承载；顶部参数条按 `Auto / * / Auto` 三列布局，窄窗口下优先保证“开始生产”“F5停止”完整显示，中间登录/注销/当前用户区裁切溢出
+- `MainWindow.xaml` / `MainWindowViewModel`：顶部设备状态条（宽度按 `28*:72*` 占顶部内容区 28%）、登录/注销、模式选择、总数量、实时报警弹窗、导航区域承载；顶部参数条按 `Auto / * / Auto` 三列布局，窄窗口下优先保证“开始生产”“F5停止”完整显示，中间登录/注销/当前用户区裁切溢出
 - `Services/LoginDialogService.cs`、`MoldRadiusDialogService.cs`：对话框服务
 
 ### 3.7 `HangRuiBendApp.Localization`
