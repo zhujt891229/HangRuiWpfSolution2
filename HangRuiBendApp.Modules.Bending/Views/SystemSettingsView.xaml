@@ -29,42 +29,47 @@
             <TextBlock Text="系统设置" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" TextWrapping="Wrap" />
 
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <TextBlock Text="语言" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="界面语言" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
-                        <ComboBox Width="160"
-                                  Height="30"
-                                  VerticalContentAlignment="Center"
-                                  ItemsSource="{Binding Languages}"
-                                  DisplayMemberPath="DisplayName"
-                                  SelectedItem="{Binding SelectedLanguage}" />
-                        <TextBlock Text="切换后立即生效，设置保存到 ui-settings.json。"
-                                   VerticalAlignment="Center"
-                                   Margin="12,0,0,0"
-                                   Foreground="#64748B" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <TextBlock Text="字体大小" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="最小字体" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
-                        <ComboBox Width="100"
-                                  Height="30"
-                                  VerticalContentAlignment="Center"
-                                  ItemsSource="{Binding FontSizeOptions}"
-                                  SelectedItem="{Binding MinFontSize}" />
-                        <TextBlock Text="小于该字号的文字将自动放大，切换后立即生效。"
-                                   VerticalAlignment="Center"
-                                   Margin="12,0,0,0"
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="语言" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="界面语言" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
+                            <ComboBox Width="160"
+                                      Height="30"
+                                      VerticalContentAlignment="Center"
+                                      ItemsSource="{Binding Languages}"
+                                      DisplayMemberPath="DisplayName"
+                                      SelectedItem="{Binding SelectedLanguage}" />
+                        </StackPanel>
+                        <TextBlock Text="切换后立即生效，设置保存到 ui-settings.json。"
+                                   Margin="0,8,0,0"
                                    Foreground="#64748B" />
                     </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="字体大小" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="最小字体" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
+                            <ComboBox Width="100"
+                                      Height="30"
+                                      VerticalContentAlignment="Center"
+                                      ItemsSource="{Binding FontSizeOptions}"
+                                      SelectedItem="{Binding MinFontSize}" />
+                        </StackPanel>
+                        <TextBlock Text="小于该字号的文字将自动放大，切换后立即生效。"
+                                   Margin="0,8,0,0"
+                                   Foreground="#64748B" />
+                    </StackPanel>
+                </Border>
+            </Grid>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>

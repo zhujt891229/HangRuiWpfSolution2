@@ -79,8 +79,8 @@
             BorderThickness="0,0,0,1">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="28*" />
+                    <ColumnDefinition Width="72*" />
                 </Grid.ColumnDefinitions>
 
                 <Border
@@ -134,8 +134,8 @@
                     CornerRadius="6">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="4*" MinWidth="430" />
-                            <ColumnDefinition Width="2.2*" MinWidth="230" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
@@ -207,6 +207,7 @@
                         <StackPanel
                             Grid.Column="1"
                             Margin="12,0"
+                            ClipToBounds="True"
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
                             <Button

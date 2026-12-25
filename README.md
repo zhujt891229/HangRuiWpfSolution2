@@ -36,7 +36,7 @@
 - 报表中心（报警报表、历史报表、工序阶段报表 CSV 导出、打开目录与过期清理）
 - 用户管理：新增、修改、启用/停用、删除、角色分配、密码维护与操作审计，并保护当前用户和最后一个管理员
 - 配方推弯补偿：新建配方时按实测 `D1/D2/L/R` 计算角度补偿与额外推折长度，并随配方持久化，修改关键参数后自动失效重算
-- 系统设置（PLC 参数、存储统计与清理、离线模拟、界面语言）
+- 系统设置（PLC 参数、存储统计与清理、离线模拟、界面语言、最小字体大小）
 - 日志管理（操作日志查询、按级别/关键字筛选与清空界面缓存；管理员和工程师可查看）
 - 离线模拟数据源（正常运行/急停/系统故障/恢复正常）
 - 主窗口实时报警弹窗提醒（故障级手动处理、警告/提示级自动关闭）
@@ -152,7 +152,7 @@ HangRuiWpfSolution2/
 | 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警/历史/工序阶段报表导出、打开目录、过期报表清理 |
 | 用户管理 | `UserManagementView` | `UserManagementViewModel` | 按条件查询用户；弹窗新增/编辑（含“账户状态 → 启用”选项）；删除确认；账户与角色维护 |
 | 通信诊断 | `CommunicationDiagnosticsView` | `CommunicationDiagnosticsViewModel` | 连接/断开、开始/停止采集、点位实时值 |
-| 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 语言切换、PLC 参数、存储管理、离线模拟 |
+| 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 语言与字体大小（同行并排）、PLC 参数、存储管理、离线模拟 |
 | 日志管理 | `LogManagementView` | `LogManagementViewModel` | 操作日志查询、按级别/关键字筛选、清空界面缓存（管理员和工程师可查看） |
 | 功率监测 | `FunctionPageView` | `FunctionPageViewModel` | 通用指标页面（预留/示例） |
 
@@ -175,7 +175,7 @@ HangRuiWpfSolution2/
 ### 3.6 `HangRuiBendApp`（启动项目）
 
 - `App.xaml.cs`：注册所有服务与模块、初始化本地化管理器、创建主窗口、未登录按钮拦截、全局异常处理
-- `MainWindow.xaml` / `MainWindowViewModel`：顶部设备状态条、登录/注销、模式选择、总数量、实时报警弹窗、导航区域承载
+- `MainWindow.xaml` / `MainWindowViewModel`：顶部设备状态条（宽度按 `28*:72*` 占顶部内容区 35%）、登录/注销、模式选择、总数量、实时报警弹窗、导航区域承载；顶部参数条按 `Auto / * / Auto` 三列布局，窄窗口下优先保证“开始生产”“F5停止”完整显示，中间登录/注销/当前用户区裁切溢出
 - `Services/LoginDialogService.cs`、`MoldRadiusDialogService.cs`：对话框服务
 
 ### 3.7 `HangRuiBendApp.Localization`
