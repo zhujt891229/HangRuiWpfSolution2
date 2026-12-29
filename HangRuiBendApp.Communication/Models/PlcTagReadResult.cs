@@ -14,5 +14,5 @@ public sealed record PlcTagReadResult(
     double? EngineeringValue,
     string Unit,
     DateTime Timestamp,
-    string Group = "默认",
+    string Group = "Default",
     bool IsChanged = true);

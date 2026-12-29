@@ -44,7 +44,7 @@ public sealed class CsvReportService : IReportService
         var alarms = _alarmService.Query(from, to, level, null);
         var lines = new List<string>
         {
-            "发生时间,代码,级别,报警内容,区域,来源,是否活动,恢复时间,确认时间,确认人"
+            "Occurred At,Code,Level,Alarm Message,Area,Source,Is Active,Cleared At,Acknowledged At,Acknowledged By"
         };
 
         lines.AddRange(alarms.Select(alarm => Join(
@@ -54,7 +54,7 @@ public sealed class CsvReportService : IReportService
             alarm.Message,
             alarm.Area,
             alarm.Source,
-            alarm.IsActive ? "是" : "否",
+            alarm.IsActive ? "Yes" : "No",
             alarm.ClearedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty,
             alarm.AcknowledgedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty,
             alarm.AcknowledgedBy)));
@@ -64,7 +64,7 @@ public sealed class CsvReportService : IReportService
         {
             FilePath = path,
             RowCount = alarms.Count,
-            Summary = $"报警报表已生成：{alarms.Count} 条记录。"
+            Summary = $"Alarm report generated: {alarms.Count} records."
         };
     }
 
@@ -77,7 +77,7 @@ public sealed class CsvReportService : IReportService
         var points = _historyService.QueryAll(from, to, 10000);
         var lines = new List<string>
         {
-            "采样时间,点位名称,分组,数值,单位"
+            "Sample Time,Point Name,Group,Value,Unit"
         };
 
         lines.AddRange(points.Select(point => Join(
@@ -92,7 +92,7 @@ public sealed class CsvReportService : IReportService
         {
             FilePath = path,
             RowCount = points.Count,
-            Summary = $"历史数据报表已生成：{points.Count} 条采样记录。"
+            Summary = $"History data report generated: {points.Count} sample records."
         };
     }
 
@@ -104,7 +104,7 @@ public sealed class CsvReportService : IReportService
         var stageRecords = records ?? Array.Empty<ProductionStageRecord>();
         var lines = new List<string>
         {
-            "序号,阶段,开始时间,结束时间,耗时(秒),是否完成"
+            "No.,Stage,Start Time,End Time,Duration (s),Completed"
         };
 
         for (var index = 0; index < stageRecords.Count; index++)
@@ -116,7 +116,7 @@ public sealed class CsvReportService : IReportService
                 record.StartedAt.ToString("yyyy-MM-dd HH:mm:ss"),
                 record.EndedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty,
                 record.Duration.TotalSeconds.ToString("F3"),
-                record.EndedAt is null ? "否" : "是"));
+                record.EndedAt is null ? "No" : "Yes"));
         }
 
         var path = WriteReport("production-stage-report", lines);
@@ -124,7 +124,7 @@ public sealed class CsvReportService : IReportService
         {
             FilePath = path,
             RowCount = stageRecords.Count,
-            Summary = $"工序阶段报表已生成：{stageRecords.Count} 条记录。"
+            Summary = $"Stage duration report generated: {stageRecords.Count} records."
         };
     }
 

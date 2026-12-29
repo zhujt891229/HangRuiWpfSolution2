@@ -42,11 +42,11 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     private bool _autoReconnect = true;
     private int _purgeDays = 30;
     private string _statusMessage = string.Empty;
-    private string _connectionStatus = "未连接";
-    private string _currentUserText = "未登录";
+    private string _connectionStatus = "Disconnected";
+    private string _currentUserText = "Not logged in";
     private string _simulationScenario = SimulationService.ScenarioNormal;
     private bool _isSimulationRunning;
-    private string _simulationStatus = "离线模拟未运行。";
+    private string _simulationStatus = "Offline simulation is not running.";
     private string _maxPressure = string.Empty;
     private string _maxY1Position = string.Empty;
     private string _maxXPosition = string.Empty;
@@ -109,7 +109,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
         LoadConnectionSettings();
         LoadLimitSettings();
-        ConnectionStatus = _plcService.IsConnected ? "已连接" : "未连接";
+        ConnectionStatus = _plcService.IsConnected ? "Connected" : "Disconnected";
         CurrentUserText = FormatCurrentUser();
         _authService.AuthChanged += OnAuthChanged;
         _plcService.ConnectionChanged += OnConnectionChanged;
@@ -117,8 +117,8 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
         RefreshStorage();
         StatusMessage = HasSettingsPermission
-            ? "可修改连接参数并应用到当前会话，修改会写入 connections.json。"
-            : "当前账号没有系统设置权限，仅可查看。";
+            ? "Connection parameters can be modified and applied to the current session; changes are written to connections.json."
+            : "The current account has no system settings permission and is read-only.";
     }
 
     /// <summary>可选界面语言。</summary>
@@ -149,9 +149,9 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
             if (SetProperty(ref _minFontSize, value))
             {
                 _fontSizeService.SetMinFontSize(value);
-                StatusMessage = $"最小字体已设为 {value}，立即生效。";
+                StatusMessage = $"Minimum font size set to {value}, applied immediately.";
                 _tipsService.ShowSuccess(StatusMessage);
-                _operationLogService.Log("系统设置", StatusMessage);
+                _operationLogService.Log("System Settings", StatusMessage);
             }
         }
     }
@@ -260,7 +260,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
                 _simulationService.Scenario = value;
                 if (_simulationService.IsRunning)
                 {
-                    SimulationStatus = $"模拟运行中，已切换场景：{value}。";
+                    SimulationStatus = $"Simulation running; scenario switched to: {value}.";
                 }
             }
         }
@@ -386,7 +386,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
             || maxPressure <= 0 || maxY1Position <= 0 || maxXPosition <= 0
             || maxBendAngle <= 0 || maxAngleDeviation <= 0)
         {
-            StatusMessage = "保存失败：所有限位值必须为大于 0 的数字。";
+            StatusMessage = "Save failed: all limit values must be numbers greater than 0.";
             return;
         }
 
@@ -400,15 +400,15 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
                 MaxBendAngle = maxBendAngle,
                 MaxAngleDeviation = maxAngleDeviation
             });
-            StatusMessage = "限位参数已保存并写入 limits.json，立即生效。";
+            StatusMessage = "Limit settings saved to limits.json and applied immediately.";
             _tipsService.ShowSuccess(StatusMessage);
             _operationLogService.Log(
-                "系统设置",
-                $"限位参数已更新：压力≤{maxPressure:F1} MPa，Y1≤{maxY1Position:F1} mm，X≤{maxXPosition:F1} mm，角度≤{maxBendAngle:F1}°，偏差≤{maxAngleDeviation:F1}°。");
+                "System Settings",
+                $"Limit settings updated: pressure≤{maxPressure:F1} MPa, Y1≤{maxY1Position:F1} mm, X≤{maxXPosition:F1} mm, angle≤{maxBendAngle:F1}°, deviation≤{maxAngleDeviation:F1}°.");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"保存失败：写入 limits.json 出错：{ex.Message}";
+            StatusMessage = $"Save failed: {ex.Message}";
         }
     }
 
@@ -435,19 +435,19 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
         if (!IPAddress.TryParse(Ip?.Trim(), out _))
         {
-            StatusMessage = "保存失败：IP 地址格式不正确。";
+            StatusMessage = "Save failed: invalid IP address format.";
             return;
         }
 
         if (Port is < 1 or > 65535 || Rack < 0 || Slot < 0)
         {
-            StatusMessage = "保存失败：端口需为 1~65535，机架号和槽位号不能为负数。";
+            StatusMessage = "Save failed: port must be 1-65535; rack and slot cannot be negative.";
             return;
         }
 
         if (PollIntervalMs < 50 || ReadTimeoutMs < 100)
         {
-            StatusMessage = "保存失败：轮询周期至少 50 ms，读取超时至少 100 ms。";
+            StatusMessage = "Save failed: poll interval must be at least 50 ms and read timeout at least 100 ms.";
             return;
         }
 
@@ -473,13 +473,13 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         {
             _tagLibrary.SaveConnection(updated);
             await _plcService.ApplyConnectionSettingsAsync(updated);
-            StatusMessage = $"连接参数已保存并应用：{updated.Ip}:{updated.Port}（{updated.CpuType}，Rack {updated.Rack} / Slot {updated.Slot}）。";
+            StatusMessage = $"Connection parameters saved and applied: {updated.Ip}:{updated.Port} ({updated.CpuType}, Rack {updated.Rack} / Slot {updated.Slot}).";
             _tipsService.ShowSuccess(StatusMessage);
-            _operationLogService.Log("系统设置", StatusMessage);
+            _operationLogService.Log("System Settings", StatusMessage);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"连接参数已写入文件，但应用到当前会话失败：{ex.Message}";
+            StatusMessage = $"Connection parameters were written to file, but applying them to the current session failed: {ex.Message}";
         }
     }
 
@@ -488,14 +488,14 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     {
         StorageItems.Clear();
         var baseDir = AppContext.BaseDirectory;
-        StorageItems.Add(BuildStorageItem("历史数据", Path.Combine(baseDir, "logs", "history")));
-        StorageItems.Add(BuildStorageItem("报警归档", Path.Combine(baseDir, "logs", "alarms")));
-        StorageItems.Add(BuildStorageItem("报表输出", Path.Combine(baseDir, "reports")));
-        StorageItems.Add(BuildStorageItem("本地数据库", Path.Combine(baseDir, "data"), "hangrui.db"));
-        StorageItems.Add(BuildStorageItem("数据库备份", Path.Combine(baseDir, "data", "backups")));
-        StorageItems.Add(BuildStorageItem("用户旧文件", baseDir, "users.json"));
-        StorageItems.Add(BuildStorageItem("配方旧文件", baseDir, "recipes.json"));
-        StorageItems.Add(BuildStorageItem("操作日志旧文件", Path.Combine(baseDir, "logs"), "operation.log"));
+        StorageItems.Add(BuildStorageItem("History Data", Path.Combine(baseDir, "logs", "history")));
+        StorageItems.Add(BuildStorageItem("Alarm Archive", Path.Combine(baseDir, "logs", "alarms")));
+        StorageItems.Add(BuildStorageItem("Report Output", Path.Combine(baseDir, "reports")));
+        StorageItems.Add(BuildStorageItem("Local Database", Path.Combine(baseDir, "data"), "hangrui.db"));
+        StorageItems.Add(BuildStorageItem("Database Backups", Path.Combine(baseDir, "data", "backups")));
+        StorageItems.Add(BuildStorageItem("Legacy User File", baseDir, "users.json"));
+        StorageItems.Add(BuildStorageItem("Legacy Recipe File", baseDir, "recipes.json"));
+        StorageItems.Add(BuildStorageItem("Legacy Operation Log", Path.Combine(baseDir, "logs"), "operation.log"));
     }
 
     /// <summary>清理早于保留天数的历史分片。</summary>
@@ -508,15 +508,15 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
         if (PurgeDays < 1)
         {
-            StatusMessage = "清理失败：保留天数至少为 1 天。";
+            StatusMessage = "Cleanup failed: retention days must be at least 1.";
             return;
         }
 
         var before = DateTime.Today.AddDays(-PurgeDays);
         _historyService.PurgeBefore(before);
-        StatusMessage = $"已清理 {before:yyyy-MM-dd} 之前的历史数据文件。";
+        StatusMessage = $"Purged history data files before {before:yyyy-MM-dd}.";
         _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("系统设置", StatusMessage);
+        _operationLogService.Log("System Settings", StatusMessage);
         RefreshStorage();
     }
 
@@ -525,22 +525,22 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     {
         if (_plcService.IsConnected)
         {
-            SimulationStatus = "PLC 当前已连接，请先断开再启动离线模拟。";
+            SimulationStatus = "PLC is currently connected; disconnect before starting offline simulation.";
             return;
         }
 
         _simulationService.Scenario = SimulationScenario;
         _simulationService.Start();
-        SimulationStatus = $"离线模拟已启动，场景：{SimulationScenario}。";
-        _operationLogService.Log("离线模拟", SimulationStatus);
+        SimulationStatus = $"Offline simulation started; scenario: {SimulationScenario}.";
+        _operationLogService.Log("Offline Simulation", SimulationStatus);
     }
 
     /// <summary>停止离线模拟。</summary>
     private void StopSimulation()
     {
         _simulationService.Stop();
-        SimulationStatus = "离线模拟已停止。";
-        _operationLogService.Log("离线模拟", SimulationStatus);
+        SimulationStatus = "Offline simulation stopped.";
+        _operationLogService.Log("Offline Simulation", SimulationStatus);
     }
 
     /// <summary>模拟运行状态变化回调。</summary>
@@ -551,7 +551,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
             IsSimulationRunning = _simulationService.IsRunning;
             if (!_simulationService.IsRunning)
             {
-                SimulationStatus = "离线模拟已停止。";
+                SimulationStatus = "Offline simulation stopped.";
             }
         });
     }
@@ -564,7 +564,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
             return true;
         }
 
-        StatusMessage = "操作被拒绝：当前账号没有系统设置权限。";
+        StatusMessage = "Operation denied: the current account has no system settings permission.";
         return false;
     }
 
@@ -572,7 +572,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     private string FormatCurrentUser()
     {
         var user = _authService.CurrentUser;
-        return user is null ? "未登录" : $"{user.DisplayName}（{user.Role}）";
+        return user is null ? "Not logged in" : $"{user.DisplayName}（{user.Role}）";
     }
 
     /// <summary>构建存储目录统计项。</summary>
@@ -632,7 +632,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     {
         Application.Current.Dispatcher.Invoke(() =>
         {
-            ConnectionStatus = e.IsConnected ? "已连接" : "未连接";
+            ConnectionStatus = e.IsConnected ? "Connected" : "Disconnected";
             StatusMessage = e.Message;
         });
     }

@@ -37,7 +37,7 @@ Run("TubePathCalculator_UShape_EqualLegs", () =>
 
     AssertClose(total, result.TotalLength, 1e-6, "路径总长");
     AssertClose(leg, points[1].X - points[0].X, 1e-6, "第一腿长度");
-    var arcEnd = points.Last(point => point.Label == "弯弧 1");
+    var arcEnd = points.Last(point => point.Label == "Bend Arc 1");
     AssertClose(leg, Math.Abs(points[^1].X - arcEnd.X), 1e-6, "第二腿长度");
 });
 
@@ -72,7 +72,7 @@ Run("BendCompensation_InvalidSpan", () =>
 
 Run("TranslationFile_NoDuplicateKeys", () =>
 {
-    var jsonPath = Path.Combine(AppContext.BaseDirectory, "en-US.json");
+    var jsonPath = Path.Combine(AppContext.BaseDirectory, "zh-CN.json");
     var json = File.ReadAllText(jsonPath);
     var result = TranslationValidator.Validate(json);
     AssertTrue(
@@ -227,26 +227,46 @@ Run("LimitSettings_SupportsDoubleValues", () =>
     }
 });
 
-Run("LocalizationService_MessagePreservesArgs", () =>
+Run("LocalizationService_DefaultLanguageIsEnglish", () =>
+{
+    var path = Path.Combine(Path.GetTempPath(), "hangrui-ui-default-" + Guid.NewGuid().ToString("N") + ".json");
+    try
+    {
+        var service = new LocalizationService(path);
+        AssertTrue(service.CurrentLanguage == "en-US", "无配置文件时默认语言应为 en-US");
+        AssertTrue(service.IsEnglish, "默认应处于英文界面");
+        AssertTrue(service.Languages[0].Code == "en-US", "主语言应排在语言列表首位");
+        AssertTrue(service.Translate("Start Cycle") == "Start Cycle", "英文界面下英文源文本应原样显示");
+        AssertTrue(service.TranslateMessage("User admin logged in.") == "User admin logged in.", "英文界面下消息应原样显示");
+    }
+    finally
+    {
+        if (File.Exists(path)) File.Delete(path);
+    }
+});
+
+Run("LocalizationService_ChineseTranslatesEnglishSource", () =>
 {
     var path = Path.Combine(Path.GetTempPath(), "hangrui-ui-" + Guid.NewGuid().ToString("N") + ".json");
     try
     {
         var service = new LocalizationService(path);
+        AssertTrue(service.Translate("Start Cycle") == "Start Cycle", "英文模式不翻译");
+
+        service.SetLanguage("zh-CN");
+        AssertTrue(!service.IsEnglish, "切换后应处于中文界面");
+        AssertTrue(service.Translate("Start Cycle") == "开始生产", "中文界面应把英文源译为中文");
+        AssertTrue(service.Translate("Part Settings") == "零件设置", "导航文本应译为中文");
+        AssertTrue(!service.Translate("Startup").Contains("上升", StringComparison.Ordinal), "词汇表短词不应误嵌入单词内部");
+
+        var userLog = service.TranslateMessage("User 管理员 logged in.");
+        AssertTrue(userLog == "用户 管理员 登录成功。", "中文界面应按模板翻译并保留用户名参数");
+        var recipeLog = service.TranslateMessage("Recipe \"Push Bending-Q235\" added to the database.");
+        AssertTrue(recipeLog.Contains("配方", StringComparison.Ordinal), "中文界面应翻译配方日志骨架");
+        AssertTrue(recipeLog.Contains("Push Bending-Q235", StringComparison.Ordinal), "配方名参数应原样保留");
+
         service.SetLanguage("en-US");
-
-        var translated = service.TranslateMessage("配方“推弯-Q235-1200-60”已新增并写入数据库。");
-        AssertTrue(translated.Contains("Recipe", StringComparison.Ordinal), "句子骨架应翻译");
-        AssertTrue(translated.Contains("推弯-Q235-1200-60", StringComparison.Ordinal), "配方名参数应原样保留");
-        AssertTrue(!translated.Contains("Push Bending-Q235", StringComparison.Ordinal), "参数不应被词汇表误译");
-
-        var userLog = service.TranslateMessage("用户 管理员 登录成功。");
-        AssertTrue(userLog.Contains("logged in", StringComparison.Ordinal), "登录日志应翻译");
-        AssertTrue(userLog.Contains("管理员", StringComparison.Ordinal), "用户名参数应原样保留");
-
-        AssertTrue(service.Translate("开始生产") == "Start Cycle", "开始生产按钮英文应为 Start Cycle");
-        AssertTrue(service.Translate("零件设置") == "Part Settings", "零件设置导航英文应为 Part Settings");
-        AssertTrue(service.Translate("零") == "Pt", "零件设置导航图标英文应为 Pt");
+        AssertTrue(service.Translate("Start Cycle") == "Start Cycle", "切回英文应恢复英文源显示");
     }
     finally
     {
@@ -344,11 +364,11 @@ Run("PermissionPolicy_RoleRules", () =>
 
 Run("UserAccount_RoleTextAndStatusText", () =>
 {
-    AssertTrue(new UserAccount { Role = UserRole.Administrator }.RoleText == "管理员", "管理员显示文本");
-    AssertTrue(new UserAccount { Role = UserRole.Engineer }.RoleText == "工程师", "工程师显示文本");
-    AssertTrue(new UserAccount { Role = UserRole.Operator }.RoleText == "操作员", "操作员显示文本");
-    AssertTrue(new UserAccount { IsEnabled = true }.StatusText == "启用", "启用状态文本");
-    AssertTrue(new UserAccount { IsEnabled = false }.StatusText == "停用", "停用状态文本");
+    AssertTrue(new UserAccount { Role = UserRole.Administrator }.RoleText == "Administrator", "管理员显示文本");
+    AssertTrue(new UserAccount { Role = UserRole.Engineer }.RoleText == "Engineer", "工程师显示文本");
+    AssertTrue(new UserAccount { Role = UserRole.Operator }.RoleText == "Operator", "操作员显示文本");
+    AssertTrue(new UserAccount { IsEnabled = true }.StatusText == "Enable", "启用状态文本");
+    AssertTrue(new UserAccount { IsEnabled = false }.StatusText == "Disable", "停用状态文本");
 });
 
 Run("RecipeService_DuplicateName", () =>
@@ -408,7 +428,7 @@ Run("BendGeometryStrategy_UShape", () =>
     };
 
     var calculator = new TubePathCalculator(new UShapeBendGeometryStrategy());
-    AssertTrue(calculator.StrategyName == "U型弯", "默认策略名称");
+    AssertTrue(calculator.StrategyName == "U-Bend", "默认策略名称");
     AssertClose(total, calculator.Calculate(recipe, 1.0).TotalLength, 1e-6, "策略路径长度");
 });
 
@@ -503,6 +523,108 @@ Run("DatabaseBackup_OncePerDay", () =>
     finally
     {
         Directory.Delete(root, true);
+    }
+});
+
+Run("OperationLog_DefaultsToEnglish", () =>
+{
+    var path = Path.Combine(Path.GetTempPath(), "hangrui-ui-log-" + Guid.NewGuid().ToString("N") + ".json");
+    var logPath = Path.Combine(Path.GetTempPath(), "hangrui-oplog-" + Guid.NewGuid().ToString("N") + ".log");
+    try
+    {
+        var localization = new LocalizationService(path);
+        localization.SetLanguage("zh-CN");
+
+        var service = new FileOperationLogService(logPath);
+        service.Log("Recipe", "Recipe \"Push Bending-Q235\" added to the database.");
+
+        var entry = service.Entries[0];
+        AssertTrue(entry.Level == "Info", "level 落库应为英文 Info");
+        AssertTrue(entry.Category == "Recipe", "category 落库应为英文 Recipe");
+        AssertTrue(entry.User == "System", "user 落库应为英文 System");
+        AssertTrue(entry.Message.Contains("Push Bending-Q235", StringComparison.Ordinal), "message 参数应原样保留");
+
+        var line = File.ReadAllText(logPath);
+        AssertTrue(line.Contains("Info") && line.Contains("Recipe"), "日志文件应写入英文字段");
+        AssertTrue(localization.TranslateMessage(entry.Message).Contains("配方", StringComparison.Ordinal),
+            "中文界面下可按模板翻译成中文显示");
+    }
+    finally
+    {
+        if (File.Exists(path)) File.Delete(path);
+        if (File.Exists(logPath)) File.Delete(logPath);
+    }
+});
+
+Run("DatabaseOperationLog_DefaultsToEnglish", () =>
+{
+    var root = Path.Combine(Path.GetTempPath(), "hangrui-oplogdb-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(root);
+    var dbPath = Path.Combine(root, "hangrui.db");
+    try
+    {
+        using var database = new LocalDatabase(dbPath);
+        var service = new DatabaseOperationLogService(database);
+
+        service.Log("Permission", "User 管理员 logged in.");
+
+        var stored = database.GetLogs(10);
+        AssertTrue(stored.Count == 1, "应写入一条日志");
+        var entry = stored[0];
+        AssertTrue(entry.Level == "Info", "数据库 level 应为英文 Info");
+        AssertTrue(entry.Category == "Permission", "数据库 category 应为英文 Permission");
+        AssertTrue(entry.Message == "User 管理员 logged in.", "数据库 message 应为英文模板且保留用户名");
+    }
+    finally
+    {
+        DeleteDirectoryWithRetry(root);
+    }
+});
+
+Run("RecipeBendMode_StoredInEnglish", () =>
+{
+    var root = Path.Combine(Path.GetTempPath(), "hangrui-bendmode-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(root);
+    var dbPath = Path.Combine(root, "hangrui.db");
+    var legacyPath = Path.Combine(root, "recipes.json");
+    try
+    {
+        AssertTrue(BendModeStorage.ToStored("推弯") == "Push Bending", "历史中文推弯应映射为 Push Bending");
+        AssertTrue(BendModeStorage.ToStored("拉弯") == "Pull Bending", "历史中文拉弯应映射为 Pull Bending");
+        AssertTrue(BendModeStorage.FromStored("Push Bending") == "Push Bending", "英文源应原样返回");
+        AssertTrue(BendModeStorage.FromStored("Pull Bending") == "Pull Bending", "英文源应原样返回");
+
+        using var database = new LocalDatabase(dbPath);
+        var legacy = new[]
+        {
+            new RecipeEntity
+            {
+                Id = "legacy-pull",
+                Name = "Legacy Pull Recipe",
+                BendMode = "拉弯",
+                PayloadJson = "{}",
+                CompensationCalculatedAt = DateTime.Now,
+                UpdatedAt = DateTime.Now
+            }
+        };
+        database.SaveRecipes(legacy);
+        new DatabaseMigrationService(database).Migrate();
+
+        var stored = database.GetRecipes().Single(item => item.Id == "legacy-pull");
+        AssertTrue(stored.BendMode == "Pull Bending", "迁移后历史 BendMode 应为英文 Pull Bending");
+
+        var service = new SqlSugarRecipeService(database, legacyPath);
+        var loaded = service.Recipes.Single(item => item.Id == "legacy-pull");
+        AssertTrue(loaded.BendMode == "Pull Bending", "业务层读回应为英文源 Pull Bending");
+
+        loaded.BendMode = "Push Bending";
+        service.AddOrUpdate(loaded);
+        var persisted = database.GetRecipes().Single(item => item.Id == "legacy-pull");
+        AssertTrue(persisted.BendMode == "Push Bending", "更新后数据库 BendMode 应为英文 Push Bending");
+    }
+    finally
+    {
+        DeleteDirectoryWithRetry(root);
     }
 });
 

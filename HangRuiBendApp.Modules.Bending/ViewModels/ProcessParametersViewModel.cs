@@ -24,7 +24,7 @@ public sealed class ProcessParametersViewModel : BindableBase
     private BendPoint? _selectedPoint;
 
     /// <summary>状态提示文字。</summary>
-    private string _statusMessage = "已加载模拟程序 P342.5，未连接设备。";
+    private string _statusMessage = "Simulated program P342.5 loaded; no device connected.";
 
     /// <summary>
     /// 创建 ViewModel、加载当前程序并注册命令。
@@ -92,32 +92,32 @@ public sealed class ProcessParametersViewModel : BindableBase
     /// <summary>打开程序（模拟）。</summary>
     private void Open()
     {
-        StatusMessage = $"打开程序：{Program.Parameters.ProgramPath}（模拟）";
+        StatusMessage = $"Open program: {Program.Parameters.ProgramPath} (simulation)";
     }
 
     /// <summary>保存当前程序。</summary>
     private void Save()
     {
         _programService.Save(Program);
-        StatusMessage = $"已保存程序 P{Program.Parameters.PartNumber}，完成计数 {Program.Parameters.CompletedCount}。";
+        StatusMessage = $"Program P{Program.Parameters.PartNumber} saved; completed count {Program.Parameters.CompletedCount}.";
     }
 
     /// <summary>另存为（占位操作，尚未接入文件对话框）。</summary>
     private void SaveAs()
     {
-        StatusMessage = "另存为功能为占位操作，尚未接入文件对话框。";
+        StatusMessage = "Save As is a placeholder and not yet connected to a file dialog.";
     }
 
     /// <summary>复位 F1 报告（模拟）。</summary>
     private void ResetReport()
     {
-        StatusMessage = "F1 报告已复位（模拟）。";
+        StatusMessage = "F1 report reset (simulation).";
     }
 
     /// <summary>下发开始循环指令（模拟）。</summary>
     private void StartCycle()
     {
-        StatusMessage = "已下发开始循环指令（模拟），未连接实际设备。";
+        StatusMessage = "Start cycle command sent (simulation); no physical device connected.";
     }
 
     /// <summary>关闭页面并返回设备总览。</summary>
@@ -129,7 +129,7 @@ public sealed class ProcessParametersViewModel : BindableBase
     /// <summary>显示当前 CLR 测量值（模拟）。</summary>
     private void MeasureClr()
     {
-        StatusMessage = $"CLR 测量值：{Program.Calibration.MeasuredClr:F2} mm（模拟）。";
+        StatusMessage = $"CLR measured value: {Program.Calibration.MeasuredClr:F2} mm (simulation).";
     }
 
     /// <summary>打开角度矫正对话框，并在确认后回写矫正结果说明。</summary>
@@ -144,7 +144,7 @@ public sealed class ProcessParametersViewModel : BindableBase
 
         if (dialog.ShowDialog() == true)
         {
-            StatusMessage = $"角度矫正已应用：D1={dialogViewModel.D1:F1} mm，D2={dialogViewModel.D2:F1} mm，角度={dialogViewModel.AngleCorrection:F1}°。";
+            StatusMessage = $"Angle correction applied: D1={dialogViewModel.D1:F1} mm, D2={dialogViewModel.D2:F1} mm, angle={dialogViewModel.AngleCorrection:F1}°.";
         }
     }
 }

@@ -21,22 +21,22 @@ public sealed class BendCompensationService : IBendCompensationService
             || !double.IsFinite(request.MeasurementSpan)
             || !double.IsFinite(request.BendRadius))
         {
-            return BendCompensationResult.Failure("输入数据超出有效范围。");
+            return BendCompensationResult.Failure("Input data is out of the valid range.");
         }
 
         if (request.MeasurementSpan <= 0)
         {
-            return BendCompensationResult.Failure("测量间距 L 必须大于 0。");
+            return BendCompensationResult.Failure("Measurement Span L must be greater than 0.");
         }
 
         if (request.BendRadius <= 0)
         {
-            return BendCompensationResult.Failure("弯曲半径 R 必须大于 0。");
+            return BendCompensationResult.Failure("Bend Radius R must be greater than 0.");
         }
 
         if (request.D1 <= 0 || request.D2 <= 0)
         {
-            return BendCompensationResult.Failure("D1 和 D2 必须大于 0。");
+            return BendCompensationResult.Failure("D1 and D2 must be greater than 0.");
         }
 
         // 对应工程师给出的补偿公式：ΔL = R * ArcTan((D2 - D1) / L)，
@@ -46,7 +46,7 @@ public sealed class BendCompensationService : IBendCompensationService
         var result = BendCompensationResult.Success(angleRadians, request.BendRadius);
         if (!double.IsFinite(result.ExtraPushLength))
         {
-            return BendCompensationResult.Failure("输入数据超出有效范围。");
+            return BendCompensationResult.Failure("Input data is out of the valid range.");
         }
 
         return result;

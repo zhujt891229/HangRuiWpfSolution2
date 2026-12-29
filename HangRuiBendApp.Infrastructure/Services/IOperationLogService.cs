@@ -18,9 +18,9 @@ public interface IOperationLogService
     /// </summary>
     /// <param name="category">日志分类。</param>
     /// <param name="message">日志正文。</param>
-    /// <param name="level">日志级别，默认“信息”。</param>
+    /// <param name="level">日志级别，默认“Info”。</param>
     /// <param name="user">操作者名称；为空时自动取当前登录用户。</param>
-    void Log(string category, string message, string level = "信息", string? user = null);
+    void Log(string category, string message, string level = "Info", string? user = null);
 
     /// <summary>清空内存中的日志条目。</summary>
     void Clear();

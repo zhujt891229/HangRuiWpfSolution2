@@ -83,7 +83,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
     private Transform3D _receivingTableTransform = Transform3D.Identity;
 
     /// <summary>状态提示文字，描述当前所处工艺阶段。</summary>
-    private string _statusMessage = "已加载配方，可播放折弯演示。";
+    private string _statusMessage = "Recipe loaded; ready to play the bending demo.";
 
     /// <summary>
     /// 创建 ViewModel：加载配方、注册命令并构建初始场景。
@@ -183,8 +183,8 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
                 }
 
                 StatusMessage = value
-                    ? "实时模式：机构与圆管进度由 PLC 状态驱动。"
-                    : "演示模式：可播放或拖动进度查看折弯成形。";
+                    ? "Live mode: mechanism and tube progress are driven by PLC state."
+                    : "Demo mode: play or drag the progress to view bend forming.";
                 RebuildScene();
                 RaiseCommands();
             }
@@ -241,7 +241,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
     }
 
     /// <summary>模式文字：“实时”或“演示”。</summary>
-    public string ModeText => UseLiveData ? "实时" : "演示";
+    public string ModeText => UseLiveData ? "Live" : "Demo";
 
     /// <summary>播放演示的命令。</summary>
     public DelegateCommand PlayCommand { get; }
@@ -273,7 +273,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         }
 
         _animationTimer.Start();
-        StatusMessage = "正在演示圆管折弯成形。";
+        StatusMessage = "Demonstrating tube bend forming.";
         RaiseCommands();
     }
 
@@ -281,7 +281,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
     private void Pause()
     {
         _animationTimer.Stop();
-        StatusMessage = "演示已暂停。";
+        StatusMessage = "Demo paused.";
         RaiseCommands();
     }
 
@@ -290,7 +290,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
     {
         _animationTimer.Stop();
         Progress = 0;
-        StatusMessage = "演示已复位，可重新播放。";
+        StatusMessage = "Demo reset; ready to play again.";
         RaiseCommands();
     }
 
@@ -301,7 +301,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         if (Progress >= 1)
         {
             _animationTimer.Stop();
-            StatusMessage = "折弯演示完成。";
+            StatusMessage = "Bending demo complete.";
             RaiseCommands();
         }
     }
@@ -393,13 +393,13 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
         {
             var t = FeedEndProgress <= 0 ? 1 : p / FeedEndProgress;
             feedOffsetX = -FeedDistance * (1 - t);
-            stageMessage = $"送料中：4 组送料滚轮将管料送至折弯位置（{t:P0}）。";
+            stageMessage = $"Feeding: 4 feeding rollers move the tube to the bending position ({t:P0}).";
         }
         else if (p <= ApproachEndProgress)
         {
             var t = (p - FeedEndProgress) / (ApproachEndProgress - FeedEndProgress);
             radialDistance = Lerp(farRadius, contactRadius, Smooth(t));
-            stageMessage = "推弯模具前进，抵住管料。";
+            stageMessage = "Push-bending mold advances and contacts the tube.";
         }
         else if (p <= BendEndProgress)
         {
@@ -408,7 +408,7 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
             bendAngleDeg = maxBendAngle * t;
             radialDistance = contactRadius;
             radialAngleDeg = -90 + bendAngleDeg;
-            stageMessage = $"折弯中：推弯模具抵住管料推弯，当前角度 {bendAngleDeg:F0}°。";
+            stageMessage = $"Bending: push-bending mold contacts and bends the tube; current angle {bendAngleDeg:F0}°.";
         }
         else
         {
@@ -418,8 +418,8 @@ public sealed class BendSimulationViewModel : BindableBase, IDestructible
             radialDistance = Lerp(contactRadius, farRadius, Smooth(t));
             radialAngleDeg = -90 + bendAngleDeg;
             stageMessage = t >= 0.999
-                ? "折弯结束：管料已成形为 U 型，推弯模具已回退。"
-                : "折弯完成，推弯模具回退。";
+                ? "Bending finished: the tube is formed into a U shape and the push-bending mold has retracted."
+                : "Bending complete; push-bending mold retracted.";
         }
 
         var rad = radialAngleDeg * Math.PI / 180.0;

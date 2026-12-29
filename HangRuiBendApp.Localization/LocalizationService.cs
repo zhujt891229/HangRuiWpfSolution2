@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace HangRuiBendApp.Localization;
 
-/// <summary>本地化服务实现：读取内嵌英文字典、支持精确与模板匹配，并持久化语言选择。</summary>
+/// <summary>本地化服务实现：源码与存储基准为英文，读取内嵌英译中词典，仅在中文界面按需翻译并持久化语言选择。</summary>
 public sealed class LocalizationService : ILocalizationService
 {
     /// <summary>中文语言代码。</summary>
@@ -18,17 +18,17 @@ public sealed class LocalizationService : ILocalizationService
     /// <summary>语言设置文件路径。</summary>
     private readonly string _settingsPath;
 
-    /// <summary>英文精确词典。</summary>
-    private readonly Dictionary<string, string> _english;
+    /// <summary>英译中精确词典。</summary>
+    private readonly Dictionary<string, string> _chinese;
 
-    /// <summary>英文模板规则，按声明顺序匹配。</summary>
+    /// <summary>英译中模板规则，按声明顺序匹配。</summary>
     private readonly List<TemplateRule> _templates;
 
     /// <summary>技术词汇表（按词长降序），用于点位名称等未逐条收录文本的兜底翻译。</summary>
     private readonly List<KeyValuePair<string, string>> _glossary;
 
-    /// <summary>当前语言代码。</summary>
-    private string _currentLanguage = Chinese;
+    /// <summary>当前语言代码（默认英文，面向以英语为主的用户群体）。</summary>
+    private string _currentLanguage = English;
 
     /// <summary>创建本地化服务并读取已保存语言。</summary>
     /// <param name="settingsPath">语言设置文件路径；为空时使用运行目录 ui-settings.json。</param>
@@ -37,11 +37,11 @@ public sealed class LocalizationService : ILocalizationService
         _settingsPath = settingsPath ?? Path.Combine(AppContext.BaseDirectory, "ui-settings.json");
         Languages = new[]
         {
-            new LanguageOption(Chinese, "中文"),
-            new LanguageOption(English, "English")
+            new LanguageOption(English, "English"),
+            new LanguageOption(Chinese, "Chinese")
         };
 
-        LoadTranslations(out _english, out _templates, out _glossary);
+        LoadTranslations(out _chinese, out _templates, out _glossary);
         LoadLanguage();
         ApplyCulture();
     }
@@ -64,7 +64,7 @@ public sealed class LocalizationService : ILocalizationService
     {
         var normalized = Languages.Any(option => string.Equals(option.Code, languageCode, StringComparison.OrdinalIgnoreCase))
             ? Languages.First(option => string.Equals(option.Code, languageCode, StringComparison.OrdinalIgnoreCase)).Code
-            : Chinese;
+            : English;
 
         if (string.Equals(normalized, _currentLanguage, StringComparison.Ordinal))
         {
@@ -94,12 +94,25 @@ public sealed class LocalizationService : ILocalizationService
         }
     }
 
-    /// <summary>把中文源文本翻译为当前语言文本。</summary>
-    /// <param name="text">中文源文本。</param>
-    /// <returns>翻译后的文本；无匹配时返回原文。</returns>
-    public string Translate(string text)
+    /// <summary>把英文源文本翻译为当前语言文本；英文界面直接返回源文本。</summary>
+    /// <param name="text">英文源文本。</param>
+    /// <returns>当前语言文本；无匹配时返回原文。</returns>
+    public string Translate(string text) => IsEnglish ? text : TranslateToChinese(text);
+
+    /// <summary>
+    /// 翻译结构化消息（日志正文、报警描述等）：只做精确词典与模板匹配，
+    /// 模板参数原样保留，不使用词汇表兜底，避免误译配方名、用户名等自由业务数据。
+    /// </summary>
+    /// <param name="text">英文消息文本。</param>
+    /// <returns>当前语言消息；英文界面或模板未命中时返回原文。</returns>
+    public string TranslateMessage(string text) => IsEnglish ? text : TranslateMessageToChinese(text);
+
+    /// <summary>把英文源文本按英译中词典与模板翻译为中文。</summary>
+    /// <param name="text">英文源文本。</param>
+    /// <returns>中文文本；无匹配时返回原文。</returns>
+    private string TranslateToChinese(string text)
     {
-        if (string.IsNullOrEmpty(text) || !IsEnglish || !ContainsChinese(text))
+        if (string.IsNullOrEmpty(text) || !ContainsLatin(text))
         {
             return text;
         }
@@ -107,20 +120,17 @@ public sealed class LocalizationService : ILocalizationService
         return TranslateCore(text, 0);
     }
 
-    /// <summary>
-    /// 翻译结构化消息（日志正文、报警描述等）：只做精确词典与模板匹配，
-    /// 模板参数原样保留，不使用词汇表兜底，避免误译配方名、用户名等自由业务数据。
-    /// </summary>
-    /// <param name="text">中文消息文本。</param>
-    /// <returns>翻译后的消息；无匹配模板时返回原文。</returns>
-    public string TranslateMessage(string text)
+    /// <summary>把英文结构化消息按模板翻译为中文并保留参数原值。</summary>
+    /// <param name="text">英文消息文本。</param>
+    /// <returns>中文消息；无匹配模板时返回原文。</returns>
+    private string TranslateMessageToChinese(string text)
     {
-        if (string.IsNullOrEmpty(text) || !IsEnglish || !ContainsChinese(text))
+        if (string.IsNullOrEmpty(text) || !ContainsLatin(text))
         {
             return text;
         }
 
-        if (_english.TryGetValue(text, out var exact))
+        if (_chinese.TryGetValue(text, out var exact))
         {
             return exact;
         }
@@ -144,7 +154,7 @@ public sealed class LocalizationService : ILocalizationService
     }
 
     /// <summary>索引器：供按键查询使用。</summary>
-    /// <param name="key">中文源文本。</param>
+    /// <param name="key">英文源文本。</param>
     /// <returns>当前语言文本。</returns>
     public string this[string key] => Translate(key);
 
@@ -154,7 +164,7 @@ public sealed class LocalizationService : ILocalizationService
     /// <returns>翻译结果。</returns>
     private string TranslateCore(string text, int depth)
     {
-        if (_english.TryGetValue(text, out var exact))
+        if (_chinese.TryGetValue(text, out var exact))
         {
             return exact;
         }
@@ -191,16 +201,26 @@ public sealed class LocalizationService : ILocalizationService
         var result = text;
         foreach (var pair in _glossary)
         {
-            if (result.Contains(pair.Key, StringComparison.Ordinal))
+            var key = pair.Key;
+            if (Regex.IsMatch(key, @"^[A-Za-z0-9][A-Za-z0-9 ._-]*$"))
             {
-                result = result.Replace(pair.Key, pair.Value, StringComparison.Ordinal);
+                // 纯英文术语按词边界匹配，避免把 Up/Set/Main 等短词误嵌入 Setup/Startup 等单词内部
+                result = Regex.Replace(
+                    result,
+                    @"(?<![A-Za-z0-9])" + Regex.Escape(key) + @"(?![A-Za-z0-9])",
+                    pair.Value,
+                    RegexOptions.IgnoreCase);
+            }
+            else if (result.Contains(key, StringComparison.Ordinal))
+            {
+                result = result.Replace(key, pair.Value, StringComparison.Ordinal);
             }
         }
 
         return result;
     }
 
-    /// <summary>加载内嵌英文翻译资源。</summary>
+    /// <summary>加载内嵌英译中词典资源。</summary>
     /// <param name="strings">精确词典。</param>
     /// <param name="templates">模板规则。</param>
     /// <param name="glossary">技术词汇表。</param>
@@ -215,7 +235,7 @@ public sealed class LocalizationService : ILocalizationService
 
         var assembly = Assembly.GetExecutingAssembly();
         var resourceName = assembly.GetManifestResourceNames()
-            .FirstOrDefault(name => name.EndsWith("Translations.en-US.json", StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(name => name.EndsWith("Translations.zh-CN.json", StringComparison.OrdinalIgnoreCase));
         if (resourceName is null)
         {
             return;
@@ -234,7 +254,7 @@ public sealed class LocalizationService : ILocalizationService
         if (!validation.IsValid)
         {
             System.Diagnostics.Debug.WriteLine(
-                $"翻译文件存在重复 Key：strings=[{string.Join(", ", validation.DuplicateStringKeys)}], " +
+                $"Duplicate keys in translation file: strings=[{string.Join(", ", validation.DuplicateStringKeys)}], " +
                 $"templates=[{string.Join(", ", validation.DuplicateTemplateKeys)}], " +
                 $"glossary=[{string.Join(", ", validation.DuplicateGlossaryKeys)}]");
         }
@@ -293,7 +313,7 @@ public sealed class LocalizationService : ILocalizationService
         }
         catch (Exception)
         {
-            // 设置文件损坏时回退中文。
+            // 设置文件损坏时沿用默认英文。
         }
     }
 
@@ -323,14 +343,14 @@ public sealed class LocalizationService : ILocalizationService
         }
     }
 
-    /// <summary>判断字符串是否包含中文字符。</summary>
+    /// <summary>判断字符串是否包含英文字母（英文源文本才需要进入英译中流程）。</summary>
     /// <param name="text">待检测文本。</param>
-    /// <returns>包含中文返回 true。</returns>
-    internal static bool ContainsChinese(string text)
+    /// <returns>包含英文字母返回 true。</returns>
+    internal static bool ContainsLatin(string text)
     {
         foreach (var ch in text)
         {
-            if (ch >= '\u4e00' && ch <= '\u9fff')
+            if (ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z')
             {
                 return true;
             }
@@ -339,18 +359,18 @@ public sealed class LocalizationService : ILocalizationService
         return false;
     }
 
-    /// <summary>中译英模板规则。</summary>
+    /// <summary>英译中模板规则。</summary>
     private sealed class TemplateRule
     {
-        /// <summary>用于匹配中文动态文本的正则。</summary>
+        /// <summary>用于匹配英文动态文本的正则。</summary>
         public Regex Regex { get; }
 
-        /// <summary>英文输出模板，使用 {0}、{1} 等占位。</summary>
+        /// <summary>中文输出模板，使用 {0}、{1} 等占位。</summary>
         public string Translation { get; }
 
         /// <summary>创建模板规则。</summary>
-        /// <param name="template">含 {n} 占位的中文模板。</param>
-        /// <param name="translation">含 {n} 占位的英文模板。</param>
+        /// <param name="template">含 {n} 占位的英文模板。</param>
+        /// <param name="translation">含 {n} 占位的中文模板。</param>
         public TemplateRule(string template, string translation)
         {
             Translation = translation;
@@ -392,10 +412,10 @@ public sealed class LocalizationService : ILocalizationService
     /// <summary>模板词条。</summary>
     private sealed class TemplateFileItem
     {
-        /// <summary>中文模板。</summary>
+        /// <summary>英文模板。</summary>
         public string From { get; set; } = string.Empty;
 
-        /// <summary>英文模板。</summary>
+        /// <summary>中文模板。</summary>
         public string To { get; set; } = string.Empty;
     }
 
@@ -403,6 +423,6 @@ public sealed class LocalizationService : ILocalizationService
     private sealed class LanguageSettings
     {
         /// <summary>语言代码。</summary>
-        public string Language { get; set; } = Chinese;
+        public string Language { get; set; } = English;
     }
 }

@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Translations\en-US.json" />
+    <EmbeddedResource Include="Translations\zh-CN.json" />
   </ItemGroup>
 
 </Project>

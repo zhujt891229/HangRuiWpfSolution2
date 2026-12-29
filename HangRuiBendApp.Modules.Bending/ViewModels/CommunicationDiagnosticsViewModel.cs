@@ -27,10 +27,10 @@ public sealed class CommunicationDiagnosticsViewModel : BindableBase, IDestructi
     private bool _isConnected;
 
     /// <summary>连接状态提示文字。</summary>
-    private string _connectionMessage = "尚未连接 PLC。";
+    private string _connectionMessage = "PLC is not connected yet.";
 
     /// <summary>状态栏提示文字。</summary>
-    private string _statusMessage = "可连接 PLC 后逐点核对地址、类型与量程。";
+    private string _statusMessage = "Connect the PLC to verify addresses, types and ranges point by point.";
 
     /// <summary>
     /// 创建 ViewModel、准备点位监视列表并注册命令。
@@ -84,7 +84,7 @@ public sealed class CommunicationDiagnosticsViewModel : BindableBase, IDestructi
 
     /// <summary>连接参数的汇总文字。</summary>
     public string ConnectionText =>
-        $"IP：{Ip}   CPU：{CpuType}   机架/槽位：{Rack}/{Slot}   采集周期：{PollIntervalMs} ms";
+        $"IP: {Ip}   CPU: {CpuType}   Rack/Slot: {Rack}/{Slot}   Poll interval: {PollIntervalMs} ms";
 
     /// <summary>当前是否已连接 PLC。</summary>
     public bool IsConnected
@@ -137,13 +137,13 @@ public sealed class CommunicationDiagnosticsViewModel : BindableBase, IDestructi
     {
         try
         {
-            StatusMessage = "正在连接 PLC...";
+            StatusMessage = "Connecting to PLC...";
             await _plcService.ConnectAsync();
             _plcService.StartPolling();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"连接失败：{ex.Message}";
+            StatusMessage = $"Connection failed: {ex.Message}";
         }
     }
 
@@ -151,21 +151,21 @@ public sealed class CommunicationDiagnosticsViewModel : BindableBase, IDestructi
     private void Disconnect()
     {
         _plcService.Disconnect();
-        StatusMessage = "已断开 PLC 连接。";
+        StatusMessage = "PLC disconnected.";
     }
 
     /// <summary>启动周期采集。</summary>
     private void StartPolling()
     {
         _plcService.StartPolling();
-        StatusMessage = $"已启动周期采集，周期 {PollIntervalMs} ms。";
+        StatusMessage = $"Cyclic polling started; interval {PollIntervalMs} ms.";
     }
 
     /// <summary>停止周期采集。</summary>
     private void StopPolling()
     {
         _plcService.StopPolling();
-        StatusMessage = "已停止周期采集。";
+        StatusMessage = "Cyclic polling stopped.";
     }
 
     /// <summary>立即读取一次全部点位并刷新显示。</summary>
@@ -175,11 +175,11 @@ public sealed class CommunicationDiagnosticsViewModel : BindableBase, IDestructi
         {
             var readings = await _plcService.ReadBatchAsync(_plcService.Tags);
             ApplyReadings(readings);
-            StatusMessage = $"已刷新 {readings.Count} 个点位。";
+            StatusMessage = $"Refreshed {readings.Count} points.";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"刷新失败：{ex.Message}";
+            StatusMessage = $"Refresh failed: {ex.Message}";
         }
     }
 

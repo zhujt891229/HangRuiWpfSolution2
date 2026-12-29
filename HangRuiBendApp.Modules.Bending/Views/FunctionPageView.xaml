@@ -96,7 +96,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <GroupBox Grid.Row="2" Header="参数设置" Padding="16">
+            <GroupBox Grid.Row="2" Header="Parameter Settings" Padding="16">
                 <ItemsControl ItemsSource="{Binding Parameters}" Margin="0,6,0,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -126,7 +126,7 @@
                 </ItemsControl>
             </GroupBox>
 
-            <GroupBox Grid.Row="3" Header="状态信息" Padding="16" Margin="0,16,0,0">
+            <GroupBox Grid.Row="3" Header="Status Information" Padding="16" Margin="0,16,0,0">
                 <ItemsControl ItemsSource="{Binding StatusItems}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -152,9 +152,9 @@
             </GroupBox>
 
             <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,20,0,0">
-                <Button Content="应用" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ApplyCommand}" />
-                <Button Content="复位" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetCommand}" />
-                <Button Content="返回运行总览" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding HomeCommand}" />
+                <Button Content="Apply" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ApplyCommand}" />
+                <Button Content="Reset" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetCommand}" />
+                <Button Content="Back to Overview" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding HomeCommand}" />
                 <TextBlock Text="{Binding StatusMessage}"
                            MaxWidth="620"
                            Margin="10,0,0,0"

@@ -14,66 +14,66 @@ public static class ProductionSignalDefinitions
     {
         new ProductionSignalDefinition(
             ProductionStage.Loading,
-            "上料台有料",
-            new[] { "上料台有料", "上料检测", "上料物料检测", "排料到位" }),
+            "Loading Table Has Material",
+            new[] { "Loading Table Has Material", "Loading Detection", "Loading Material Detection", "Discharge In Place" }),
         new ProductionSignalDefinition(
             ProductionStage.Lifting,
-            "抬升机上升到位",
-            new[] { "抬升机上升到位", "抬升到位", "抬升气缸到位", "抬升机上升" }),
+            "Lifter Raised In Place",
+            new[] { "Lifter Raised In Place", "Lift In Place", "Lift Cylinder In Place", "Lifter Up" }),
         new ProductionSignalDefinition(
             ProductionStage.Waiting,
-            "等料台抬升到位",
-            new[] { "等料台抬升到位", "等料台到位", "二次抬升到位" }),
+            "Waiting Table Raised In Place",
+            new[] { "Waiting Table Raised In Place", "Waiting Table In Place", "Secondary Lift In Place" }),
         new ProductionSignalDefinition(
             ProductionStage.Mandrel,
-            "芯棒插入到位",
-            new[] { "芯棒插入到位", "芯棒前进到位", "芯棒到位" }),
+            "Mandrel Inserted In Place",
+            new[] { "Mandrel Inserted In Place", "Mandrel Forward In Place", "Mandrel In Place" }),
         new ProductionSignalDefinition(
             ProductionStage.Feeding,
-            "送料定位完成",
-            new[] { "送料定位完成", "送料到位", "校准完成", "定位完成" }),
+            "Feeding And Positioning Complete",
+            new[] { "Feeding And Positioning Complete", "Feeding In Place", "Calibration Complete", "Positioning Complete" }),
         new ProductionSignalDefinition(
             ProductionStage.Bending,
-            "推弯激活",
-            new[] { "推弯激活" }),
+            "Push Bending Active",
+            new[] { "Push Bending Active" }),
         new ProductionSignalDefinition(
             ProductionStage.Bending,
-            "模弯激活",
-            new[] { "模弯激活" }),
+            "Mold Bend Activate",
+            new[] { "Mold Bend Activate" }),
         new ProductionSignalDefinition(
             ProductionStage.Bending,
-            "循环使能（推弯候选）",
-            new[] { "循环使能" }),
+            "Cycle Enable (Push Bending Candidate)",
+            new[] { "Cycle Enable" }),
         new ProductionSignalDefinition(
             ProductionStage.Bending,
-            "支撑跟随",
-            new[] { "支撑跟随", "半弯支撑跟随", "摆臂托举跟随" }),
+            "Support Follow",
+            new[] { "Support Follow", "Half-bend Support Follow", "Swing Arm Lift Follow" }),
         new ProductionSignalDefinition(
             ProductionStage.Receiving,
-            "接料台到位",
-            new[] { "接料台前进到位", "接料台到位", "接料到位" }),
+            "Receiving Table In Place",
+            new[] { "Receiving Table Forward In Place", "Receiving Table In Place", "Receiving In Place" }),
         new ProductionSignalDefinition(
             ProductionStage.Unloading,
-            "下料完成",
-            new[] { "下料完成", "横移到位", "接料台横移到位" })
+            "Unloading Complete",
+            new[] { "Unloading Complete", "Transfer In Place", "Receiving Table Transfer In Place" })
     };
 
     /// <summary>完成数量候选点位名称。</summary>
     public static IReadOnlyList<string> CompletedCountCandidates { get; } = new[]
     {
-        "生产数量", "完成数量", "成品数量", "CompletedCount"
+        "Production Count", "Completed Count", "Finished Quantity", "CompletedCount"
     };
 
     /// <summary>急停候选点位名称。</summary>
     public static IReadOnlyList<string> EmergencyStopCandidates { get; } = new[]
     {
-        "急停", "操作台急停", "急停信号"
+        "E-Stop", "Console E-Stop", "E-Stop Signal"
     };
 
     /// <summary>系统故障候选点位名称。</summary>
     public static IReadOnlyList<string> SystemFaultCandidates { get; } = new[]
     {
-        "系统故障", "故障总标志", "控制选择模块故障信号"
+        "System Fault", "Fault Main Flag", "Control Selection Module Fault Signal"
     };
 
     /// <summary>

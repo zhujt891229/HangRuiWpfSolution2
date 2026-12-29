@@ -50,7 +50,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="报警中心" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="Alarm Center" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,12" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" TextWrapping="Wrap" />
         </StackPanel>
 
@@ -86,7 +86,7 @@
                 </Style>
             </TabControl.Resources>
 
-            <TabItem Header="实时与历史">
+            <TabItem Header="Live &amp; History">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Grid Margin="0,10,0,0">
                         <Grid.RowDefinitions>
@@ -103,8 +103,8 @@
                                     <TextBlock Text="{Binding ActiveCountText}" Margin="0,6,0,0" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                 </StackPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Content="确认全部" Style="{StaticResource ActionButtonStyle}" Command="{Binding AcknowledgeAllCommand}" />
-                                    <Button Content="清理历史" Width="90" Margin="0" Padding="12,5" Background="#F1F5F9" Foreground="#334155" BorderBrush="#CBD5E1" BorderThickness="1" Cursor="Hand" Command="{Binding ClearHistoryCommand}" />
+                                    <Button Content="Acknowledge All" Style="{StaticResource ActionButtonStyle}" Command="{Binding AcknowledgeAllCommand}" />
+                                    <Button Content="Clear History" Width="90" Margin="0" Padding="12,5" Background="#F1F5F9" Foreground="#334155" BorderBrush="#CBD5E1" BorderThickness="1" Cursor="Hand" Command="{Binding ClearHistoryCommand}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -112,31 +112,31 @@
                         <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,12">
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0">
                                 <StackPanel>
-                                    <TextBlock Text="活动报警" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="Active Alarms" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Statistics.ActiveCount}" FontSize="24" FontWeight="SemiBold" Foreground="#DC2626" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0">
                                 <StackPanel>
-                                    <TextBlock Text="未确认" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="Unacknowledged" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Statistics.UnacknowledgedCount}" FontSize="24" FontWeight="SemiBold" Foreground="#D97706" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0">
                                 <StackPanel>
-                                    <TextBlock Text="故障级" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="Fault" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Statistics.FaultCount}" FontSize="24" FontWeight="SemiBold" Foreground="#B91C1C" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0">
                                 <StackPanel>
-                                    <TextBlock Text="警告级" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="Warning" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Statistics.WarningCount}" FontSize="24" FontWeight="SemiBold" Foreground="#CA8A04" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14">
                                 <StackPanel>
-                                    <TextBlock Text="历史总数" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="History Total" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Statistics.TotalCount}" FontSize="24" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
@@ -145,14 +145,14 @@
                         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
                             <DockPanel>
                                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                                    <TextBlock Text="关键字" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Keyword" VerticalAlignment="Center" Margin="0,0,8,0" />
                                     <TextBox Width="180" Height="30" Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0" VerticalContentAlignment="Center"/>
-                                    <TextBlock Text="级别" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Level" VerticalAlignment="Center" Margin="0,0,8,0" />
                                     <ComboBox Width="110" Height="30" ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
-                                    <Button Content="查询" Width="76" Command="{Binding SearchCommand}" />
+                                    <Button Content="Query" Width="76" Command="{Binding SearchCommand}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                                    <Button Content="确认选中" Width="90" Margin="0,0,10,0" Command="{Binding AcknowledgeSelectedCommand}" />
+                                    <Button Content="Acknowledge Selected" Width="90" Margin="0,0,10,0" Command="{Binding AcknowledgeSelectedCommand}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -161,15 +161,15 @@
                             <DataGrid ItemsSource="{Binding History}" SelectedItem="{Binding SelectedAlarm}"
                                       AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="30">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="代码" Binding="{Binding Code}" Width="95" />
-                                    <DataGridTextColumn Header="级别" Binding="{Binding Level}" Width="80" CellStyle="{StaticResource TranslateCellStyle}" />
-                                    <DataGridTextColumn Header="报警内容" Binding="{Binding Message}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
-                                    <DataGridTextColumn Header="区域" Binding="{Binding Area}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />
-                                    <DataGridCheckBoxColumn Header="活动中" Binding="{Binding IsActive}" Width="70" />
-                                    <DataGridTextColumn Header="发生时间" Binding="{Binding OccurredAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
-                                    <DataGridTextColumn Header="清除时间" Binding="{Binding ClearedAt, StringFormat={}{0:HH:mm:ss}}" Width="95" />
-                                    <DataGridTextColumn Header="确认时间" Binding="{Binding AcknowledgedAt, StringFormat={}{0:HH:mm:ss}}" Width="90" />
-                                    <DataGridTextColumn Header="确认人" Binding="{Binding AcknowledgedBy}" Width="90" />
+                                    <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="95" />
+                                    <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="80" CellStyle="{StaticResource TranslateCellStyle}" />
+                                    <DataGridTextColumn Header="Alarm Message" Binding="{Binding Message}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
+                                    <DataGridTextColumn Header="Area" Binding="{Binding Area}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />
+                                    <DataGridCheckBoxColumn Header="Active" Binding="{Binding IsActive}" Width="70" />
+                                    <DataGridTextColumn Header="Occurred At" Binding="{Binding OccurredAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
+                                    <DataGridTextColumn Header="Cleared At" Binding="{Binding ClearedAt, StringFormat={}{0:HH:mm:ss}}" Width="95" />
+                                    <DataGridTextColumn Header="Acknowledged At" Binding="{Binding AcknowledgedAt, StringFormat={}{0:HH:mm:ss}}" Width="90" />
+                                    <DataGridTextColumn Header="Acknowledged By" Binding="{Binding AcknowledgedBy}" Width="90" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Border>
@@ -177,7 +177,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="统计分析">
+            <TabItem Header="Statistics">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Grid Margin="0,10,0,0">
                         <Grid.RowDefinitions>
@@ -189,31 +189,31 @@
                         <UniformGrid Grid.Row="0" Columns="5" Margin="0,0,0,12">
                             <Border Style="{StaticResource KpiCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="时段报警总数" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="Total Alarms in Period" Style="{StaticResource KpiLabelStyle}" />
                                     <TextBlock Text="{Binding TotalCount}" Foreground="#2563EB" Style="{StaticResource KpiValueStyle}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource KpiCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="故障级次数" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="Fault Count" Style="{StaticResource KpiLabelStyle}" />
                                     <TextBlock Text="{Binding FaultCount}" Foreground="#DC2626" Style="{StaticResource KpiValueStyle}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource KpiCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="未确认" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="Unacknowledged" Style="{StaticResource KpiLabelStyle}" />
                                     <TextBlock Text="{Binding UnacknowledgedCount}" Foreground="#D97706" Style="{StaticResource KpiValueStyle}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource KpiCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="平均恢复时长 MTTR" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="Mean Time to Repair (MTTR)" Style="{StaticResource KpiLabelStyle}" />
                                     <TextBlock Text="{Binding MttrText}" Foreground="#0F766E" Style="{StaticResource KpiValueStyle}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource KpiCardStyle}" Margin="0">
                                 <StackPanel>
-                                    <TextBlock Text="平均故障间隔 MTBF" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="Mean Time Between Failures (MTBF)" Style="{StaticResource KpiLabelStyle}" />
                                     <TextBlock Text="{Binding MtbfText}" Foreground="#7C3AED" Style="{StaticResource KpiValueStyle}" />
                                 </StackPanel>
                             </Border>
@@ -222,16 +222,16 @@
                         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="统计范围" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Statistics Range" VerticalAlignment="Center" Margin="0,0,8,0" />
                                     <ComboBox Width="140" Height="30" ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
-                                    <Button Content="刷新统计" MinWidth="115" Height="30" Padding="10,4" Command="{Binding RefreshStatisticsCommand}" />
+                                    <Button Content="Refresh Statistics" MinWidth="115" Height="30" Padding="10,4" Command="{Binding RefreshStatisticsCommand}" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding StatisticsStatusMessage}" Margin="0,8,0,0"
                                            FontSize="{DynamicResource FontSize12}" Foreground="#94A3B8" />
                                 <TextBlock Margin="0,4,0,0"
                                            FontSize="{DynamicResource FontSize12}"
                                            Foreground="#94A3B8"
-                                           Text="MTTR 为已恢复报警的平均恢复时长；MTBF 为时段内相邻故障级报警的平均间隔（近似值，至少需要 2 次故障级报警）。" />
+                                           Text="MTTR is the average recovery time of cleared alarms; MTBF is the average interval between consecutive fault-level alarms in the period (approximate, requires at least 2 fault alarms)." />
                             </StackPanel>
                         </Border>
 
@@ -244,7 +244,7 @@
                             <Border Grid.Column="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,12,0">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Top"
-                                               Text="按报警代码频次（Top 15）"
+                                               Text="Alarm Frequency by Code (Top 15)"
                                                Style="{StaticResource SectionTitleStyle}"
                                                Margin="0,0,0,10" />
                                     <DataGrid ItemsSource="{Binding ByCode}"
@@ -254,10 +254,10 @@
                                               RowHeight="30"
                                               HeadersVisibility="Column">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="代码" Binding="{Binding Label}" Width="90" />
-                                            <DataGridTextColumn Header="报警内容" Binding="{Binding Description}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
-                                            <DataGridTextColumn Header="次数" Binding="{Binding Count}" Width="60" />
-                                            <DataGridTemplateColumn Header="占比" Width="128">
+                                            <DataGridTextColumn Header="Code" Binding="{Binding Label}" Width="90" />
+                                            <DataGridTextColumn Header="Alarm Message" Binding="{Binding Description}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
+                                            <DataGridTextColumn Header="Count" Binding="{Binding Count}" Width="60" />
+                                            <DataGridTemplateColumn Header="Share" Width="128">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -276,7 +276,7 @@
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
-                                            <DataGridTextColumn Header="最近发生" Binding="{Binding LastOccurredAt, StringFormat={}{0:MM-dd HH:mm:ss}}" Width="110" />
+                                            <DataGridTextColumn Header="Last Occurred" Binding="{Binding LastOccurredAt, StringFormat={}{0:MM-dd HH:mm:ss}}" Width="110" />
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </DockPanel>
@@ -285,7 +285,7 @@
                             <Border Grid.Column="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Top"
-                                               Text="按设备区域分布"
+                                               Text="Distribution by Equipment Area"
                                                Style="{StaticResource SectionTitleStyle}"
                                                Margin="0,0,0,10" />
                                     <DataGrid ItemsSource="{Binding ByArea}"
@@ -295,9 +295,9 @@
                                               RowHeight="30"
                                               HeadersVisibility="Column">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="区域" Binding="{Binding Label}" Width="*" />
-                                            <DataGridTextColumn Header="次数" Binding="{Binding Count}" Width="60" />
-                                            <DataGridTemplateColumn Header="占比" Width="128">
+                                            <DataGridTextColumn Header="Area" Binding="{Binding Label}" Width="*" />
+                                            <DataGridTextColumn Header="Count" Binding="{Binding Count}" Width="60" />
+                                            <DataGridTemplateColumn Header="Share" Width="128">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

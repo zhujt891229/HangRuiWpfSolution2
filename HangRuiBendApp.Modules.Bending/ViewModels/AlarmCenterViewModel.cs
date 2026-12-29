@@ -42,13 +42,13 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     private string _statusMessage = string.Empty;
 
     /// <summary>当前活动报警的文字摘要。</summary>
-    private string _currentAlarmText = "当前无活动报警。";
+    private string _currentAlarmText = "No active alarms.";
 
     /// <summary>当前活动报警数量。</summary>
     private int _activeCount;
 
     /// <summary>统计页选择的时间范围。</summary>
-    private string _selectedRange = "最近 7 天";
+    private string _selectedRange = "Last 7 Days";
 
     /// <summary>时段内报警总数。</summary>
     private int _totalCount;
@@ -152,7 +152,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     }
 
     /// <summary>活动报警数量的文字描述。</summary>
-    public string ActiveCountText => $"当前活动报警数：{ActiveCount}";
+    public string ActiveCountText => $"Current active alarms: {ActiveCount}";
 
     /// <summary>当前活动报警的文字摘要。</summary>
     public string CurrentAlarmText
@@ -169,7 +169,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     }
 
     /// <summary>可选统计时间范围。</summary>
-    public IReadOnlyList<string> Ranges { get; } = new[] { "最近 24 小时", "最近 7 天", "最近 30 天", "全部历史" };
+    public IReadOnlyList<string> Ranges { get; } = new[] { "Last 24 Hours", "Last 7 Days", "Last 30 Days", "All History" };
 
     /// <summary>当前统计时间范围。</summary>
     public string SelectedRange
@@ -263,23 +263,23 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         }
 
         _alarmService.Acknowledge(SelectedAlarm.Id);
-        _operationLogService.Log("报警", $"确认报警 {SelectedAlarm.Code}：{SelectedAlarm.Message}");
-        StatusMessage = $"已确认报警 {SelectedAlarm.Code}。";
+        _operationLogService.Log("Alarm", $"Acknowledge alarm {SelectedAlarm.Code}: {SelectedAlarm.Message}");
+        StatusMessage = $"Alarm {SelectedAlarm.Code} acknowledged.";
     }
 
     /// <summary>确认全部活动报警。</summary>
     private void AcknowledgeAll()
     {
         _alarmService.AcknowledgeAllActive();
-        _operationLogService.Log("报警", "确认全部活动报警。");
-        StatusMessage = "已确认全部活动报警。";
+        _operationLogService.Log("Alarm", "Acknowledge all active alarms.");
+        StatusMessage = "All active alarms acknowledged.";
     }
 
     /// <summary>清理内存中的历史记录。</summary>
     private void ClearHistory()
     {
         _alarmService.ClearHistory();
-        _operationLogService.Log("报警", "清理已恢复的报警历史缓存。");
+        _operationLogService.Log("Alarm", "Cleared inactive alarm history cache.");
     }
 
     /// <summary>是否允许确认选中报警：需确认权限且选中项未确认。</summary>
@@ -338,11 +338,11 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         ActiveCount = _alarmService.ActiveAlarms.Count;
         RaisePropertyChanged(nameof(ActiveCountText));
         CurrentAlarmText = ActiveCount == 0
-            ? "当前无活动报警。"
+            ? "No active alarms."
             : string.Join("；", _alarmService.ActiveAlarms.Select(alarm => $"[{alarm.Code}] {alarm.Message}"));
         StatusMessage = _authService.HasPermission(Permission.AlarmAcknowledge)
-            ? $"活动报警 {Statistics.ActiveCount} 条，历史记录 {History.Count} 条，未确认 {Statistics.UnacknowledgedCount} 条。"
-            : $"活动报警 {Statistics.ActiveCount} 条，历史记录 {History.Count} 条（当前账号只读）。";
+            ? $"{Statistics.ActiveCount} active alarms, {History.Count} history records, {Statistics.UnacknowledgedCount} unacknowledged."
+            : $"{Statistics.ActiveCount} active alarms, {History.Count} history records (read-only account).";
         RaiseCommandStates();
     }
 
@@ -384,7 +384,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
 
         BuildByCode(records, total);
         BuildByArea(records, total);
-        StatisticsStatusMessage = $"统计范围：{label}（自动跟随报警历史刷新，仅统计历史归档记录）。";
+        StatisticsStatusMessage = $"Statistics range: {label} (auto-refreshed from alarm history archive).";
     }
 
     /// <summary>按报警代码分组构建频次列表。</summary>
@@ -394,7 +394,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     {
         ByCode.Clear();
         var groups = records
-            .GroupBy(alarm => string.IsNullOrWhiteSpace(alarm.Code) ? "(无代码)" : alarm.Code)
+            .GroupBy(alarm => string.IsNullOrWhiteSpace(alarm.Code) ? "((No Code))" : alarm.Code)
             .Select(group =>
             {
                 var latest = group.OrderByDescending(alarm => alarm.OccurredAt).First();
@@ -430,7 +430,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     {
         ByArea.Clear();
         var groups = records
-            .GroupBy(alarm => string.IsNullOrWhiteSpace(alarm.Area) ? "未分区" : alarm.Area)
+            .GroupBy(alarm => string.IsNullOrWhiteSpace(alarm.Area) ? "Unassigned" : alarm.Area)
             .Select(group => new
             {
                 Key = group.Key,
@@ -460,10 +460,10 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         var now = DateTime.Now;
         return SelectedRange switch
         {
-            "最近 24 小时" => (now.AddHours(-24), "最近 24 小时"),
-            "最近 30 天" => (now.AddDays(-30), "最近 30 天"),
-            "全部历史" => (null, "全部历史"),
-            _ => (now.AddDays(-7), "最近 7 天")
+            "Last 24 Hours" => (now.AddHours(-24), "Last 24 Hours"),
+            "Last 30 Days" => (now.AddDays(-30), "Last 30 Days"),
+            "All History" => (null, "All History"),
+            _ => (now.AddDays(-7), "Last 7 Days")
         };
     }
 
@@ -474,20 +474,20 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     {
         if (seconds < 60)
         {
-            return $"{seconds:F1} 秒";
+            return $"{seconds:F1} s";
         }
 
         if (seconds < 3600)
         {
-            return $"{seconds / 60:F1} 分钟";
+            return $"{seconds / 60:F1} min";
         }
 
         if (seconds < 86400)
         {
-            return $"{seconds / 3600:F1} 小时";
+            return $"{seconds / 3600:F1} h";
         }
 
-        return $"{seconds / 86400:F1} 天";
+        return $"{seconds / 86400:F1} d";
     }
 
     /// <summary>刷新命令可用状态。</summary>

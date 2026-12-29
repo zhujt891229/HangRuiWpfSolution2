@@ -28,7 +28,9 @@ public sealed class FileOperationLogService : IOperationLogService
     /// </summary>
     /// <param name="filePath">日志文件路径。</param>
     /// <param name="authService">认证服务，可为空。</param>
-    public FileOperationLogService(string filePath, IAuthService? authService = null)
+    public FileOperationLogService(
+        string filePath,
+        IAuthService? authService = null)
     {
         _filePath = filePath;
         _authService = authService;
@@ -60,16 +62,16 @@ public sealed class FileOperationLogService : IOperationLogService
     /// </summary>
     /// <param name="category">日志分类。</param>
     /// <param name="message">日志正文。</param>
-    /// <param name="level">日志级别，默认“信息”。</param>
+    /// <param name="level">日志级别，默认“Info”。</param>
     /// <param name="user">操作者名称；为空时自动取当前登录用户。</param>
-    public void Log(string category, string message, string level = "信息", string? user = null)
+    public void Log(string category, string message, string level = "Info", string? user = null)
     {
         var entry = new OperationLogEntry
         {
             Category = category,
             Message = message,
             Level = level,
-            User = user ?? _authService?.CurrentUser?.DisplayName ?? "系统"
+            User = user ?? _authService?.CurrentUser?.DisplayName ?? "System"
         };
 
         lock (_sync)

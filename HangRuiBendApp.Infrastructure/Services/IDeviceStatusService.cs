@@ -15,7 +15,7 @@ public interface IDeviceStatusService
     /// 设置为未连接状态。
     /// </summary>
     /// <param name="message">提示文字。</param>
-    void SetDisconnected(string message = "请检查 PLC 连接或通信设置。");
+    void SetDisconnected(string message = "Please check the PLC connection or communication settings.");
 
     /// <summary>
     /// 设置为运行状态。

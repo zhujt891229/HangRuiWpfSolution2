@@ -106,11 +106,11 @@ public sealed class PlcService : IPlcService
 
             await _plc.OpenAsync(cancellationToken);
             _manualDisconnect = false;
-            RaiseConnectionChanged(true, $"已连接 PLC：{Settings.Ip}");
+            RaiseConnectionChanged(true, $"PLC connected: {Settings.Ip}");
         }
         catch (Exception ex)
         {
-            RaiseConnectionChanged(false, $"PLC 连接失败：{ex.Message}");
+            RaiseConnectionChanged(false, $"PLC connection failed: {ex.Message}");
             throw;
         }
         finally
@@ -160,7 +160,7 @@ public sealed class PlcService : IPlcService
             _manualDisconnect = true;
             _lastValues.Clear();
             _plc = CreatePlc();
-            RaiseConnectionChanged(false, $"连接参数已更新：{Settings.Ip}:{Settings.Port}，准备重新连接。");
+            RaiseConnectionChanged(false, $"Connection parameters updated: {Settings.Ip}:{Settings.Port}; reconnecting.");
         }
         finally
         {
@@ -202,7 +202,7 @@ public sealed class PlcService : IPlcService
                 _plc.Close();
             }
 
-            RaiseConnectionChanged(false, "PLC 已断开连接。");
+            RaiseConnectionChanged(false, "PLC disconnected.");
         }
         finally
         {
@@ -641,7 +641,7 @@ public sealed class PlcService : IPlcService
             }
             catch (Exception ex)
             {
-                RaiseConnectionChanged(false, $"PLC 采集异常：{ex.Message}");
+                RaiseConnectionChanged(false, $"PLC acquisition error: {ex.Message}");
                 if (!_manualDisconnect && Settings.AutoReconnect)
                 {
                     await TryAutoReconnectAsync(cancellationToken);
@@ -675,7 +675,7 @@ public sealed class PlcService : IPlcService
             await _plc.OpenAsync(cancellationToken);
             _manualDisconnect = false;
             _reconnectDelayMs = Math.Max(500, Settings.ReconnectBaseDelayMs);
-            RaiseConnectionChanged(true, $"PLC 已自动重连：{Settings.Ip}");
+            RaiseConnectionChanged(true, $"PLC auto-reconnected: {Settings.Ip}");
         }
         catch (OperationCanceledException)
         {
@@ -695,7 +695,7 @@ public sealed class PlcService : IPlcService
             var delay = _reconnectDelayMs;
             _reconnectDelayMs = Math.Min(delay * 2, Math.Max(1000, Settings.ReconnectMaxDelayMs));
             RaiseConnectionChanged(false,
-                $"PLC 断线，{delay / 1000.0:F1} 秒后重连：{failure.Message}");
+                $"PLC disconnected, reconnecting in {delay / 1000.0:F1} s: {failure.Message}");
             await Task.Delay(delay, cancellationToken);
         }
     }
@@ -705,7 +705,7 @@ public sealed class PlcService : IPlcService
     {
         if (!_plc.IsConnected)
         {
-            throw new InvalidOperationException("PLC 尚未连接，请先调用 ConnectAsync。");
+            throw new InvalidOperationException("PLC is not connected; call ConnectAsync first.");
         }
     }
 

@@ -102,8 +102,8 @@
                 <Button Style="{StaticResource RemoteBluetoothKeyStyle}"
                         Width="{Binding ActualWidth, ElementName=RemoteKeyHost}"
                         Height="{Binding ActualWidth, ElementName=RemoteKeyHost}"
-                        Content="遥控器"
-                        ToolTip="遥控器"
+                        Content="Remote Control"
+                        ToolTip="Remote Control"
                         Click="RemoteButton_Click" />
             </Border>
 
@@ -113,98 +113,98 @@
                             Background="{StaticResource RemoteKeyIcon01}"
                             Width="{Binding ActualWidth, ElementName=KeyHost01}"
                             Height="{Binding ActualWidth, ElementName=KeyHost01}"
-                            ToolTip="夹模远离" />
+                            ToolTip="Clamp Mold Open" />
                 </Border>
                 <Border x:Name="KeyHost02" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon02}"
                             Width="{Binding ActualWidth, ElementName=KeyHost02}"
                             Height="{Binding ActualWidth, ElementName=KeyHost02}"
-                            ToolTip="夹模靠近" />
+                            ToolTip="Clamp Mold Close" />
                 </Border>
                 <Border x:Name="KeyHost03" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon03}"
                             Width="{Binding ActualWidth, ElementName=KeyHost03}"
                             Height="{Binding ActualWidth, ElementName=KeyHost03}"
-                            ToolTip="压模远离" />
+                            ToolTip="Press Mold Open" />
                 </Border>
                 <Border x:Name="KeyHost04" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon04}"
                             Width="{Binding ActualWidth, ElementName=KeyHost04}"
                             Height="{Binding ActualWidth, ElementName=KeyHost04}"
-                            ToolTip="压模靠近" />
+                            ToolTip="Press Mold Close" />
                 </Border>
                 <Border x:Name="KeyHost05" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon05}"
                             Width="{Binding ActualWidth, ElementName=KeyHost05}"
                             Height="{Binding ActualWidth, ElementName=KeyHost05}"
-                            ToolTip="管料停送" />
+                            ToolTip="Tube Feed Stop" />
                 </Border>
                 <Border x:Name="KeyHost06" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon06}"
                             Width="{Binding ActualWidth, ElementName=KeyHost06}"
                             Height="{Binding ActualWidth, ElementName=KeyHost06}"
-                            ToolTip="管料进给" />
+                            ToolTip="Tube Feed" />
                 </Border>
                 <Border x:Name="KeyHost07" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon07}"
                             Width="{Binding ActualWidth, ElementName=KeyHost07}"
                             Height="{Binding ActualWidth, ElementName=KeyHost07}"
-                            ToolTip="编码器离开" />
+                            ToolTip="Encoder Away" />
                 </Border>
                 <Border x:Name="KeyHost08" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon08}"
                             Width="{Binding ActualWidth, ElementName=KeyHost08}"
                             Height="{Binding ActualWidth, ElementName=KeyHost08}"
-                            ToolTip="编码器靠近" />
+                            ToolTip="Encoder Near" />
                 </Border>
                 <Border x:Name="KeyHost09" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon09}"
                             Width="{Binding ActualWidth, ElementName=KeyHost09}"
                             Height="{Binding ActualWidth, ElementName=KeyHost09}"
-                            ToolTip="半弯支架下降" />
+                            ToolTip="Half-bend Support Down" />
                 </Border>
                 <Border x:Name="KeyHost10" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon10}"
                             Width="{Binding ActualWidth, ElementName=KeyHost10}"
                             Height="{Binding ActualWidth, ElementName=KeyHost10}"
-                            ToolTip="半弯支架上升" />
+                            ToolTip="Half-bend Support Up" />
                 </Border>
                 <Border x:Name="KeyHost11" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon11}"
                             Width="{Binding ActualWidth, ElementName=KeyHost11}"
                             Height="{Binding ActualWidth, ElementName=KeyHost11}"
-                            ToolTip="顶缸下降" />
+                            ToolTip="Ejector Cylinder Down" />
                 </Border>
                 <Border x:Name="KeyHost12" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon12}"
                             Width="{Binding ActualWidth, ElementName=KeyHost12}"
                             Height="{Binding ActualWidth, ElementName=KeyHost12}"
-                            ToolTip="顶缸上升" />
+                            ToolTip="Ejector Cylinder Up" />
                 </Border>
                 <Border x:Name="KeyHost13" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon13}"
                             Width="{Binding ActualWidth, ElementName=KeyHost13}"
                             Height="{Binding ActualWidth, ElementName=KeyHost13}"
-                            ToolTip="一键换模" />
+                            ToolTip="One-key Tooling Change" />
                 </Border>
                 <Border x:Name="KeyHost14" Margin="2">
                     <Button Style="{StaticResource RemoteKeyStyle}"
                             Background="{StaticResource RemoteKeyIcon14}"
                             Width="{Binding ActualWidth, ElementName=KeyHost14}"
                             Height="{Binding ActualWidth, ElementName=KeyHost14}"
-                            ToolTip="换模确认" />
+                            ToolTip="Tooling Change Confirm" />
                 </Border>
             </UniformGrid>
         </StackPanel>

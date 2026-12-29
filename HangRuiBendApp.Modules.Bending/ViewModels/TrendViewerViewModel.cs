@@ -67,7 +67,7 @@ public sealed class TrendViewerViewModel : BindableBase
     }
 
     /// <summary>状态提示。</summary>
-    public string StatusMessage { get; private set; } = "请选择点位并查询历史数据。";
+    public string StatusMessage { get; private set; } = "Please select a point and query history data.";
 
     /// <summary>查询命令。</summary>
     public DelegateCommand QueryCommand { get; }
@@ -77,7 +77,7 @@ public sealed class TrendViewerViewModel : BindableBase
     {
         if (string.IsNullOrWhiteSpace(SelectedTagName))
         {
-            StatusMessage = "请先选择点位。";
+            StatusMessage = "Please select a point first.";
             RaisePropertyChanged(nameof(StatusMessage));
             return;
         }
@@ -86,7 +86,7 @@ public sealed class TrendViewerViewModel : BindableBase
         if (data.Count == 0)
         {
             Points = new PointCollection();
-            StatusMessage = $"{SelectedTagName} 在所选时间范围内暂无历史数据。";
+            StatusMessage = $"{SelectedTagName} has no historical data in the selected time range.";
             RaisePropertyChanged(nameof(StatusMessage));
             return;
         }
@@ -105,7 +105,7 @@ public sealed class TrendViewerViewModel : BindableBase
         }
 
         Points = points;
-        StatusMessage = $"{SelectedTagName}：{data.Count} 点，最小 {min:F3}，最大 {max:F3}。";
+        StatusMessage = $"{SelectedTagName}: {data.Count} points, min {min:F3}, max {max:F3}.";
         RaisePropertyChanged(nameof(StatusMessage));
     }
 }

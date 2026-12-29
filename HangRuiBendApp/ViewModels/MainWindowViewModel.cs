@@ -128,10 +128,10 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     private Brush _statusIndicatorBrush = DisconnectedIndicator;
 
     /// <summary>状态条标题文字。</summary>
-    private string _statusTitle = "设备未连接";
+    private string _statusTitle = "Device Disconnected";
 
     /// <summary>状态条说明文字。</summary>
-    private string _statusMessage = "请检查 PLC 连接或通信设置。";
+    private string _statusMessage = "Please check the PLC connection or communication settings.";
 
     /// <summary>状态条图标文字。</summary>
     private string _statusIcon = "!";
@@ -161,7 +161,7 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
         _moldRadiusDialogService = moldRadiusDialogService;
         _operationLogService = operationLogService;
         _alarmService = alarmService;
-        BendModes = new[] { "推弯", "拉弯" };
+        BendModes = new[] { "Push Bending", "Pull Bending" };
 
         LoginCommand = new DelegateCommand(Login, () => !_authService.IsLoggedIn);
         LogoutCommand = new DelegateCommand(Logout, () => _authService.IsLoggedIn);
@@ -217,11 +217,11 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     {
         SelectedBendMode = mode;
 
-        if (string.Equals(mode, "拉弯", StringComparison.Ordinal))
+        if (string.Equals(mode, "Pull Bending", StringComparison.Ordinal))
         {
             PromptMoldRadius();
         }
-        else if (string.Equals(mode, "推弯", StringComparison.Ordinal))
+        else if (string.Equals(mode, "Push Bending", StringComparison.Ordinal))
         {
             MoldRadiusText = "0 mm";
         }
@@ -399,7 +399,7 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     {
         if (_loginDialogService.ShowLogin())
         {
-            _operationLogService.Log("权限", $"用户 {CurrentUserName} 登录成功。");
+            _operationLogService.Log("Permission", $"User {CurrentUserName} logged in.");
         }
     }
 
@@ -408,7 +408,7 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     {
         var userName = CurrentUserName;
         _authService.Logout();
-        _operationLogService.Log("权限", $"用户 {userName} 注销。");
+        _operationLogService.Log("Permission", $"User {userName} logged out.");
     }
 
     /// <summary>登录状态变化回调：刷新用户信息显示与命令可用状态。</summary>
@@ -458,10 +458,10 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
             AlarmNoticeBackground = NoticeWarningBackground;
             AlarmNoticeBorder = NoticeWarningBorder;
             AlarmNoticeForeground = NoticeWarningForeground;
-            AlarmNoticeBadge = "警";
+            AlarmNoticeBadge = "A";
         }
 
-        AlarmNoticeTitle = $"{FormatAlarmLevel(alarm.Level)}报警 · {alarm.Code}";
+        AlarmNoticeTitle = $"{FormatAlarmLevel(alarm.Level)} Alarm · {alarm.Code}";
         AlarmNoticeMessage = alarm.Message;
         AlarmNoticeTime = alarm.OccurredAt.ToString("yyyy-MM-dd HH:mm:ss");
         IsAlarmNoticeVisible = true;
@@ -480,7 +480,7 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
         if (_noticeAlarmId is Guid id && _authService.HasPermission(Permission.AlarmAcknowledge))
         {
             _alarmService.Acknowledge(id);
-            _operationLogService.Log("报警", $"通过弹窗确认报警 {AlarmNoticeTitle}。");
+            _operationLogService.Log("Alarm", $"Alarm {AlarmNoticeTitle} acknowledged via popup.");
         }
 
         DismissAlarmNotice();
@@ -493,9 +493,9 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     {
         return level switch
         {
-            AlarmLevel.Fault => "故障",
-            AlarmLevel.Warning => "警告",
-            _ => "提示"
+            AlarmLevel.Fault => "Fault",
+            AlarmLevel.Warning => "Warning",
+            _ => "Info"
         };
     }
 
@@ -535,11 +535,11 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
                 StatusBorderBrush = RunningBorder;
                 StatusForeground = RunningForeground;
                 StatusIndicatorBrush = RunningIndicator;
-                StatusTitle = "设备正常运行";
+                StatusTitle = "Device Running Normally";
                 StatusMessage = string.IsNullOrWhiteSpace(status.OperationStep)
-                    ? "设备运行中，等待下一步指令。"
+                    ? "Machine is running, waiting for the next command."
                     : status.OperationStep;
-                StatusIcon = "运";
+                StatusIcon = "O";
                 break;
 
             case DeviceRunState.Fault:
@@ -547,9 +547,9 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
                 StatusBorderBrush = FaultBorder;
                 StatusForeground = FaultForeground;
                 StatusIndicatorBrush = FaultIndicator;
-                StatusTitle = "设备故障";
+                StatusTitle = "Device Fault";
                 StatusMessage = string.IsNullOrWhiteSpace(status.FaultReason)
-                    ? "设备异常，请检查报警信息。"
+                    ? "Machine abnormality, please check alarm information."
                     : status.FaultReason;
                 StatusIcon = "!";
                 break;
@@ -559,9 +559,9 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
                 StatusBorderBrush = DisconnectedBorder;
                 StatusForeground = DisconnectedForeground;
                 StatusIndicatorBrush = DisconnectedIndicator;
-                StatusTitle = "设备未连接";
+                StatusTitle = "Device Disconnected";
                 StatusMessage = string.IsNullOrWhiteSpace(status.Message)
-                    ? "请检查 PLC 连接或通信设置。"
+                    ? "Please check the PLC connection or communication settings."
                     : status.Message;
                 StatusIcon = "!";
                 break;

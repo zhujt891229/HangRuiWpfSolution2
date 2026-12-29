@@ -11,16 +11,16 @@ namespace HangRuiBendApp.Core.Services;
 public sealed class SimulationService : ISimulationService
 {
     /// <summary>正常运行场景。</summary>
-    public const string ScenarioNormal = "正常运行";
+    public const string ScenarioNormal = "Normal Operation";
 
     /// <summary>急停报警场景。</summary>
-    public const string ScenarioEmergencyStop = "急停报警";
+    public const string ScenarioEmergencyStop = "E-Stop Alarm";
 
     /// <summary>系统故障场景。</summary>
-    public const string ScenarioSystemFault = "系统故障";
+    public const string ScenarioSystemFault = "System Fault";
 
     /// <summary>恢复正常场景。</summary>
-    public const string ScenarioRecovery = "恢复正常";
+    public const string ScenarioRecovery = "Resume Normal";
 
     private readonly IMachineStateService _machineStateService;
     private readonly IProductionFlowService _productionFlowService;
@@ -154,16 +154,16 @@ public sealed class SimulationService : ISimulationService
 
         var readings = new List<PlcTagReadResult>
         {
-            Number("滑块行程Y1", y1, "mm", timestamp),
-            Number("X轴后挡料位置", x, "mm", timestamp),
-            Number("系统压力", pressure, "MPa", timestamp),
-            Number("当前弯曲角度", currentAngle, "°", timestamp),
-            Number("目标弯曲角度", targetAngle, "°", timestamp),
-            Bool("伺服使能", servoEnabled, timestamp),
-            Bool("循环使能", cycleEnabled, timestamp),
-            Bool("急停", emergencyStop, timestamp),
-            Bool("系统故障", faultActive, timestamp),
-            new PlcTagReadResult("故障代码", faultCode, null, string.Empty, timestamp, "模拟", true)
+            Number("Ram Stroke Y1", y1, "mm", timestamp),
+            Number("X-axis Backgauge Position", x, "mm", timestamp),
+            Number("System Pressure", pressure, "MPa", timestamp),
+            Number("Current Bend Angle", currentAngle, "°", timestamp),
+            Number("Target Bend Angle", targetAngle, "°", timestamp),
+            Bool("Servo Enable", servoEnabled, timestamp),
+            Bool("Cycle Enable", cycleEnabled, timestamp),
+            Bool("E-Stop", emergencyStop, timestamp),
+            Bool("System Fault", faultActive, timestamp),
+            new PlcTagReadResult("Fault Code", faultCode, null, string.Empty, timestamp, "Simulation", true)
         };
 
         _machineStateService.UpdateFromTags(readings);
@@ -171,11 +171,11 @@ public sealed class SimulationService : ISimulationService
 
         var points = new List<HistoryDataPoint>
         {
-            Point(timestamp, "滑块行程Y1", y1, "mm"),
-            Point(timestamp, "X轴后挡料位置", x, "mm"),
-            Point(timestamp, "系统压力", pressure, "MPa"),
-            Point(timestamp, "当前弯曲角度", currentAngle, "°"),
-            Point(timestamp, "目标弯曲角度", targetAngle, "°")
+            Point(timestamp, "Ram Stroke Y1", y1, "mm"),
+            Point(timestamp, "X-axis Backgauge Position", x, "mm"),
+            Point(timestamp, "System Pressure", pressure, "MPa"),
+            Point(timestamp, "Current Bend Angle", currentAngle, "°"),
+            Point(timestamp, "Target Bend Angle", targetAngle, "°")
         };
         _historyService.Append(points);
     }
@@ -183,13 +183,13 @@ public sealed class SimulationService : ISimulationService
     /// <summary>构建数值型模拟点位读数。</summary>
     private static PlcTagReadResult Number(string name, double value, string unit, DateTime timestamp)
     {
-        return new PlcTagReadResult(name, value, value, unit, timestamp, "模拟", true);
+        return new PlcTagReadResult(name, value, value, unit, timestamp, "Simulation", true);
     }
 
     /// <summary>构建布尔型模拟点位读数。</summary>
     private static PlcTagReadResult Bool(string name, bool value, DateTime timestamp)
     {
-        return new PlcTagReadResult(name, value, value ? 1d : 0d, string.Empty, timestamp, "模拟", true);
+        return new PlcTagReadResult(name, value, value ? 1d : 0d, string.Empty, timestamp, "Simulation", true);
     }
 
     /// <summary>构建历史采样点。</summary>
@@ -199,7 +199,7 @@ public sealed class SimulationService : ISimulationService
         {
             Timestamp = timestamp,
             TagName = name,
-            Group = "模拟",
+            Group = "Simulation",
             Value = value,
             Unit = unit
         };

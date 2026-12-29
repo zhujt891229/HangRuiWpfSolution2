@@ -23,19 +23,19 @@ public sealed class ProductionFlowViewModel : BindableBase, IDestructible
     private readonly DispatcherTimer _elapsedTimer;
 
     /// <summary>状态提示文字。</summary>
-    private string _statusMessage = "工序状态由 PLC 反馈驱动。";
+    private string _statusMessage = "Process status is driven by PLC feedback.";
 
     /// <summary>当前阶段名称。</summary>
-    private string _stageName = "未知";
+    private string _stageName = "Unknown";
 
     /// <summary>当前阶段耗时文字。</summary>
-    private string _stageElapsedText = "0 秒";
+    private string _stageElapsedText = "0 s";
 
     /// <summary>本件生产耗时文字。</summary>
-    private string _cycleElapsedText = "0 秒";
+    private string _cycleElapsedText = "0 s";
 
     /// <summary>激活信号文字。</summary>
-    private string _activeSignalsText = "无活动信号";
+    private string _activeSignalsText = "No active signal";
 
     /// <summary>
     /// 创建 ViewModel、初始化阶段列表并订阅工序状态变化。
@@ -157,18 +157,18 @@ public sealed class ProductionFlowViewModel : BindableBase, IDestructible
         var records = _productionFlowService.Current.History;
         if (records.Count == 0)
         {
-            StatusMessage = "暂无阶段历史可导出。";
+            StatusMessage = "No stage history available to export.";
             return;
         }
 
         try
         {
             var result = _reportService.ExportProductionStageReport(records);
-            StatusMessage = $"阶段耗时报表已导出：{result.RowCount} 行，文件：{result.FilePath}";
+            StatusMessage = $"Stage duration report exported: {result.RowCount} rows; file: {result.FilePath}";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"阶段耗时报表导出失败：{ex.Message}";
+            StatusMessage = $"Stage duration report export failed: {ex.Message}";
         }
     }
 
@@ -180,7 +180,7 @@ public sealed class ProductionFlowViewModel : BindableBase, IDestructible
         StageElapsedText = FormatDuration(snapshot.StageElapsed);
         CycleElapsedText = FormatDuration(snapshot.CycleElapsed);
         ActiveSignalsText = snapshot.ActiveSignals.Count == 0
-            ? "无活动信号"
+            ? "No active signal"
             : string.Join("、", snapshot.ActiveSignals);
         RaisePropertyChanged(nameof(CompletedCount));
 
@@ -204,7 +204,7 @@ public sealed class ProductionFlowViewModel : BindableBase, IDestructible
     /// <summary>把时间跨度格式化为界面文字。</summary>
     private static string FormatDuration(TimeSpan value)
     {
-        return $"{Math.Max(0, Math.Round(value.TotalSeconds)):F0} 秒";
+        return $"{Math.Max(0, Math.Round(value.TotalSeconds)):F0} s";
     }
 }
 
@@ -250,7 +250,7 @@ public sealed class ProductionStageItem : BindableBase
     }
 
     /// <summary>阶段状态文字。</summary>
-    public string StateText => IsCurrent ? "当前" : IsDone ? "已完成" : "待执行";
+    public string StateText => IsCurrent ? "Current" : IsDone ? "Done" : "Pending";
 }
 
 /// <summary>
@@ -267,7 +267,7 @@ public sealed class ProductionStageHistoryItem
         StageName = record.StageName;
         StartedAt = record.StartedAt;
         EndedAt = record.EndedAt;
-        DurationText = $"{Math.Max(0, Math.Round(record.Duration.TotalSeconds)):F0} 秒";
+        DurationText = $"{Math.Max(0, Math.Round(record.Duration.TotalSeconds)):F0} s";
     }
 
     /// <summary>阶段名称。</summary>

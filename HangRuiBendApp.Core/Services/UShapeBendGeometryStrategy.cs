@@ -9,7 +9,7 @@ namespace HangRuiBendApp.Core.Services;
 public sealed class UShapeBendGeometryStrategy : IBendGeometryStrategy
 {
     /// <inheritdoc />
-    public string Name => "U型弯";
+    public string Name => "U-Bend";
 
     /// <inheritdoc />
     public TubePathResult Calculate(BendRecipe recipe, double progress)
@@ -95,7 +95,7 @@ public sealed class UShapeBendGeometryStrategy : IBendGeometryStrategy
         var bendAxis = Vector3.UnitZ;
         var distance = 0.0;
 
-        nodes.Add(new PathNode(position, 0, "起点", distance));
+        nodes.Add(new PathNode(position, 0, "Start Point", distance));
 
         for (var i = 0; i < steps.Count; i++)
         {
@@ -104,7 +104,7 @@ public sealed class UShapeBendGeometryStrategy : IBendGeometryStrategy
             {
                 position += direction * (float)straight;
                 distance += straight;
-                nodes.Add(new PathNode(position, i + 1, $"工步 {i + 1}", distance));
+                nodes.Add(new PathNode(position, i + 1, $"Step {i + 1}", distance));
             }
 
             var angleDeg = angles[i];
@@ -128,7 +128,7 @@ public sealed class UShapeBendGeometryStrategy : IBendGeometryStrategy
                 var rotated = Vector3.Transform(startVector, Matrix4x4.CreateFromAxisAngle(bendAxis, angle));
                 var arcPoint = center + rotated;
                 var arcDistance = distance + arcLength * segment / segmentCount;
-                nodes.Add(new PathNode(arcPoint, i + 1, $"弯弧 {i + 1}", arcDistance));
+                nodes.Add(new PathNode(arcPoint, i + 1, $"Bend Arc {i + 1}", arcDistance));
             }
 
             position = center + Vector3.Transform(

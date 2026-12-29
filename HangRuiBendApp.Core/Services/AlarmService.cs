@@ -84,7 +84,7 @@ public sealed class AlarmService : IAlarmService
             if (alarm is not null && alarm.AcknowledgedAt is null)
             {
                 alarm.AcknowledgedAt = DateTime.Now;
-                alarm.AcknowledgedBy = _currentUserProvider?.Invoke() ?? "系统";
+                alarm.AcknowledgedBy = _currentUserProvider?.Invoke() ?? "System";
                 PersistAlarm(alarm);
             }
         }
@@ -100,7 +100,7 @@ public sealed class AlarmService : IAlarmService
             foreach (var alarm in _active.Where(item => item.AcknowledgedAt is null))
             {
                 alarm.AcknowledgedAt = DateTime.Now;
-                alarm.AcknowledgedBy = _currentUserProvider?.Invoke() ?? "系统";
+                alarm.AcknowledgedBy = _currentUserProvider?.Invoke() ?? "System";
                 PersistAlarm(alarm);
             }
         }
@@ -184,7 +184,7 @@ public sealed class AlarmService : IAlarmService
                     Message = string.IsNullOrWhiteSpace(snapshot.FaultReason)
                         ? snapshot.OperationStep
                         : snapshot.FaultReason,
-                    Area = snapshot.EmergencyStop ? "安全回路" : "设备",
+                    Area = snapshot.EmergencyStop ? "Safety Circuit" : "Device",
                     Source = "PLC"
                 };
 

@@ -42,7 +42,7 @@ public sealed class UserEditViewModel : BindableBase
     public bool IsNew { get; }
 
     /// <summary>弹窗标题。</summary>
-    public string Title => IsNew ? "新增用户" : "编辑用户";
+    public string Title => IsNew ? "Add User" : "Edit User";
 
     /// <summary>可选角色列表。</summary>
     public IReadOnlyList<UserRole> Roles { get; }
@@ -101,25 +101,25 @@ public sealed class UserEditViewModel : BindableBase
         var userName = UserName.Trim();
         if (string.IsNullOrWhiteSpace(userName) || userName.Any(char.IsWhiteSpace))
         {
-            StatusMessage = "登录名不能为空且不能包含空格。";
+            StatusMessage = "Login name cannot be empty or contain spaces.";
             return false;
         }
 
         if (string.IsNullOrWhiteSpace(DisplayName))
         {
-            StatusMessage = "显示名称不能为空。";
+            StatusMessage = "Display name cannot be empty.";
             return false;
         }
 
         if (IsNew && string.IsNullOrWhiteSpace(Password))
         {
-            StatusMessage = "新增用户必须填写密码。";
+            StatusMessage = "Password is required for a new user.";
             return false;
         }
 
         if (!string.IsNullOrWhiteSpace(Password) && Password.Length < 6)
         {
-            StatusMessage = "密码长度不能小于 6 位。";
+            StatusMessage = "Password must be at least 6 characters.";
             return false;
         }
 

@@ -20,7 +20,7 @@ public sealed class RecipeEditViewModel : BindableBase
     private bool _nameEdited;
     private bool _suppressCompensationReset;
 
-    private string _bendMode = "推弯";
+    private string _bendMode = "Push Bending";
     private string _material = string.Empty;
     private string _name = string.Empty;
     private double _totalLength;
@@ -35,7 +35,7 @@ public sealed class RecipeEditViewModel : BindableBase
     private double _compensationAngleDegrees;
     private double _pushStrokeCompensation;
     private bool _isCompensationCalculated;
-    private string _compensationStateText = "未计算";
+    private string _compensationStateText = "Not Calculated";
     private string _statusMessage = string.Empty;
 
     /// <summary>
@@ -62,12 +62,12 @@ public sealed class RecipeEditViewModel : BindableBase
             }
         }
 
-        BendModes = new[] { "推弯", "拉弯" };
+        BendModes = new[] { "Push Bending", "Pull Bending" };
         CalculateCompensationCommand = new DelegateCommand(CalculateCompensation, () => IsPushBend);
 
         if (source is null)
         {
-            _bendMode = "推弯";
+            _bendMode = "Push Bending";
             _material = "Q235";
             _totalLength = 1200;
             _tubeDiameter = 25;
@@ -90,7 +90,7 @@ public sealed class RecipeEditViewModel : BindableBase
             _compensationAngleDegrees = source.CompensationAngleDegrees;
             _pushStrokeCompensation = source.PushStrokeCompensation;
             _isCompensationCalculated = source.IsCompensationCalculated;
-            _compensationStateText = source.IsCompensationCalculated ? "已计算" : "未计算";
+            _compensationStateText = source.IsCompensationCalculated ? "Calculated" : "Not Calculated";
         }
 
         RecalculateGeometry();
@@ -101,13 +101,13 @@ public sealed class RecipeEditViewModel : BindableBase
     }
 
     /// <summary>弹窗标题。</summary>
-    public string Title => _isNew ? "新增配方" : "编辑配方";
+    public string Title => _isNew ? "Add Recipe" : "Edit Recipe";
 
     /// <summary>可选弯曲模式。</summary>
     public IReadOnlyList<string> BendModes { get; }
 
     /// <summary>当前是否为推弯模式。</summary>
-    public bool IsPushBend => string.Equals(BendMode, "推弯", StringComparison.Ordinal);
+    public bool IsPushBend => string.Equals(BendMode, "Push Bending", StringComparison.Ordinal);
 
     /// <summary>计算推弯补偿命令。</summary>
     public DelegateCommand CalculateCompensationCommand { get; }
@@ -307,31 +307,31 @@ public sealed class RecipeEditViewModel : BindableBase
     {
         if (string.IsNullOrWhiteSpace(Name))
         {
-            StatusMessage = "配方名称不能为空。";
+            StatusMessage = "Recipe name cannot be empty.";
             return false;
         }
 
         if (_existingNames.Contains(Name.Trim()))
         {
-            StatusMessage = "配方名称已存在，请修改后再保存。";
+            StatusMessage = "Recipe name already exists. Please change it before saving.";
             return false;
         }
 
         if (string.IsNullOrWhiteSpace(Material))
         {
-            StatusMessage = "材质不能为空。";
+            StatusMessage = "Material cannot be empty.";
             return false;
         }
 
         if (TotalLength <= 0 || TubeDiameter <= 0 || WallThickness <= 0 || BendRadius <= 0)
         {
-            StatusMessage = "总长、管径、壁厚和折弯半径必须大于 0。";
+            StatusMessage = "Length, diameter, wall thickness and bend radius must be greater than 0.";
             return false;
         }
 
         if (TotalLength <= BendArcLength)
         {
-            StatusMessage = "管件总长必须大于弯曲弧长。";
+            StatusMessage = "Tube length must be greater than the bend arc length.";
             return false;
         }
 
@@ -431,7 +431,7 @@ public sealed class RecipeEditViewModel : BindableBase
 
         if (!result.IsSuccess)
         {
-            StatusMessage = $"补偿计算失败：{result.ErrorMessage}";
+            StatusMessage = $"Compensation calculation failed: {result.ErrorMessage}";
             return;
         }
 
@@ -439,9 +439,9 @@ public sealed class RecipeEditViewModel : BindableBase
         CompensationAngleDegrees = result.AngleCompensationDegrees;
         PushStrokeCompensation = result.ExtraPushLength;
         IsCompensationCalculated = true;
-        CompensationStateText = "已计算";
+        CompensationStateText = "Calculated";
         _suppressCompensationReset = false;
-        StatusMessage = $"推弯补偿已计算：角度补偿 {result.AngleCompensationDegrees:F4}°，额外推折长度 {result.ExtraPushLength:F3} mm。";
+        StatusMessage = $"Push-bending compensation calculated: angle compensation {result.AngleCompensationDegrees:F4}°, extra push length {result.ExtraPushLength:F3} mm.";
     }
 
     /// <summary>补偿输入变化后使结果失效。</summary>
@@ -456,8 +456,8 @@ public sealed class RecipeEditViewModel : BindableBase
         IsCompensationCalculated = false;
         CompensationAngleDegrees = 0;
         PushStrokeCompensation = 0;
-        CompensationStateText = "未计算";
+        CompensationStateText = "Not Calculated";
         _suppressCompensationReset = false;
-        StatusMessage = "补偿输入参数已变更，请重新计算。";
+        StatusMessage = "Compensation inputs changed; please recalculate.";
     }
 }

@@ -10,7 +10,7 @@ public sealed class TagPermissionRule
     /// <summary>默认规则：普通写操作需要 WriteParameter。</summary>
     public static readonly TagPermissionRule Default = new()
     {
-        TagName = "任意点位",
+        TagName = "Any Point",
         RequiredPermission = Permission.WriteParameter,
         RequiresConfirmation = false
     };

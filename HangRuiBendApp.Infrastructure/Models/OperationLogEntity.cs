@@ -17,11 +17,11 @@ public sealed class OperationLogEntity
 
     /// <summary>日志级别。</summary>
     [SugarColumn(Length = 50)]
-    public string Level { get; set; } = "信息";
+    public string Level { get; set; } = "Info";
 
     /// <summary>操作者。</summary>
     [SugarColumn(Length = 100)]
-    public string User { get; set; } = "系统";
+    public string User { get; set; } = "System";
 
     /// <summary>日志分类。</summary>
     [SugarColumn(Length = 100)]

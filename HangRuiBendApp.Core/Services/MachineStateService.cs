@@ -46,12 +46,12 @@ public sealed class MachineStateService : IMachineStateService
     /// 标记设备已连接，状态切换为空闲并发布到设备状态栏。
     /// </summary>
     /// <param name="message">界面显示的作业步骤说明。</param>
-    public void SetConnected(string message = "PLC 已连接，等待采集数据。")
+    public void SetConnected(string message = "PLC connected; waiting for acquisition data.")
     {
         _current = new MachineStateSnapshot
         {
             State = MachineOperatingState.Idle,
-            Mode = "自动",
+            Mode = "Auto",
             OperationStep = message
         };
 
@@ -63,7 +63,7 @@ public sealed class MachineStateService : IMachineStateService
     /// 标记设备已断开，状态切换为未连接并发布到设备状态栏。
     /// </summary>
     /// <param name="message">界面显示的作业步骤说明。</param>
-    public void SetDisconnected(string message = "请检查 PLC 连接或通信设置。")
+    public void SetDisconnected(string message = "Please check the PLC connection or communication settings.")
     {
         _current = new MachineStateSnapshot
         {
@@ -82,16 +82,16 @@ public sealed class MachineStateService : IMachineStateService
     /// <param name="readings">本次采集到的点位读数。</param>
     public void UpdateFromTags(IReadOnlyList<PlcTagReadResult> readings)
     {
-        var y1 = GetDouble(readings, "滑块行程Y1");
-        var x = GetDouble(readings, "X轴后挡料位置");
-        var pressure = GetDouble(readings, "系统压力");
-        var currentAngle = GetDouble(readings, "当前弯曲角度");
-        var targetAngle = GetDouble(readings, "目标弯曲角度");
-        var servoEnabled = GetBool(readings, "伺服使能");
-        var cycleEnabled = GetBool(readings, "循环使能");
-        var emergencyStop = GetBool(readings, "急停");
-        var faultActive = GetBool(readings, "系统故障");
-        var faultCode = GetString(readings, "故障代码");
+        var y1 = GetDouble(readings, "Ram Stroke Y1");
+        var x = GetDouble(readings, "X-axis Backgauge Position");
+        var pressure = GetDouble(readings, "System Pressure");
+        var currentAngle = GetDouble(readings, "Current Bend Angle");
+        var targetAngle = GetDouble(readings, "Target Bend Angle");
+        var servoEnabled = GetBool(readings, "Servo Enable");
+        var cycleEnabled = GetBool(readings, "Cycle Enable");
+        var emergencyStop = GetBool(readings, "E-Stop");
+        var faultActive = GetBool(readings, "System Fault");
+        var faultCode = GetString(readings, "Fault Code");
 
         MachineOperatingState state;
         string operationStep;
@@ -100,7 +100,7 @@ public sealed class MachineStateService : IMachineStateService
         if (emergencyStop)
         {
             state = MachineOperatingState.Fault;
-            faultReason = "急停已按下，请检查安全回路。";
+            faultReason = "E-stop is pressed; please check the safety circuit.";
             operationStep = faultReason;
         }
         else if (faultActive)
@@ -119,23 +119,23 @@ public sealed class MachineStateService : IMachineStateService
         else if (cycleEnabled)
         {
             state = MachineOperatingState.Running;
-            operationStep = $"自动循环中，当前角度 {currentAngle:F1}°，目标角度 {targetAngle:F1}°。";
+            operationStep = $"Automatic cycle running; current angle {currentAngle:F1}°, target angle {targetAngle:F1}°.";
         }
         else if (servoEnabled)
         {
             state = MachineOperatingState.Ready;
-            operationStep = "伺服已使能，等待循环启动。";
+            operationStep = "Servo enabled; waiting for cycle start.";
         }
         else
         {
             state = MachineOperatingState.Idle;
-            operationStep = "伺服未使能，设备待机。";
+            operationStep = "Servo disabled; machine on standby.";
         }
 
         _current = new MachineStateSnapshot
         {
             State = state,
-            Mode = cycleEnabled ? "自动" : "手动",
+            Mode = cycleEnabled ? "Auto" : "Manual",
             OperationStep = operationStep,
             Y1Position = y1,
             XPosition = x,
@@ -184,31 +184,31 @@ public sealed class MachineStateService : IMachineStateService
 
         if (pressure > limits.MaxPressure)
         {
-            reason = $"系统压力越限：{pressure:F1} MPa，上限 {limits.MaxPressure:F1} MPa。";
+            reason = $"System pressure out of limit: {pressure:F1} MPa, limit {limits.MaxPressure:F1} MPa.";
             return true;
         }
 
         if (y1 > limits.MaxY1Position)
         {
-            reason = $"滑块行程越限：{y1:F1} mm，上限 {limits.MaxY1Position:F1} mm。";
+            reason = $"Ram stroke out of limit: {y1:F1} mm, limit {limits.MaxY1Position:F1} mm.";
             return true;
         }
 
         if (x > limits.MaxXPosition)
         {
-            reason = $"X 轴位置越限：{x:F1} mm，上限 {limits.MaxXPosition:F1} mm。";
+            reason = $"X-axis position out of limit: {x:F1} mm, limit {limits.MaxXPosition:F1} mm.";
             return true;
         }
 
         if (Math.Abs(currentAngle) > limits.MaxBendAngle)
         {
-            reason = $"弯曲角度越限：{currentAngle:F1}°，上限 {limits.MaxBendAngle:F1}°。";
+            reason = $"Bend angle out of limit: {currentAngle:F1}°, limit {limits.MaxBendAngle:F1}°.";
             return true;
         }
 
         if (targetAngle > 0 && Math.Abs(currentAngle - targetAngle) > limits.MaxAngleDeviation)
         {
-            reason = $"角度偏差越限：当前 {currentAngle:F1}°，目标 {targetAngle:F1}°，允许偏差 {limits.MaxAngleDeviation:F1}°。";
+            reason = $"Angle deviation out of limit: current {currentAngle:F1}°, target {targetAngle:F1}°, allowed deviation {limits.MaxAngleDeviation:F1}°.";
             return true;
         }
 

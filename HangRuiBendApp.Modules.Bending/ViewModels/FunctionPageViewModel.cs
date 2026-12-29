@@ -27,13 +27,13 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
     private string _functionKey = ViewNames.SystemSettings;
 
     /// <summary>页面标题。</summary>
-    private string _title = "系统设置";
+    private string _title = "System Settings";
 
     /// <summary>页面副标题。</summary>
     private string _subtitle = string.Empty;
 
     /// <summary>状态提示文字。</summary>
-    private string _statusMessage = "参数未应用。";
+    private string _statusMessage = "Parameters not applied.";
 
     /// <summary>
     /// 创建 ViewModel、初始化集合与命令，并加载默认预置内容。
@@ -158,87 +158,87 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
                 break;
         }
 
-        StatusMessage = $"已打开{Title}，当前显示模拟数据。";
+        StatusMessage = $"{Title} opened; showing simulated data.";
     }
 
     /// <summary>构建手动控制页的模拟内容。</summary>
     private void BuildManualControl()
     {
-        SetHeader("手动控制", "滑块、送料与夹紧点动控制");
-        AddMetric("滑块位置", "0.0 mm");
-        AddMetric("送料位置", "0.0 mm");
-        AddMetric("夹紧状态", "松开");
-        AddMetric("使能状态", "未使能");
+        SetHeader("Manual Control", "Ram, feeding and clamping jog control");
+        AddMetric("Ram Position", "0.0 mm");
+        AddMetric("Feed Position", "0.0 mm");
+        AddMetric("Clamp State", "Unclamp");
+        AddMetric("Enable State", "Disabled");
 
-        AddParameter("滑块点动", 10, 50, "mm");
-        AddParameter("送料点动", 20, 100, "mm");
-        AddParameter("夹紧压力", 0, 20, "MPa");
-        AddParameter("低速比例", 20, 100, "%");
+        AddParameter("Ram Jog", 10, 50, "mm");
+        AddParameter("Feed Jog", 20, 100, "mm");
+        AddParameter("Clamp Pressure", 0, 20, "MPa");
+        AddParameter("Low Speed Ratio", 20, 100, "%");
 
-        AddStatus("操作模式", "手动");
-        AddStatus("安全门", "关闭");
-        AddStatus("急停", "未按下");
-        AddStatus("提示", "请先开启使能");
+        AddStatus("Operation Mode", "Manual");
+        AddStatus("Safety Door", "Close");
+        AddStatus("E-Stop", "Not Pressed");
+        AddStatus("Info", "Please enable first");
     }
 
     /// <summary>构建报警列表页的模拟内容。</summary>
     private void BuildAlarmList()
     {
-        SetHeader("报警列表", "当前报警与历史报警查询");
-        AddMetric("当前报警", "0");
-        AddMetric("历史报警", "12");
-        AddMetric("最高等级", "正常");
-        AddMetric("最近时间", "--");
+        SetHeader("Alarm List", "Current and historical alarm query");
+        AddMetric("Current Alarms", "0");
+        AddMetric("Historical Alarms", "12");
+        AddMetric("Highest Level", "Normal");
+        AddMetric("Latest Time", "--");
 
-        AddParameter("报警阈值", 1, 3, "级");
-        AddParameter("显示条数", 50, 200, "条");
-        AddParameter("声音提示", 1, 1, "");
-        AddParameter("自动确认", 0, 1, "");
+        AddParameter("Alarm Threshold", 1, 3, "Level");
+        AddParameter("Display Limit", 50, 200, "Entries");
+        AddParameter("Audible Alert", 1, 1, "");
+        AddParameter("Auto Acknowledge", 0, 1, "");
 
-        AddStatus("列表状态", "无活动报警");
-        AddStatus("确认人", "--");
-        AddStatus("日志保存", "启用");
-        AddStatus("导出", "未执行");
+        AddStatus("List Status", "No Active Alarms");
+        AddStatus("Acknowledged By", "--");
+        AddStatus("Log Saving", "Enable");
+        AddStatus("Export", "Not Executed");
     }
 
     /// <summary>构建系统设置页的模拟内容。</summary>
     private void BuildSystemSettings()
     {
-        SetHeader("系统设置", "语言、单位、权限与日志");
-        AddMetric("语言", "中文");
-        AddMetric("单位", "mm / °");
-        AddMetric("用户", "操作员");
-        AddMetric("权限", "二级");
+        SetHeader("System Settings", "Language, units, permissions and logs");
+        AddMetric("Language", "Chinese");
+        AddMetric("Unit", "mm / °");
+        AddMetric("User", "Operator");
+        AddMetric("Permission", "Level 2");
 
-        AddParameter("屏幕亮度", 80, 100, "%");
-        AddParameter("声音音量", 60, 100, "%");
-        AddParameter("自动保存", 1, 1, "");
-        AddParameter("日志等级", 2, 4, "级");
+        AddParameter("Screen Brightness", 80, 100, "%");
+        AddParameter("Alert Volume", 60, 100, "%");
+        AddParameter("Auto Save", 1, 1, "");
+        AddParameter("Log Level", 2, 4, "Level");
 
-        AddStatus("软件版本", "1.0.0");
-        AddStatus("运行时", ".NET 10");
-        AddStatus("框架", "Prism + DryIoc");
-        AddStatus("连接方式", "模拟");
+        AddStatus("Software Version", "1.0.0");
+        AddStatus("Runtime", ".NET 10");
+        AddStatus("Framework", "Prism + DryIoc");
+        AddStatus("Connection Mode", "Simulation");
     }
 
     /// <summary>构建功率监测页的模拟内容。</summary>
     private void BuildPowerMonitor()
     {
-        SetHeader("功率监测", "主轴功率、伺服负载与能耗");
-        AddMetric("主轴功率", "0.0 kW");
-        AddMetric("伺服负载", "12%");
-        AddMetric("母线电压", "380 V");
-        AddMetric("累计能耗", "0.00 kWh");
+        SetHeader("Power Monitoring", "Spindle power, servo load and energy consumption");
+        AddMetric("Spindle Power", "0.0 kW");
+        AddMetric("Servo Load", "12%");
+        AddMetric("DC Bus Voltage", "380 V");
+        AddMetric("Total Energy", "0.00 kWh");
 
-        AddParameter("采样周期", 100, 1000, "ms");
-        AddParameter("告警阈值", 80, 100, "%");
-        AddParameter("记录时长", 10, 60, "min");
-        AddParameter("刷新频率", 2, 10, "Hz");
+        AddParameter("Sampling Period", 100, 1000, "ms");
+        AddParameter("Alarm Threshold", 80, 100, "%");
+        AddParameter("Recording Duration", 10, 60, "min");
+        AddParameter("Refresh Rate", 2, 10, "Hz");
 
-        AddStatus("监测状态", "运行中");
-        AddStatus("数据来源", "模拟");
-        AddStatus("峰值功率", "0.0 kW");
-        AddStatus("告警", "无");
+        AddStatus("Monitoring State", "Running");
+        AddStatus("Data Source", "Simulation");
+        AddStatus("Peak Power", "0.0 kW");
+        AddStatus("Warning", "None");
     }
 
     /// <summary>
@@ -288,14 +288,14 @@ public sealed class FunctionPageViewModel : BindableBase, INavigationAware
     private void Apply()
     {
         var values = Parameters.Select(parameter => $"{parameter.Label} {parameter.Value:F1}{parameter.Unit}");
-        StatusMessage = $"已应用{Title}参数：{string.Join("，", values)}（模拟）。";
+        StatusMessage = $"Applied {Title} parameters: {string.Join("，", values)}";
     }
 
     /// <summary>恢复当前功能页的默认参数。</summary>
     private void Reset()
     {
         ApplyPreset(_functionKey);
-        StatusMessage = $"{Title}参数已复位。";
+        StatusMessage = $"{Title} parameters reset.";
     }
 
     /// <summary>返回设备总览页。</summary>

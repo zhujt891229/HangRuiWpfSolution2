@@ -62,8 +62,8 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
 
         Refresh();
         StatusMessage = HasManagePermission
-            ? "输入条件查询用户，或点击“新增”创建账户。"
-            : "当前账号没有用户管理权限，仅可查看。";
+            ? "Enter a condition to query users, or click \"Add\" to create an account."
+            : "The current account has no user management permission and is read-only.";
     }
 
     /// <summary>当前显示的用户列表。</summary>
@@ -139,8 +139,8 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
 
         SelectedUser = null;
         StatusMessage = string.IsNullOrWhiteSpace(keyword)
-            ? $"共 {Users.Count} 个用户。"
-            : $"查询到 {Users.Count} 个匹配用户。";
+            ? $"{Users.Count} users in total."
+            : $"{Users.Count} matching users found.";
     }
 
     /// <summary>新增用户。</summary>
@@ -155,14 +155,14 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
         var account = viewModel.ToAccount();
         if (!_authService.AddUser(account))
         {
-            StatusMessage = "保存失败：登录名重复或违反账号保护规则。";
+            StatusMessage = "Save failed: duplicate login name or account protection rule violation.";
             return;
         }
 
         Refresh();
-        StatusMessage = $"用户“{account.UserName}”已新增并写入数据库。";
+        StatusMessage = $"User \"{account.UserName}\" added to the database.";
         _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("用户管理", StatusMessage);
+        _operationLogService.Log("User Management", StatusMessage);
     }
 
     /// <summary>编辑当前选中用户。</summary>
@@ -183,14 +183,14 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
         var account = viewModel.ToAccount();
         if (!_authService.UpdateUser(originalUserName, account))
         {
-            StatusMessage = "保存失败：登录名重复或违反账号保护规则。";
+            StatusMessage = "Save failed: duplicate login name or account protection rule violation.";
             return;
         }
 
         Refresh();
-        StatusMessage = $"用户“{account.UserName}”已修改并写入数据库。";
+        StatusMessage = $"User \"{account.UserName}\" updated in the database.";
         _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("用户管理", StatusMessage);
+        _operationLogService.Log("User Management", StatusMessage);
     }
 
     /// <summary>删除当前选中用户。</summary>
@@ -202,10 +202,10 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
         }
 
         var name = SelectedUser.UserName;
-        var confirm = LocalizationManager.Translate($"确认删除用户“{name}”？该操作不可恢复。");
+        var confirm = LocalizationManager.Translate($"Delete user \"{name}\"? This operation cannot be undone.");
         if (MessageBox.Show(
                 confirm,
-                LocalizationManager.Translate("用户管理"),
+                LocalizationManager.Translate("User Management"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning) != MessageBoxResult.Yes)
         {
@@ -214,14 +214,14 @@ public sealed class UserManagementViewModel : BindableBase, IDestructible
 
         if (!_authService.DeleteUser(name))
         {
-            StatusMessage = "删除失败：不能删除当前登录用户或最后一个管理员。";
+            StatusMessage = "Delete failed: cannot delete the current user or the last administrator.";
             return;
         }
 
         Refresh();
-        StatusMessage = $"用户“{name}”已删除。";
+        StatusMessage = $"User \"{name}\" deleted.";
         _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("用户管理", StatusMessage);
+        _operationLogService.Log("User Management", StatusMessage);
     }
 
     /// <summary>显示用户编辑弹窗。</summary>

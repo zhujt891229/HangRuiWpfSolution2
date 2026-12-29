@@ -52,15 +52,15 @@ public sealed class UserAccount
 
     /// <summary>账户状态显示文字；界面可交给本地化管理器翻译。</summary>
     [JsonIgnore]
-    public string StatusText => IsEnabled ? "启用" : "停用";
+    public string StatusText => IsEnabled ? "Enable" : "Disable";
 
     /// <summary>角色中文显示文字，用于查询匹配与界面展示。</summary>
     [JsonIgnore]
     public string RoleText => Role switch
     {
-        UserRole.Administrator => "管理员",
-        UserRole.Engineer => "工程师",
-        _ => "操作员"
+        UserRole.Administrator => "Administrator",
+        UserRole.Engineer => "Engineer",
+        _ => "Operator"
     };
 
     /// <summary>按角色推导出的权限集合（不写入 JSON）。</summary>

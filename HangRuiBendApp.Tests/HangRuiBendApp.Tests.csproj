@@ -16,8 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\HangRuiBendApp.Localization\Translations\en-US.json"
-          Link="en-US.json"
+    <None Include="..\HangRuiBendApp.Localization\Translations\zh-CN.json"
+          Link="zh-CN.json"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

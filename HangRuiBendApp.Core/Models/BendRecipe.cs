@@ -24,7 +24,7 @@ public sealed class BendRecipe : ObservableObject
     private double _totalLength;
 
     /// <summary>弯曲模式：推弯或拉弯。</summary>
-    private string _bendMode = "推弯";
+    private string _bendMode = "Push Bending";
 
     /// <summary>折弯半径（mm）。</summary>
     private double _bendRadius;

@@ -39,12 +39,12 @@
 
         <Border Grid.Row="0" Background="#263B57" Padding="14,10">
             <DockPanel>
-                <TextBlock Text="圆管折弯 3D 视图"
+                <TextBlock Text="Tube Bending 3D View"
                            Foreground="White"
                            FontSize="18"
                            FontWeight="SemiBold" />
                 <TextBlock DockPanel.Dock="Right"
-                           Text="{Binding ModeText, StringFormat=模式：{0}}"
+                           Text="{Binding ModeText, StringFormat=Mode: {0}}"
                            Foreground="#CBD5E1"
                            FontSize="{DynamicResource FontSize14}" />
             </DockPanel>
@@ -139,20 +139,20 @@
                     Padding="12">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="配方" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
+                        <TextBlock Text="Recipe" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
                         <ComboBox ItemsSource="{Binding Recipes}"
                                   SelectedItem="{Binding SelectedRecipe}"
                                   DisplayMemberPath="Name"
                                   Margin="0,8,0,12"
                                   FontSize="{DynamicResource FontSize14}" />
 
-                        <TextBlock Text="数据来源" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
+                        <TextBlock Text="Data Source" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
-                            <RadioButton Content="演示" IsChecked="{Binding IsDemoMode}" Margin="0,0,16,0" FontSize="{DynamicResource FontSize14}" />
-                            <RadioButton Content="实时" IsChecked="{Binding UseLiveData}" FontSize="{DynamicResource FontSize14}" />
+                            <RadioButton Content="Demo" IsChecked="{Binding IsDemoMode}" Margin="0,0,16,0" FontSize="{DynamicResource FontSize14}" />
+                            <RadioButton Content="Live" IsChecked="{Binding UseLiveData}" FontSize="{DynamicResource FontSize14}" />
                         </StackPanel>
 
-                        <TextBlock Text="成形流程进度" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
+                        <TextBlock Text="Forming Process Progress" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
                         <Slider Value="{Binding Progress, UpdateSourceTrigger=PropertyChanged}"
                                 Minimum="0"
                                 Maximum="1"
@@ -163,21 +163,21 @@
                                    Foreground="#64748B" />
 
                         <WrapPanel Margin="0,12,0,0">
-                            <Button Content="播放" Style="{StaticResource PanelButtonStyle}" Command="{Binding PlayCommand}" />
-                            <Button Content="暂停" Style="{StaticResource PanelButtonStyle}" Command="{Binding PauseCommand}" />
-                            <Button Content="复位" Style="{StaticResource PanelButtonStyle}" Command="{Binding ResetCommand}" />
-                            <Button Content="复位视角" Style="{StaticResource PanelButtonStyle}" Click="ResetView_Click" />
+                            <Button Content="Play" Style="{StaticResource PanelButtonStyle}" Command="{Binding PlayCommand}" />
+                            <Button Content="Pause" Style="{StaticResource PanelButtonStyle}" Command="{Binding PauseCommand}" />
+                            <Button Content="Reset" Style="{StaticResource PanelButtonStyle}" Command="{Binding ResetCommand}" />
+                            <Button Content="Reset View" Style="{StaticResource PanelButtonStyle}" Click="ResetView_Click" />
                         </WrapPanel>
 
-                        <CheckBox Content="显示机床" IsChecked="{Binding ShowMachine}" Margin="0,14,0,0" FontSize="{DynamicResource FontSize14}" />
+                        <CheckBox Content="Show Machine" IsChecked="{Binding ShowMachine}" Margin="0,14,0,0" FontSize="{DynamicResource FontSize14}" />
 
                         <Border Background="#E0E7FF" CornerRadius="6" Padding="12" Margin="0,16,0,0">
                             <StackPanel>
-                                <TextBlock Text="实时状态" FontSize="{DynamicResource FontSize14}" Foreground="#3730A3" />
-                                <TextBlock Text="{Binding Snapshot.State, StringFormat=状态：{0}}" Margin="0,6,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
-                                <TextBlock Text="{Binding Snapshot.XPosition, StringFormat=X轴：{0:F1} mm}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
-                                <TextBlock Text="{Binding Snapshot.Y1Position, StringFormat=滑块：{0:F1} mm}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
-                                <TextBlock Text="{Binding Snapshot.CurrentAngle, StringFormat=角度：{0:F1}°}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
+                                <TextBlock Text="Live Status" FontSize="{DynamicResource FontSize14}" Foreground="#3730A3" />
+                                <TextBlock Text="{Binding Snapshot.State, StringFormat=Status:{0}}" Margin="0,6,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.XPosition, StringFormat=XAxis: {0:F1} mm}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.Y1Position, StringFormat=Ram: {0:F1} mm}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
+                                <TextBlock Text="{Binding Snapshot.CurrentAngle, StringFormat=Angle: {0:F1}°}" Margin="0,4,0,0" FontSize="{DynamicResource FontSize14}" Foreground="#4338CA" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

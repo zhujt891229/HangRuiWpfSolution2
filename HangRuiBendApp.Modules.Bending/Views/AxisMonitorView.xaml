@@ -15,19 +15,19 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="轴状态监控" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="Axis Status Monitor" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" />
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
             <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="34">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="轴/机构点位" Binding="{Binding Name}" Width="230" />
-                    <DataGridTextColumn Header="说明" Binding="{Binding Description}" Width="240" />
-                    <DataGridTextColumn Header="地址" Binding="{Binding Address}" Width="160" />
-                    <DataGridTextColumn Header="实时值" Binding="{Binding Value}" Width="180" />
-                    <DataGridTextColumn Header="分组" Binding="{Binding Group}" Width="180" />
-                    <DataGridTextColumn Header="更新时间" Binding="{Binding UpdatedAt, StringFormat={}{0:HH:mm:ss}}" Width="100" />
+                    <DataGridTextColumn Header="Axis/Mechanism Points" Binding="{Binding Name}" Width="230" />
+                    <DataGridTextColumn Header="Notes" Binding="{Binding Description}" Width="240" />
+                    <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="160" />
+                    <DataGridTextColumn Header="Live Value" Binding="{Binding Value}" Width="180" />
+                    <DataGridTextColumn Header="Group" Binding="{Binding Group}" Width="180" />
+                    <DataGridTextColumn Header="Updated At" Binding="{Binding UpdatedAt, StringFormat={}{0:HH:mm:ss}}" Width="100" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

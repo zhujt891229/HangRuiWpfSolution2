@@ -23,7 +23,7 @@ public sealed class SubsystemMonitorViewModel : BindableBase, IDestructible
     private SubsystemDefinition? _selectedSubsystem;
 
     /// <summary>状态提示。</summary>
-    private string _statusMessage = "请选择分系统。";
+    private string _statusMessage = "Please select a subsystem.";
 
     /// <summary>
     /// 创建 ViewModel。
@@ -37,22 +37,22 @@ public sealed class SubsystemMonitorViewModel : BindableBase, IDestructible
 
         Subsystems = new List<SubsystemDefinition>
         {
-            new("上料系统", "上料气缸、XYB 气缸、左右横移机构", new[]
+            new("Feeding System", "Feeding cylinders, XYB cylinders and lateral transfer mechanism", new[]
             {
-                "上料气缸控制", "XYB气缸", "左右横移"
+                "Feeding Cylinder Control", "XYB Cylinder", "Left/Right Transfer"
             }),
-            new("弯曲系统", "弯曲数值、半弯支撑、速度位置、助推轴与操作信号", new[]
+            new("Bending System", "Bending values, half-bend support, speed/position, booster axis and operation signals", new[]
             {
-                "弯曲数值", "弯管机半弯支撑手动控制反馈", "弯管机速度位置",
-                "弯管机原点设定", "助推轴", "弯曲后私服手动控制反馈", "使能", "操作信号"
+                "Bending Values", "Bender Half-bend Support Manual Control Feedback", "Bender Speed & Position",
+                "Bender Home Settings", "Booster Axis", "Bend Servo Manual Control Feedback", "Enable", "Operation Signals"
             }),
-            new("测量系统", "测量气缸、测量伺服反馈、编码器", new[]
+            new("Measuring System", "Measuring cylinders, measuring servo feedback and encoders", new[]
             {
-                "测量气缸控制", "测量反馈", "测量伺服手动控制反馈", "编码器"
+                "Measuring Cylinder Control", "Measuring Feedback", "Measuring Servo Manual Control Feedback", "Encoder"
             }),
-            new("平台系统", "固定平台、大小升降平台、V 型定位与电棍筒", new[]
+            new("Platform System", "Fixed platform, lifting platforms, V-positioning and roller table", new[]
             {
-                "固定平台", "大升降平台", "大升降平台伺服", "小升降平台", "V型定位伺服", "电棍筒"
+                "Fixed Platform", "Large Lift Platform", "Large Lift Platform Servo", "Small Lift Platform", "V-positioning Servo", "Roller Table"
             })
         };
 
@@ -114,7 +114,7 @@ public sealed class SubsystemMonitorViewModel : BindableBase, IDestructible
 
         _plcService.SubscribeGroups(SelectedSubsystem.Groups);
         BuildItems();
-        StatusMessage = $"{SelectedSubsystem.Name}：{SelectedSubsystem.Description}，共 {Items.Count} 个点位。";
+        StatusMessage = $"{SelectedSubsystem.Name}: {SelectedSubsystem.Description}, {Items.Count} points in total.";
     }
 
     /// <summary>按当前分系统包含的组构建点位列表。</summary>
@@ -149,7 +149,7 @@ public sealed class SubsystemMonitorViewModel : BindableBase, IDestructible
     {
         if (SelectedSubsystem is null || !_plcService.IsConnected)
         {
-            StatusMessage = "PLC 未连接或未选择分系统。";
+            StatusMessage = "PLC is disconnected or no subsystem is selected.";
             return;
         }
 
@@ -157,11 +157,11 @@ public sealed class SubsystemMonitorViewModel : BindableBase, IDestructible
         {
             var readings = await _plcService.ReadGroupsAsync(SelectedSubsystem.Groups);
             ApplyReadings(readings);
-            StatusMessage = $"{SelectedSubsystem.Name} 已刷新 {readings.Count} 个点位。";
+            StatusMessage = $"{SelectedSubsystem.Name} refreshed {readings.Count} points.";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"刷新失败：{ex.Message}";
+            StatusMessage = $"Refresh failed: {ex.Message}";
         }
     }
 

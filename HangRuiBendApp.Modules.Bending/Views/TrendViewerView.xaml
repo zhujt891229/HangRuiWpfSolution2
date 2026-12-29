@@ -16,21 +16,21 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="历史趋势" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="History Trend" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" />
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <TextBlock Text="点位" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="Point" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ComboBox Width="260" ItemsSource="{Binding TagNames}" SelectedItem="{Binding SelectedTagName}" VerticalContentAlignment="Center"/>
-                    <TextBlock Text="开始" VerticalAlignment="Center" Margin="16,0,8,0" />
+                    <TextBlock Text="Start" VerticalAlignment="Center" Margin="16,0,8,0" />
                     <DatePicker Width="130" SelectedDate="{Binding From}" />
-                    <TextBlock Text="结束" VerticalAlignment="Center" Margin="16,0,8,0" />
+                    <TextBlock Text="End" VerticalAlignment="Center" Margin="16,0,8,0" />
                     <DatePicker Width="130" SelectedDate="{Binding To}" />
                 </StackPanel>
-                <Button Content="查询" Width="90" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding QueryCommand}" />
+                <Button Content="Query" Width="90" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding QueryCommand}" />
             </DockPanel>
         </Border>
 

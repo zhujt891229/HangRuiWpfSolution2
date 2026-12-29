@@ -14,23 +14,23 @@ public sealed class AxisMonitorViewModel : BindableBase, IDestructible
     /// <summary>轴状态关注的关键点位名称。</summary>
     private static readonly string[] AxisTagNames =
     {
-        "弯曲轴当前位置反馈",
-        "弯曲轴速度反馈",
-        "弯曲轴已使能信号",
-        "弯曲轴JOP+",
-        "弯曲轴JOP-",
-        "X轴_当前位置反馈",
-        "X轴_速度反馈",
-        "X轴_已使能信号",
-        "Y轴_当前位置反馈",
-        "Y轴_速度反馈",
-        "Y轴_已使能信号",
-        "半弯支撑JOP+",
-        "半弯支撑JOP-",
-        "送料1当前位置反馈",
-        "送料2当前位置反馈",
-        "总原点",
-        "推弯弯管机原点"
+        "Bending Axis Current Position Feedback",
+        "Bending Axis Speed Feedback",
+        "Bending Axis Enabled Signal",
+        "Bending Axis JOP+",
+        "Bending Axis JOP-",
+        "X-axis Current Position Feedback",
+        "X-axis Speed Feedback",
+        "X-axis Enabled Signal",
+        "Y-axis Current Position Feedback",
+        "Y-axis Speed Feedback",
+        "Y-axis Enabled Signal",
+        "Half-bend Support JOP+",
+        "Half-bend Support JOP-",
+        "Feeding 1 Current Position Feedback",
+        "Feeding 2 Current Position Feedback",
+        "Master Home",
+        "Push Bender Home"
     };
 
     private readonly IPlcService _plcService;
@@ -58,7 +58,7 @@ public sealed class AxisMonitorViewModel : BindableBase, IDestructible
     public ObservableCollection<TagValueItem> Items { get; }
 
     /// <summary>状态提示。</summary>
-    public string StatusMessage { get; private set; } = "等待 PLC 数据。";
+    public string StatusMessage { get; private set; } = "Waiting for PLC data.";
 
     /// <summary>页面销毁时取消订阅。</summary>
     public void Destroy()
@@ -122,7 +122,7 @@ public sealed class AxisMonitorViewModel : BindableBase, IDestructible
                 item.IsChanged = reading.IsChanged;
             }
 
-            StatusMessage = $"已刷新 {readings.Count} 个点位。";
+            StatusMessage = $"Refreshed {readings.Count} points.";
             RaisePropertyChanged(nameof(StatusMessage));
         });
     }

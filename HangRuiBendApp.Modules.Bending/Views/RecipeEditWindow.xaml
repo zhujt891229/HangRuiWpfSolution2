@@ -40,7 +40,7 @@
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <GroupBox Header="管件参数" Padding="12" FontSize="{DynamicResource FontSize14}">
+                <GroupBox Header="Tube Parameters" Padding="12" FontSize="{DynamicResource FontSize14}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -49,40 +49,40 @@
 
                         <UniformGrid Columns="2" Grid.Column="0">
                             <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="弯曲模式" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Bend Mode" Style="{StaticResource FieldLabelStyle}" />
                                 <ComboBox Height="32" ItemsSource="{Binding BendModes}"
                                           SelectedItem="{Binding BendMode, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="8,0,0,8">
-                                <TextBlock Text="材质" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Material" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding Material, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="总长 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Total Length (mm)" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding TotalLength, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="8,0,0,8">
-                                <TextBlock Text="管件直径 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Tube Diameter (mm)" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding TubeDiameter, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="壁厚 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Wall Thickness (mm)" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding WallThickness, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="8,0,0,8">
-                                <TextBlock Text="折弯半径 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Bend Radius (mm)" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding BendRadius, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="腿长 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Leg Length (mm)" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding LegLength, Mode=OneWay, StringFormat={}{0:F2}}" Style="{StaticResource FieldTextBoxStyle}" IsReadOnly="True" Background="#F1F5F9" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="8,0,0,8">
-                                <TextBlock Text="弯曲弧长 (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Bend Arc Length (mm)" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding BendArcLength, Mode=OneWay, StringFormat={}{0:F2}}" Style="{StaticResource FieldTextBoxStyle}" IsReadOnly="True" Background="#F1F5F9" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Grid.ColumnSpan="2" Margin="0,0,0,4">
-                                <TextBlock Text="配方名称（可修改）" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Recipe Name (editable)" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                         </UniformGrid>
@@ -121,12 +121,12 @@
                     </Grid>
                 </GroupBox>
 
-                <GroupBox Header="推弯补偿" Padding="12" Margin="0,12,0,0" FontSize="{DynamicResource FontSize14}"
+                <GroupBox Header="Push Bending Compensation" Padding="12" Margin="0,12,0,0" FontSize="{DynamicResource FontSize14}"
                           Visibility="{Binding IsPushBend, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel>
                         <UniformGrid Columns="3">
                             <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="测量间距 L (mm)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="Measurement Span L (mm)" Style="{StaticResource FieldLabelStyle}" />
                                 <TextBox Text="{Binding CompensationMeasurementSpan, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBoxStyle}" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Margin="8,0,8,8">
@@ -139,14 +139,14 @@
                             </StackPanel>
                         </UniformGrid>
                         <DockPanel>
-                            <Button Content="计算补偿" Width="110" Height="32" DockPanel.Dock="Left"
+                            <Button Content="Calculate Compensation" Width="110" Height="32" DockPanel.Dock="Left"
                                     Command="{Binding CalculateCompensationCommand}" />
                             <StackPanel Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="角度补偿：" Foreground="#475569" />
+                                <TextBlock Text="Angle Compensation:" Foreground="#475569" />
                                 <TextBlock Text="{Binding CompensationAngleDegrees, StringFormat={}{0:F4}°}" FontWeight="SemiBold" />
-                                <TextBlock Text="推弯补偿：" Margin="14,0,0,0" Foreground="#475569" />
+                                <TextBlock Text="Push Bending Compensation:" Margin="14,0,0,0" Foreground="#475569" />
                                 <TextBlock Text="{Binding PushStrokeCompensation, StringFormat={}{0:F3} mm}" FontWeight="SemiBold" />
-                                <TextBlock Text="状态：" Margin="14,0,0,0" Foreground="#475569" />
+                                <TextBlock Text="Status:" Margin="14,0,0,0" Foreground="#475569" />
                                 <TextBlock Text="{Binding CompensationStateText}" FontWeight="SemiBold" />
                             </StackPanel>
                         </DockPanel>
@@ -156,8 +156,8 @@
         </ScrollViewer>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="保存" Width="90" Height="34" Margin="0,0,10,0" Click="Save_Click" />
-            <Button Content="取消" Width="90" Height="34" IsCancel="True" Click="Cancel_Click" />
+            <Button Content="Save" Width="90" Height="34" Margin="0,0,10,0" Click="Save_Click" />
+            <Button Content="Cancel" Width="90" Height="34" IsCancel="True" Click="Cancel_Click" />
         </StackPanel>
     </Grid>
 </Window>

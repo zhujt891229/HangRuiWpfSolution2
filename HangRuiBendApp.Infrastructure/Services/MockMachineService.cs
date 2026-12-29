@@ -37,11 +37,11 @@ public sealed class MockMachineService : IMachineService
     {
         return new MachineStatus
         {
-            State = "模拟待机",
+            State = "Simulated Standby",
             RamPosition = 0,
             TargetAngle = _targetAngle,
             Pressure = 0,
-            Message = "当前为模拟数据，未连接实际设备。",
+            Message = "Currently showing simulated data; no device connected.",
             UpdatedAt = DateTime.Now
         };
     }
@@ -54,6 +54,6 @@ public sealed class MockMachineService : IMachineService
     {
         _targetAngle = Math.Clamp(angle, 0, 135);
         _eventAggregator.GetEvent<MachineStatusChangedEvent>().Publish(GetStatus());
-        _deviceStatusService.SetRunning($"折弯进行中，目标角度：{_targetAngle:F1}°，等待滑块到位。");
+        _deviceStatusService.SetRunning($"Bending in progress, target angle: {_targetAngle:F1}°, waiting for ram to reach position.");
     }
 }

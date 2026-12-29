@@ -16,30 +16,30 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="IO 点位监控" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="IO Point Monitoring" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" />
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <TextBlock Text="功能分组" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="Function Group" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ComboBox Width="260" ItemsSource="{Binding Groups}" DisplayMemberPath="Name" SelectedValuePath="Name" SelectedValue="{Binding SelectedGroup}" />
                 </StackPanel>
-                <Button Content="刷新" Width="90" Margin="16,0,0,0" Command="{Binding RefreshCommand}" />
+                <Button Content="Refresh" Width="90" Margin="16,0,0,0" Command="{Binding RefreshCommand}" />
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
             <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="30">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="220" />
-                    <DataGridTextColumn Header="注释" Binding="{Binding Description}" Width="220" />
-                    <DataGridTextColumn Header="地址" Binding="{Binding Address}" Width="160" />
-                    <DataGridTextColumn Header="类型" Binding="{Binding DataType}" Width="90" />
-                    <DataGridTextColumn Header="权限" Binding="{Binding Access}" Width="100" />
-                    <DataGridTextColumn Header="实时值" Binding="{Binding Value}" Width="160" />
-                    <DataGridTextColumn Header="更新时间" Binding="{Binding UpdatedAt, StringFormat={}{0:HH:mm:ss}}" Width="100" />
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="220" />
+                    <DataGridTextColumn Header="Comment" Binding="{Binding Description}" Width="220" />
+                    <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="160" />
+                    <DataGridTextColumn Header="Type" Binding="{Binding DataType}" Width="90" />
+                    <DataGridTextColumn Header="Permission" Binding="{Binding Access}" Width="100" />
+                    <DataGridTextColumn Header="Live Value" Binding="{Binding Value}" Width="160" />
+                    <DataGridTextColumn Header="Updated At" Binding="{Binding UpdatedAt, StringFormat={}{0:HH:mm:ss}}" Width="100" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

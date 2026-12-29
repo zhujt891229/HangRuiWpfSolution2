@@ -35,7 +35,7 @@ public partial class UserEditWindow : Window
         {
             MessageBox.Show(
                 LocalizationManager.Translate(viewModel.StatusMessage),
-                LocalizationManager.Translate("输入校验失败"),
+                LocalizationManager.Translate("Validation Failed"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;

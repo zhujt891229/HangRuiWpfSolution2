@@ -46,11 +46,11 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="通信诊断"
+            <TextBlock Text="Communication Diagnostics"
                        FontSize="27"
                        FontWeight="SemiBold"
                        Foreground="#0F172A" />
-            <TextBlock Text="连接 S7-1500 后逐点核对地址、数据类型、原始值与工程值。"
+            <TextBlock Text="Connect to the S7-1500 and verify addresses, data types, raw values and engineering values point by point."
                        Margin="0,6,0,16"
                        FontSize="{DynamicResource FontSize14}"
                        Foreground="#64748B" />
@@ -75,11 +75,11 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="连接" Style="{StaticResource ActionButtonStyle}" Command="{Binding ConnectCommand}" />
-                    <Button Content="断开" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding DisconnectCommand}" />
-                    <Button Content="开始采集" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding StartPollingCommand}" />
-                    <Button Content="停止采集" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding StopPollingCommand}" />
-                    <Button Content="刷新一次" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}" />
+                    <Button Content="Connect" Style="{StaticResource ActionButtonStyle}" Command="{Binding ConnectCommand}" />
+                    <Button Content="Disconnect" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding DisconnectCommand}" />
+                    <Button Content="Start Polling" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding StartPollingCommand}" />
+                    <Button Content="Stop Polling" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding StopPollingCommand}" />
+                    <Button Content="Refresh Once" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -92,17 +92,17 @@
                       GridLinesVisibility="All"
                       RowHeight="28">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="点位名称" Binding="{Binding Name}" Width="150" />
-                    <DataGridTextColumn Header="PLC 地址" Binding="{Binding Address}" Width="110" />
-                    <DataGridTextColumn Header="类型" Binding="{Binding DataType}" Width="70" />
-                    <DataGridTextColumn Header="权限" Binding="{Binding Access}" Width="90" />
-                    <DataGridTextColumn Header="原始值" Binding="{Binding RawValueText}" Width="110" />
-                    <DataGridTextColumn Header="工程值" Binding="{Binding EngineeringValue, StringFormat={}{0:F3}}" Width="100" />
-                    <DataGridTextColumn Header="单位" Binding="{Binding Unit}" Width="60" />
-                    <DataGridTextColumn Header="缩放" Binding="{Binding ScaleText}" Width="70" />
-                    <DataGridTextColumn Header="偏移" Binding="{Binding OffsetText}" Width="70" />
-                    <DataGridTextColumn Header="更新时间" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" Width="110" />
-                    <DataGridTextColumn Header="说明" Binding="{Binding Description}" Width="*" />
+                    <DataGridTextColumn Header="Point Name" Binding="{Binding Name}" Width="150" />
+                    <DataGridTextColumn Header="PLC Address" Binding="{Binding Address}" Width="110" />
+                    <DataGridTextColumn Header="Type" Binding="{Binding DataType}" Width="70" />
+                    <DataGridTextColumn Header="Permission" Binding="{Binding Access}" Width="90" />
+                    <DataGridTextColumn Header="Raw Value" Binding="{Binding RawValueText}" Width="110" />
+                    <DataGridTextColumn Header="Engineering Value" Binding="{Binding EngineeringValue, StringFormat={}{0:F3}}" Width="100" />
+                    <DataGridTextColumn Header="Unit" Binding="{Binding Unit}" Width="60" />
+                    <DataGridTextColumn Header="Scale" Binding="{Binding ScaleText}" Width="70" />
+                    <DataGridTextColumn Header="Offset" Binding="{Binding OffsetText}" Width="70" />
+                    <DataGridTextColumn Header="Updated At" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" Width="110" />
+                    <DataGridTextColumn Header="Notes" Binding="{Binding Description}" Width="*" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

@@ -18,13 +18,13 @@ public interface IMachineStateService
     /// 标记设备已连接。
     /// </summary>
     /// <param name="message">界面显示的作业步骤说明。</param>
-    void SetConnected(string message = "PLC 已连接，等待采集数据。");
+    void SetConnected(string message = "PLC connected; waiting for acquisition data.");
 
     /// <summary>
     /// 标记设备已断开。
     /// </summary>
     /// <param name="message">界面显示的作业步骤说明。</param>
-    void SetDisconnected(string message = "请检查 PLC 连接或通信设置。");
+    void SetDisconnected(string message = "Please check the PLC connection or communication settings.");
 
     /// <summary>
     /// 根据一批 PLC 点位读数刷新设备状态。

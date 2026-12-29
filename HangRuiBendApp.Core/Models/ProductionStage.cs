@@ -69,19 +69,19 @@ public static class ProductionStageExtensions
     {
         return stage switch
         {
-            ProductionStage.Unknown => "未知",
-            ProductionStage.Idle => "空闲",
-            ProductionStage.Loading => "上料排料",
-            ProductionStage.Lifting => "抬升取料",
-            ProductionStage.Waiting => "等料抬升",
-            ProductionStage.Mandrel => "芯棒插入",
-            ProductionStage.Feeding => "送料定位",
-            ProductionStage.Bending => "折弯执行",
-            ProductionStage.Receiving => "接料出料",
-            ProductionStage.Unloading => "横移下料",
-            ProductionStage.Completed => "单件完成",
-            ProductionStage.Fault => "故障暂停",
-            _ => "未知"
+            ProductionStage.Unknown => "Unknown",
+            ProductionStage.Idle => "Idle",
+            ProductionStage.Loading => "Loading & Arranging",
+            ProductionStage.Lifting => "Lifting / Picking",
+            ProductionStage.Waiting => "Waiting Table Lift",
+            ProductionStage.Mandrel => "Mandrel Insertion",
+            ProductionStage.Feeding => "Feeding & Positioning",
+            ProductionStage.Bending => "Bending",
+            ProductionStage.Receiving => "Receiving & Discharging",
+            ProductionStage.Unloading => "Transfer Unloading",
+            ProductionStage.Completed => "Cycle Complete",
+            ProductionStage.Fault => "Paused - Fault",
+            _ => "Unknown"
         };
     }
 

@@ -159,7 +159,7 @@ public sealed class LocalDatabase : ILocalDatabase, IDisposable
             var index = 2;
             foreach (var recipe in group.Skip(1))
             {
-                var baseName = string.IsNullOrWhiteSpace(group.Key) ? "未命名配方" : group.Key;
+                var baseName = string.IsNullOrWhiteSpace(group.Key) ? "Unnamed Recipe" : group.Key;
                 string candidate;
                 do
                 {

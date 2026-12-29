@@ -336,9 +336,9 @@ public sealed class AuthService : IAuthService
 
         var defaults = new[]
         {
-            new UserAccount("operator", "操作员", "123456", UserRole.Operator),
-            new UserAccount("engineer", "工程师", "123456", UserRole.Engineer),
-            new UserAccount("admin", "管理员", "123456", UserRole.Administrator)
+            new UserAccount("operator", "Operator", "123456", UserRole.Operator),
+            new UserAccount("engineer", "Engineer", "123456", UserRole.Engineer),
+            new UserAccount("admin", "Administrator", "123456", UserRole.Administrator)
         };
         foreach (var account in defaults)
         {

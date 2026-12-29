@@ -16,7 +16,7 @@ public sealed class MockDeviceStatusService : IDeviceStatusService
     private DeviceStatus _current = new()
     {
         State = DeviceRunState.Disconnected,
-        Message = "请检查 PLC 连接或通信设置。"
+        Message = "Please check the PLC connection or communication settings."
     };
 
     /// <summary>
@@ -39,7 +39,7 @@ public sealed class MockDeviceStatusService : IDeviceStatusService
     /// 设置为未连接状态。
     /// </summary>
     /// <param name="message">提示文字。</param>
-    public void SetDisconnected(string message = "请检查 PLC 连接或通信设置。")
+    public void SetDisconnected(string message = "Please check the PLC connection or communication settings.")
     {
         Publish(new DeviceStatus
         {

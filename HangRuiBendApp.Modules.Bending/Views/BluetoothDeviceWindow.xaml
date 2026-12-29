@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="蓝牙设备"
+        Title="Bluetooth Devices"
         Height="420"
         Width="620"
         MinHeight="380"
@@ -20,8 +20,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="蓝牙设备" FontSize="22" FontWeight="SemiBold" Foreground="#0F172A" />
-            <TextBlock Text="蓝牙扫描与配对功能待设备型号确认后接入。"
+            <TextBlock Text="Bluetooth Devices" FontSize="22" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="Bluetooth scanning and pairing will be integrated after the device model is confirmed."
                        Margin="0,6,0,12"
                        FontSize="{DynamicResource FontSize13}"
                        Foreground="#64748B"
@@ -29,15 +29,15 @@
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-            <Button Content="扫描设备" Width="100" Height="34" Margin="0,0,8,0" Click="Scan_Click" />
-            <Button Content="建立连接" Width="100" Height="34" Margin="0,0,8,0" Click="Connect_Click" />
-            <Button Content="配对处理" Width="100" Height="34" Margin="0,0,8,0" Click="Pair_Click" />
-            <Button Content="关闭" Width="80" Height="34" IsCancel="True" Click="Close_Click" />
+            <Button Content="Scan Devices" Width="100" Height="34" Margin="0,0,8,0" Click="Scan_Click" />
+            <Button Content="Connect" Width="100" Height="34" Margin="0,0,8,0" Click="Connect_Click" />
+            <Button Content="Pair Device" Width="100" Height="34" Margin="0,0,8,0" Click="Pair_Click" />
+            <Button Content="Close" Width="80" Height="34" IsCancel="True" Click="Close_Click" />
         </StackPanel>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="10">
             <DockPanel>
-                <TextBlock Text="扫描到的蓝牙设备"
+                <TextBlock Text="Scanned Bluetooth Devices"
                            DockPanel.Dock="Top"
                            FontSize="15"
                            FontWeight="SemiBold"
@@ -49,7 +49,7 @@
 
         <TextBlock x:Name="StatusTextBlock"
                    Grid.Row="3"
-                   Text="等待操作。"
+                   Text="Waiting for operation."
                    Margin="0,10,0,0"
                    Foreground="#475569"
                    TextWrapping="Wrap" />

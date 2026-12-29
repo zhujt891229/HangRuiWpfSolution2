@@ -17,8 +17,8 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
     private readonly IAuthService _authService;
 
     private string _keyword = string.Empty;
-    private string _selectedLevel = "全部";
-    private string _statusMessage = "显示最近操作日志。";
+    private string _selectedLevel = "All";
+    private string _statusMessage = "Showing recent operation logs.";
 
     /// <summary>
     /// 创建日志管理 ViewModel。
@@ -32,7 +32,7 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
         _operationLogService = operationLogService;
         _authService = authService;
 
-        LevelOptions = new[] { "全部", "信息", "警告", "错误" };
+        LevelOptions = new[] { "All", "Info", "Warning", "Error" };
         Logs = new ObservableCollection<OperationLogEntry>();
 
         RefreshCommand = new DelegateCommand(RefreshLogs);
@@ -115,9 +115,11 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
         var level = SelectedLevel;
         var count = 0;
 
+        var normalizedLevel = NormalizeLevel(level);
         foreach (var entry in _operationLogService.Entries)
         {
-            if (!string.Equals(level, "全部", StringComparison.Ordinal)
+            if (normalizedLevel is not null
+                && !string.Equals(entry.Level, normalizedLevel, StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(entry.Level, level, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
@@ -133,8 +135,18 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
             count++;
         }
 
-        StatusMessage = $"共 {count} 条日志记录。";
+        StatusMessage = $"{count} log entries.";
     }
+
+    /// <summary>把中文级别筛选项映射为落库英文级别；“全部”返回 null。</summary>
+    private static string? NormalizeLevel(string level) => level switch
+    {
+        "All" or "All" => null,
+        "Info" or "Info" => "Info",
+        "Warning" or "Warning" => "Warning",
+        "Error" or "Error" => "Error",
+        _ => null
+    };
 
     private static bool Contains(OperationLogEntry entry, string keyword)
     {
@@ -148,13 +160,13 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
     {
         if (!CanClearLogs())
         {
-            StatusMessage = "操作被拒绝：当前账号没有清空日志权限。";
+            StatusMessage = "Operation denied: current account has no permission to clear logs.";
             return;
         }
 
         _operationLogService.Clear();
-        _operationLogService.Log("日志管理", "清空操作日志内存列表。");
-        StatusMessage = "已清空界面中的日志缓存，日志文件保持不动。";
+        _operationLogService.Log("Log Management", "Cleared the in-memory operation log list.");
+        StatusMessage = "UI log cache cleared; log files are unchanged.";
     }
 
     private void OnOperationLogsChanged(object? sender, EventArgs e)

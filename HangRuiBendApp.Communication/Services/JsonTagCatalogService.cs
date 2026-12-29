@@ -76,41 +76,41 @@ public sealed class JsonTagCatalogService : ITagCatalogService
             {
                 new()
                 {
-                    Name = "滑块行程Y1",
+                    Name = "Ram Stroke Y1",
                     Address = "DB1.DBD20",
                     DataType = TagDataType.Real,
                     Access = TagAccess.Read,
                     Unit = "mm",
                     Scale = 1,
-                    Description = "上模滑块实时位置"
+                    Description = "Upper die ram live position"
                 },
                 new()
                 {
-                    Name = "X轴后挡料位置",
+                    Name = "X-axis Backgauge Position",
                     Address = "DB1.DBD24",
                     DataType = TagDataType.Real,
                     Access = TagAccess.Read,
                     Unit = "mm",
                     Scale = 1,
-                    Description = "后挡料当前位置"
+                    Description = "Rear backgauge current position"
                 },
                 new()
                 {
-                    Name = "伺服使能",
+                    Name = "Servo Enable",
                     Address = "DB1.DBX0.0",
                     DataType = TagDataType.Bit,
                     Access = TagAccess.ReadWrite,
-                    Description = "伺服使能状态"
+                    Description = "Servo EnableStatus"
                 },
                 new()
                 {
-                    Name = "系统压力",
+                    Name = "System Pressure",
                     Address = "DB1.DBD28",
                     DataType = TagDataType.Real,
                     Access = TagAccess.Read,
                     Unit = "MPa",
                     Scale = 1,
-                    Description = "液压系统当前压力"
+                    Description = "Hydraulic system current pressure"
                 }
             }
         };

@@ -36,13 +36,13 @@ public partial class LoginWindow : Window
 
         if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
         {
-            ErrorTextBlock.Text = "请输入用户名和密码。";
+            ErrorTextBlock.Text = "Please enter username and password.";
             return;
         }
 
         if (!_authService.Login(userName, password))
         {
-            ErrorTextBlock.Text = "用户名或密码错误。";
+            ErrorTextBlock.Text = "Invalid username or password.";
             return;
         }
 

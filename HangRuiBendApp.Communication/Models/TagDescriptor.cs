@@ -75,7 +75,7 @@ public sealed class TagDescriptor
     public string Description { get; set; } = string.Empty;
 
     /// <summary>点位所属功能分组，例如“弯曲数值”“P1IO表”。未分组点位为“默认”。</summary>
-    public string Group { get; set; } = "默认";
+    public string Group { get; set; } = "Default";
 
     /// <summary>该点位的建议轮询周期（毫秒）；0 表示使用全局轮询周期。</summary>
     public int PollIntervalMs { get; set; }

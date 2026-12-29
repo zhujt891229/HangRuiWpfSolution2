@@ -40,7 +40,7 @@
 - 离线模拟数据源（正常运行/急停/系统故障/恢复正常）
 - 主窗口实时报警弹窗提醒（故障级手动处理、警告/提示级自动关闭）
 - 通信诊断、IO 监控、轴状态监控、功率监测
-- 全局中英文界面切换（包含静态页面、动态状态、报警弹窗、下拉选项与点位名称兜底翻译）
+- 全局中英文界面切换（源码与存储基准为英文，仅在中文界面按需把静态页面、动态状态、报警弹窗、下拉选项与点位名称译为中文）
 - 全局异常捕获与崩溃日志
 
 ---
@@ -57,6 +57,7 @@ HangRuiWpfSolution2/
 ├─ HangRuiBendApp.Modules.Bending/     # 业务页面与 ViewModel（Prism 模块）
 ├─ HangRuiBendApp.Visualization/       # 3D 折弯场景与动画
 ├─ tools/Import-TagLibrary.ps1         # 点位资产库导入工具脚本
+├─ tools/LocalizationInverter/         # 词典反转与中→英批量替换工具（invert/analyze/replace/json）
 └─ docs/                               # 规划、架构、需求假设、联调检查等文档
 ```
 
@@ -112,7 +113,7 @@ HangRuiWpfSolution2/
 | `TubePathCalculator` / `ITubePathCalculator` | 路径解算外观，委托给当前几何策略 |
 | `IBendGeometryStrategy` / `UShapeBendGeometryStrategy` | 可替换的折弯几何策略；当前实现为等长双工步 U 型弯 |
 | `JsonLimitSettingsService` | 限位参数读取与保存 |
-| `FaultReasonMapper` | 故障代码到中文故障原因的映射 |
+| `FaultReasonMapper` | 故障代码到英文故障原因的映射 |
 
 ### 3.3 `HangRuiBendApp.Infrastructure`
 
@@ -180,17 +181,19 @@ HangRuiWpfSolution2/
 
 | 组件 | 职责 |
 |---|---|
-| `ILocalizationService` / `LocalizationService` | 管理当前语言、加载内嵌英文词典与动态模板、持久化 `ui-settings.json`、同步区域文化 |
+| `ILocalizationService` / `LocalizationService` | 管理当前语言、加载内嵌英译中词典与动态模板、持久化 `ui-settings.json`、同步区域文化 |
 | `LocalizationManager` | 全局 WPF 文本翻译管理器：跟踪控件文本属性、捕获动态绑定文本、处理窗口与下拉弹出层并支持实时切换 |
-| `LanguageOption` | 语言选项（`zh-CN` 中文、`en-US` English） |
-| `Translations/en-US.json` | 中译英精确词典、动态文本模板与技术词汇表 |
+| `LanguageOption` | 语言选项（`en-US` English、`zh-CN` 中文） |
+| `Translations/zh-CN.json` | 英译中精确词典、动态文本模板与技术词汇表（由 `tools/LocalizationInverter` 依据 `en-US.json` 反转生成） |
 
-翻译策略：
+翻译策略（**英文源 + 英译中**）：
 
+- 源码、数据库默认值、CSV、报警/历史/点位库与日志均以英文为唯一源文本；英文界面直接显示，不做翻译
+- 仅当用户在系统设置中切换为 `中文` 时，`LocalizationService` 才按 `zh-CN.json` 把英文源译为中文
 - 精确词典优先，覆盖静态页面文字、状态消息、报警/角色/点位/分组名称等
-- 动态文本模板支持带变量的状态、日志、连接、报警与提示消息
-- 技术词汇表对未逐条收录的点位名称做兜底翻译
-- 静态界面文本采用资源字典 + `DynamicResource` 方案，语言切换时替换 `Strings.zh-CN.xaml` / `Strings.en-US.xaml`
+- 动态文本模板支持带变量的状态、日志、连接、报警与提示消息，且保留参数原值
+- 技术词汇表对未逐条收录的点位名称做兜底翻译，并按英文单词边界匹配，避免误嵌入 `Setup`/`Startup` 等单词内部
+- 静态界面文本采用资源字典 + `DynamicResource` 方案，语言切换时替换 `Strings.en-US.xaml`（英文源） / `Strings.zh-CN.xaml`（中文翻译）
 - 动态状态消息、报警弹窗、模板文本继续使用 `LocalizationManager` 实时翻译
 - 切换语言时无需重启，当前已加载界面、动态文本与下拉弹出层立即刷新
 - 语言设置保存在运行目录 `ui-settings.json`，下次启动自动恢复
@@ -303,6 +306,7 @@ PlcService 周期采集
 6. 点击“保存”后写入 SQLite 数据库 `Recipes` 表。
 
 数据库层通过 `IX_Recipes_Name` 唯一索引保证配方名称唯一，服务层在保存前也会再次校验；推弯补偿以 `PushBendingCompensation` 为正式字段，旧字段 `PushStrokeCompensation` 仅用于兼容历史数据。
+`BendMode` 列固定存储英文（`Push Bending` / `Pull Bending`），业务层同样以英文为源；`BendModeStorage` 仅用于把历史中文值规范化为英文，数据库迁移 v4 会把历史中文值转换为英文，界面与筛选、补偿计算等业务逻辑不受影响。
 
 配方参数在数据库中分字段存储：
 
@@ -318,13 +322,15 @@ CompensationCalculatedAt / PayloadJson / UpdatedAt
 
 ### 4.7 界面语言切换
 
-- “系统设置 → 语言 → 界面语言”支持选择 `中文` 或 `English`
+- **默认主语言为 `English`（面向以英语为主的用户群体）**；首次启动或 `ui-settings.json` 不存在时即英文界面
+- “系统设置 → 语言 → 界面语言”支持选择 `English` 或 `中文`，手动切换并持久化后可覆盖默认语言
 - 切换后立即生效：
   - 主窗口标题、状态条与顶部导航
   - 当前页面及后续打开的所有页面
   - 动态状态消息、报警弹窗、操作日志、表格/按钮/下拉选项
 - 语言选择持久化到运行目录 `ui-settings.json`，重启后保持
 - 英文模式下同步将区域文化切换为 `en-US`，日期控件等系统文本同步显示英文
+- **操作日志全英文落库**：源码与存储基准均为英文，`level` / `category` / `message` 三字段直接写入 SQLite 与日志文件（默认 `Info` / `System`），不受当前界面语言影响；中文界面下按模板翻译成中文显示，日志管理页按级别筛选同时兼容英文新日志与历史中文日志
 
 ### 4.8 数据与日志文件
 
@@ -337,7 +343,7 @@ CompensationCalculatedAt / PayloadJson / UpdatedAt
 | 限位参数 | `limits.json` | 压力/Y1/X 位置/角度/角度偏差限位，可在系统设置“限位设置”中查看与修改，保存后立即生效 |
 | 本地数据库 | `data/hangrui.db` | SQLite 数据库，保存用户、配方、操作日志与结构版本 |
 | 数据库备份 | `data/backups/*.db.bak` | 启动每日备份与后续结构升级前备份 |
-| 数据库版本 | `SchemaVersion` 表 | 记录当前数据库结构版本，当前版本为 3 |
+| 数据库版本 | `SchemaVersion` 表 | 记录当前数据库结构版本，当前版本为 4 |
 | 配方旧文件 | `recipes.json` | 旧版配方迁移来源；程序优先读取数据库 |
 | 用户旧文件 | `users.json` | 旧版用户迁移来源；程序优先读取数据库 |
 | 界面语言设置 | `ui-settings.json` | 当前语言（`zh-CN` / `en-US`） |
@@ -464,7 +470,7 @@ dotnet publish HangRuiBendApp/HangRuiBendApp.csproj `
 
 | 字段 | 说明 |
 |---|---|
-| `BendMode` | 弯曲模式：`推弯` 或 `拉弯` |
+| `BendMode` | 弯曲模式：`Push Bending` 或 `Pull Bending`（中文界面显示“推弯”/“拉弯”） |
 | `BendRadius` | 折弯半径，同时作为补偿公式中的 `R`（mm） |
 | `CompensationD1` / `CompensationD2` | 两次实测跨度（mm） |
 | `CompensationMeasurementSpan` | 两次测量截面间距 `L`（mm） |
@@ -519,8 +525,8 @@ data/hangrui.db
 }
 ```
 
-- `zh-CN`：中文界面（默认）
-- `en-US`：英文界面
+- `en-US`：英文界面（默认主语言）
+- `zh-CN`：中文界面
 - 也可以直接在“系统设置 → 界面语言”中切换，无需手工修改文件
 
 ---
@@ -589,7 +595,7 @@ data/hangrui.db
 - PLC 写入安全策略与写操作审计完善
 - 阶段 4 现场联调：真实 PLC 连接、全量点位核对、读写测试、趋势与报警联动验证
 - 生产/设备类扩展报表模板
-- 导出 CSV 报表内容按当前语言输出（当前页面与运行界面已支持中英文）
+- 按需为 CSV 报表增加中文导出选项（当前 CSV 固定输出英文源，界面已支持中英文切换）
 
 ---
 

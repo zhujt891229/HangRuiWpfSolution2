@@ -106,13 +106,13 @@ public sealed class SqlSugarRecipeService : IRecipeService
     {
         if (string.IsNullOrWhiteSpace(recipe.Name))
         {
-            throw new InvalidOperationException("配方名称不能为空。");
+            throw new InvalidOperationException("Recipe name cannot be empty.");
         }
 
         recipe.Name = recipe.Name.Trim();
         if (IsNameExists(recipe.Name, recipe.Id))
         {
-            throw new InvalidOperationException("配方名称已存在，请修改后再保存。");
+            throw new InvalidOperationException("Recipe name already exists. Please change it before saving.");
         }
 
         if (Math.Abs(recipe.PushBendingCompensation) < 0.000001
@@ -187,7 +187,7 @@ public sealed class SqlSugarRecipeService : IRecipeService
 
             recipe.Id = entity.Id;
             recipe.Name = entity.Name;
-            recipe.BendMode = entity.BendMode;
+            recipe.BendMode = BendModeStorage.FromStored(entity.BendMode);
             recipe.Material = string.IsNullOrWhiteSpace(entity.Material) ? recipe.Material : entity.Material;
             recipe.TotalLength = FirstNonZero(entity.TotalLength, recipe.TotalLength);
             recipe.TubeDiameter = FirstNonZero(entity.TubeDiameter, recipe.TubeDiameter);
@@ -304,7 +304,7 @@ public sealed class SqlSugarRecipeService : IRecipeService
         {
             Id = recipe.Id,
             Name = recipe.Name,
-            BendMode = recipe.BendMode,
+            BendMode = BendModeStorage.ToStored(recipe.BendMode),
             Material = recipe.Material,
             TotalLength = recipe.TotalLength,
             TubeDiameter = recipe.TubeDiameter,
@@ -347,12 +347,12 @@ public sealed class SqlSugarRecipeService : IRecipeService
         var legLength = (1200d - arcLength) / 2d;
         return new BendRecipe
         {
-            Name = "U型弯示例-Φ25圆管",
+            Name = "U-bend Sample - Φ25 Tube",
             TubeDiameter = 25,
             WallThickness = 2,
             Material = "Q235",
             TotalLength = 1200,
-            BendMode = "推弯",
+            BendMode = "Push Bending",
             BendRadius = bendRadius,
             BendArcLength = arcLength,
             LegLength = legLength,

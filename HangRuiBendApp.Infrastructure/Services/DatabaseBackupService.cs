@@ -76,7 +76,7 @@ public sealed class DatabaseBackupService
             return "backup";
         }
 
-        var sanitized = Regex.Replace(value.Trim(), "[^a-zA-Z0-9\\-_一-龥]", "_");
+        var sanitized = Regex.Replace(value.Trim(), "[^a-zA-Z0-9\\\\-_]", "_");
         return string.IsNullOrWhiteSpace(sanitized) ? "backup" : sanitized;
     }
 }

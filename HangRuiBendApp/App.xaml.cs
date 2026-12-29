@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -144,7 +144,7 @@ public partial class App : PrismApplication
     private static bool IsLoginButton(ButtonBase button)
     {
         var text = button.Content as string ?? string.Empty;
-        return text.Trim() is "登录" or "Login" or "用户登录";
+        return text.Trim() is "Login" or "Login" or "User Login";
     }
 
     /// <summary>
@@ -161,16 +161,16 @@ public partial class App : PrismApplication
         try
         {
             MessageBox.Show(
-                LocalizationManager.Translate("请先登录后再操作。"),
-                LocalizationManager.Translate("登录提示"),
+                LocalizationManager.Translate("Please log in before continuing."),
+                LocalizationManager.Translate("Login Required"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
             if (_loginGuardLoginDialogService?.ShowLogin() == true)
             {
                 _loginGuardOperationLogService?.Log(
-                    "权限",
-                    $"用户 {_loginGuardAuthService?.CurrentUser?.DisplayName} 登录成功。");
+                    "Permission",
+                    $"User {_loginGuardAuthService?.CurrentUser?.DisplayName} logged in.");
             }
         }
         finally
@@ -245,12 +245,12 @@ public partial class App : PrismApplication
             var backupPath = new DatabaseBackupService().BackupOncePerDay(databasePath, "startup");
             if (!string.IsNullOrWhiteSpace(backupPath))
             {
-                System.Diagnostics.Debug.WriteLine($"数据库启动备份已创建：{backupPath}");
+                System.Diagnostics.Debug.WriteLine($"Startup database backup created: {backupPath}");
             }
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"数据库备份失败：{ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Database backup failed: {ex.Message}");
         }
 
         var localDatabase = new LocalDatabase(databasePath);
@@ -262,7 +262,7 @@ public partial class App : PrismApplication
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"数据库迁移失败：{ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Database migration failed: {ex.Message}");
         }
 
         var authService = new AuthService(
@@ -284,7 +284,7 @@ public partial class App : PrismApplication
         containerRegistry.RegisterSingleton<IAlarmService>(provider => new AlarmService(
             provider.Resolve<IMachineStateService>(),
             Path.Combine(AppContext.BaseDirectory, "logs", "alarms"),
-            () => provider.Resolve<IAuthService>().CurrentUser?.DisplayName ?? "系统"));
+            () => provider.Resolve<IAuthService>().CurrentUser?.DisplayName ?? "System"));
         containerRegistry.RegisterInstance<IRecipeService>(
             new SqlSugarRecipeService(localDatabase, Path.Combine(AppContext.BaseDirectory, "recipes.json")));
         containerRegistry.RegisterSingleton<IBendCompensationService, BendCompensationService>();
@@ -324,8 +324,8 @@ public partial class App : PrismApplication
     {
         WriteCrashLog(e.Exception);
         MessageBox.Show(
-            LocalizationManager.Translate($"发生未处理异常：{e.Exception.Message}"),
-            LocalizationManager.Translate("系统错误"),
+            LocalizationManager.Translate($"Unhandled exception: {e.Exception.Message}"),
+            LocalizationManager.Translate("System Error"),
             MessageBoxButton.OK,
             MessageBoxImage.Error);
         e.Handled = true;
@@ -363,4 +363,5 @@ public partial class App : PrismApplication
             // 忽略日志写入失败。
         }
     }
+
 }

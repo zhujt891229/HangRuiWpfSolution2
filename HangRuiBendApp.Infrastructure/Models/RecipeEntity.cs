@@ -16,9 +16,9 @@ public sealed class RecipeEntity
     [SugarColumn(Length = 200)]
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>弯曲模式。</summary>
+    /// <summary>弯曲模式（英文存储值：Push Bending / Pull Bending）。</summary>
     [SugarColumn(Length = 50)]
-    public string BendMode { get; set; } = "推弯";
+    public string BendMode { get; set; } = "Push Bending";
 
     /// <summary>管件材质。</summary>
     [SugarColumn(Length = 100)]

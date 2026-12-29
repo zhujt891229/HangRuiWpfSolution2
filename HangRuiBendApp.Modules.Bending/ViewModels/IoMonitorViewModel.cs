@@ -56,7 +56,7 @@ public sealed class IoMonitorViewModel : BindableBase, IDestructible
     }
 
     /// <summary>状态提示。</summary>
-    public string StatusMessage { get; private set; } = "请选择分组查看点位。";
+    public string StatusMessage { get; private set; } = "Please select a group to view points.";
 
     /// <summary>手动刷新命令。</summary>
     public DelegateCommand RefreshCommand { get; }
@@ -78,7 +78,7 @@ public sealed class IoMonitorViewModel : BindableBase, IDestructible
         }
 
         BuildItems();
-        StatusMessage = $"当前分组：{SelectedGroup ?? "无"}，共 {Items.Count} 个点位。";
+        StatusMessage = $"{SelectedGroup ?? "None"}: {Items.Count}";
     }
 
     private void BuildItems()
@@ -108,7 +108,7 @@ public sealed class IoMonitorViewModel : BindableBase, IDestructible
     {
         if (!_plcService.IsConnected || string.IsNullOrWhiteSpace(SelectedGroup))
         {
-            StatusMessage = "PLC 未连接或未选择分组。";
+            StatusMessage = "PLC is disconnected or no group is selected.";
             RaisePropertyChanged(nameof(StatusMessage));
             return;
         }
@@ -117,11 +117,11 @@ public sealed class IoMonitorViewModel : BindableBase, IDestructible
         {
             var readings = await _plcService.ReadGroupAsync(SelectedGroup);
             ApplyReadings(readings);
-            StatusMessage = $"已刷新 {readings.Count} 个点位。";
+            StatusMessage = $"Refreshed {readings.Count} points.";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"刷新失败：{ex.Message}";
+            StatusMessage = $"Refresh failed: {ex.Message}";
         }
 
         RaisePropertyChanged(nameof(StatusMessage));

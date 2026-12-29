@@ -20,23 +20,23 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
     /// <summary>全部导航项定义，不受角色过滤。</summary>
     private static readonly IReadOnlyList<NavigationItem> AllItems = new[]
     {
-        new NavigationItem("运行总览", "设备状态与实时数据", ViewNames.MachineDashboard, "运"),
-        new NavigationItem("生产流程", "上料至下料工序状态与节拍", ViewNames.ProductionFlow, "流"),
-        new NavigationItem("弯管参数", "管件参数与轨迹点矫正", ViewNames.ProcessParameters, "管"),
-        new NavigationItem("零件设置", "圆管配方与工序编辑", ViewNames.RecipeManagement, "零"),
-        new NavigationItem("3D 视图", "圆管折弯成形实时展示", ViewNames.BendSimulation, "3D"),
-        new NavigationItem("手动控制", "点动与夹紧控制", ViewNames.ManualControl, "手"),
-        new NavigationItem("IO 监控", "全量点位分组监控", ViewNames.IoMonitor, "IO"),
-        new NavigationItem("轴状态", "伺服轴位置与速度", ViewNames.AxisMonitor, "轴"),
-        new NavigationItem("报警中心", "实时报警、历史查询与统计分析", ViewNames.AlarmCenter, "报"),
-        new NavigationItem("历史趋势", "点位历史曲线与回放", ViewNames.TrendViewer, "趋"),
-        new NavigationItem("分系统监控", "上料/弯曲/测量/平台", ViewNames.SubsystemMonitor, "分"),
-        new NavigationItem("报表中心", "报警与历史报表导出", ViewNames.ReportCenter, "表"),
-        new NavigationItem("用户管理", "账户、角色与启用状态", ViewNames.UserManagement, "用"),
-        new NavigationItem("日志管理", "操作日志查询与清理", ViewNames.LogManagement, "志"),
-        new NavigationItem("通信诊断", "点位监视与连接诊断", ViewNames.CommunicationDiagnostics, "通"),
-        new NavigationItem("系统设置", "语言与连接参数", ViewNames.SystemSettings, "系"),
-        new NavigationItem("功率监测", "伺服负载与能耗", ViewNames.PowerMonitor, "功")
+        new NavigationItem("Overview", "Device status and real-time data", ViewNames.MachineDashboard, "O"),
+        new NavigationItem("Production Flow", "Loading-to-unloading status and cycle time", ViewNames.ProductionFlow, "F"),
+        new NavigationItem("Tube Parameters", "Tube parameters and path point calibration", ViewNames.ProcessParameters, "T"),
+        new NavigationItem("Part Settings", "Tube recipe and process editing", ViewNames.RecipeManagement, "Pt"),
+        new NavigationItem("3D View", "Real-time tube bending visualization", ViewNames.BendSimulation, "3D"),
+        new NavigationItem("Manual Control", "Jog and clamping control", ViewNames.ManualControl, "M"),
+        new NavigationItem("IO Monitor", "Full point monitoring by group", ViewNames.IoMonitor, "IO"),
+        new NavigationItem("Axis Status", "Servo axis position and speed", ViewNames.AxisMonitor, "Ax"),
+        new NavigationItem("Alarm Center", "Real-time alarms, history and statistics", ViewNames.AlarmCenter, "Al"),
+        new NavigationItem("History Trend", "Point history curves and playback", ViewNames.TrendViewer, "Tr"),
+        new NavigationItem("Subsystem Monitor", "Feeding / Bending / Measuring / Platform", ViewNames.SubsystemMonitor, "S"),
+        new NavigationItem("Report Center", "Alarm and history report export", ViewNames.ReportCenter, "Rp"),
+        new NavigationItem("User Management", "Accounts, roles and enabled status", ViewNames.UserManagement, "U"),
+        new NavigationItem("Log Management", "Operation log query and cleanup", ViewNames.LogManagement, "L"),
+        new NavigationItem("Communication Diagnostics", "Point monitoring and connection diagnostics", ViewNames.CommunicationDiagnostics, "D"),
+        new NavigationItem("System Settings", "Language and connection settings", ViewNames.SystemSettings, "Se"),
+        new NavigationItem("Power Monitoring", "Servo load and energy consumption", ViewNames.PowerMonitor, "P")
     };
 
     /// <summary>Prism 区域管理器，用于发起导航。</summary>
@@ -136,8 +136,8 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         if (!IsViewVisible(item.ViewName))
         {
             MessageBox.Show(
-                LocalizationManager.Translate("当前角色无权访问该页面。"),
-                LocalizationManager.Translate("权限提示"),
+                LocalizationManager.Translate("Your current role does not have access to this page."),
+                LocalizationManager.Translate("Permission Notice"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -178,7 +178,7 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         if (_authService.CurrentUser is not null && !IsViewVisible(viewName))
         {
             RequestNavigate(ViewNames.MachineDashboard);
-            _operationLogService.Log("权限", $"已阻止当前角色访问页面：{viewName}。", "警告");
+            _operationLogService.Log("Permission", $"Blocked current role from accessing page: {viewName}.", "Warning");
             return;
         }
 
@@ -237,16 +237,16 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
     private void ShowLoginPrompt()
     {
         MessageBox.Show(
-            LocalizationManager.Translate("请先登录后再操作。"),
-            LocalizationManager.Translate("登录提示"),
+            LocalizationManager.Translate("Please log in before continuing."),
+            LocalizationManager.Translate("Login Required"),
             MessageBoxButton.OK,
             MessageBoxImage.Information);
 
         if (_loginDialogService.ShowLogin())
         {
             _operationLogService.Log(
-                "权限",
-                $"用户 {_authService.CurrentUser?.DisplayName} 登录成功。");
+                "Permission",
+                $"User {_authService.CurrentUser?.DisplayName} logged in.");
         }
     }
 

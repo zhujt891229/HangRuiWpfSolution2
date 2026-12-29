@@ -62,14 +62,14 @@ public sealed class DatabaseOperationLogService : IOperationLogService
     public event EventHandler? Changed;
 
     /// <inheritdoc />
-    public void Log(string category, string message, string level = "信息", string? user = null)
+    public void Log(string category, string message, string level = "Info", string? user = null)
     {
         var entry = new OperationLogEntry
         {
             Category = category,
             Message = message,
             Level = level,
-            User = user ?? _authService?.CurrentUser?.DisplayName ?? "系统"
+            User = user ?? _authService?.CurrentUser?.DisplayName ?? "System"
         };
 
         try

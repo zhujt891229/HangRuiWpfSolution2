@@ -41,8 +41,8 @@ public partial class BluetoothDeviceWindow : Window
         var devices = await _scanner.ScanAsync();
         DeviceList.ItemsSource = devices;
         StatusTextBlock.Text = devices.Count == 0
-            ? LocalizationManager.Translate("扫描完成：未发现蓝牙设备（设备型号待确认）。")
-            : LocalizationManager.Translate($"扫描完成，发现 {devices.Count} 个蓝牙设备。");
+            ? LocalizationManager.Translate("Scan completed: no Bluetooth device found; device model is not confirmed.")
+            : LocalizationManager.Translate($"Scan completed: {devices.Count} Bluetooth devices found.");
     }
 
     /// <summary>建立连接。</summary>
@@ -80,7 +80,7 @@ public partial class BluetoothDeviceWindow : Window
         device = DeviceList.SelectedItem as BluetoothDeviceInfo;
         if (device is null)
         {
-            StatusTextBlock.Text = LocalizationManager.Translate("请先扫描并选择蓝牙设备。");
+            StatusTextBlock.Text = LocalizationManager.Translate("Scan and select a Bluetooth device first.");
             return false;
         }
 

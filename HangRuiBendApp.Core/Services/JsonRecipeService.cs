@@ -102,7 +102,7 @@ public sealed class JsonRecipeService : IRecipeService
     {
         if (IsNameExists(recipe.Name, recipe.Id))
         {
-            throw new InvalidOperationException("配方名称已存在，请修改后再保存。");
+            throw new InvalidOperationException("Recipe name already exists. Please change it before saving.");
         }
 
         var index = _recipes.FindIndex(item => item.Id == recipe.Id);
@@ -150,7 +150,7 @@ public sealed class JsonRecipeService : IRecipeService
     {
         return new BendRecipe
         {
-            Name = "U型弯示例-Φ25圆管",
+            Name = "U-bend Sample - Φ25 Tube",
             TubeDiameter = 25,
             WallThickness = 2,
             Material = "Q235",
@@ -186,7 +186,7 @@ public sealed class JsonRecipeService : IRecipeService
     private bool TryMigrateLegacySample()
     {
         var legacy = _recipes.FirstOrDefault(recipe =>
-            (recipe.Name == "示例配方-Φ25圆管" || recipe.Name == "U型弯示例-Φ25圆管")
+            (recipe.Name == "Sample Recipe - Φ25 Tube" || recipe.Name == "U-bend Sample - Φ25 Tube")
             && !IsUshapedSample(recipe));
 
         if (legacy is null)

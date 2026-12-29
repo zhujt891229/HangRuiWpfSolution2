@@ -8,7 +8,7 @@ namespace HangRuiBendApp.Infrastructure.Services;
 public sealed class DatabaseMigrationService
 {
     /// <summary>当前数据库结构版本。</summary>
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
     private readonly ILocalDatabase _database;
     private readonly PasswordHasher _passwordHasher = new();
@@ -36,23 +36,54 @@ public sealed class DatabaseMigrationService
 
         if (current < 1)
         {
-            _database.SetSchemaVersion(1, "基线结构");
+            _database.SetSchemaVersion(1, "Baseline schema");
         }
 
         if (current < 2)
         {
             MigratePasswordsToHash();
-            _database.SetSchemaVersion(2, "用户密码改为PBKDF2哈希存储");
+            _database.SetSchemaVersion(2, "User passwords switched to PBKDF2 hash storage");
         }
 
         if (current < 3)
         {
             _database.EnsureRecipeNameUniqueIndex();
             MigrateCompensationField();
-            _database.SetSchemaVersion(3, "配方名称唯一索引与推弯补偿字段统一");
+            _database.SetSchemaVersion(3, "Recipe name unique index and push bending compensation field unification");
+        }
+
+        if (current < 4)
+        {
+            MigrateRecipeBendModeToEnglish();
+            _database.SetSchemaVersion(4, "Recipe BendMode column switched to English storage");
         }
 
         return true;
+    }
+
+    /// <summary>把历史配方 BendMode 列的中文值转换为英文存储值。</summary>
+    private void MigrateRecipeBendModeToEnglish()
+    {
+        var recipes = _database.GetRecipes();
+        var changed = false;
+
+        foreach (var recipe in recipes)
+        {
+            var stored = BendModeStorage.ToStored(recipe.BendMode);
+            if (string.Equals(recipe.BendMode, stored, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            recipe.BendMode = stored;
+            recipe.UpdatedAt = DateTime.Now;
+            changed = true;
+        }
+
+        if (changed)
+        {
+            _database.SaveRecipes(recipes);
+        }
     }
 
     private void MigrateCompensationField()

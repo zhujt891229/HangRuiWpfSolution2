@@ -37,7 +37,7 @@ public sealed class MockTubeProgramService : ITubeProgramService
 
         program.Points.Add(new BendPoint
         {
-            Name = "点1理论",
+            Name = "Point 1 Theoretical",
             TheoreticalX = -380,
             TheoreticalY = 2100,
             TheoreticalA = 0,
@@ -45,7 +45,7 @@ public sealed class MockTubeProgramService : ITubeProgramService
         });
         program.Points.Add(new BendPoint
         {
-            Name = "点2理论",
+            Name = "Point 2 Theoretical",
             TheoreticalX = -380,
             TheoreticalY = 2100,
             TheoreticalA = 0,
@@ -53,7 +53,7 @@ public sealed class MockTubeProgramService : ITubeProgramService
         });
         program.Points.Add(new BendPoint
         {
-            Name = "点3理论",
+            Name = "Point 3 Theoretical",
             TheoreticalX = 138.6,
             TheoreticalY = 2229.4,
             TheoreticalA = 13.7,
@@ -62,7 +62,7 @@ public sealed class MockTubeProgramService : ITubeProgramService
         });
         program.Points.Add(new BendPoint
         {
-            Name = "点4理论",
+            Name = "Point 4 Theoretical",
             TheoreticalX = 2519.3,
             TheoreticalY = 799.3,
             TheoreticalA = 90,
@@ -70,7 +70,7 @@ public sealed class MockTubeProgramService : ITubeProgramService
         });
         program.Points.Add(new BendPoint
         {
-            Name = "点5理论",
+            Name = "Point 5 Theoretical",
             TheoreticalX = 1218.5,
             TheoreticalY = -2100,
             TheoreticalA = 180,

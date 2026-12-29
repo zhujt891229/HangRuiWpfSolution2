@@ -81,11 +81,11 @@
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0">
-                <TextBlock Text="手动控制"
+                <TextBlock Text="Manual Control"
                            FontSize="27"
                            FontWeight="SemiBold"
                            Foreground="#0F172A" />
-                <TextBlock Text="执行点动、夹紧与单步动作前，系统将自动校验连接、使能、急停与故障状态。"
+                <TextBlock Text="Before jogging, clamping or single-step actions, the system automatically verifies connection, enables, E-stop and fault status."
                            Margin="0,6,0,16"
                            FontSize="{DynamicResource FontSize14}"
                            Foreground="#64748B" />
@@ -116,48 +116,48 @@
                 <StackPanel Grid.Column="0">
                     <Border Style="{StaticResource CardStyle}" Margin="0,0,8,8">
                         <StackPanel>
-                            <TextBlock Text="使能与模式" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
+                            <TextBlock Text="Enable &amp; Mode" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
                             <WrapPanel>
-                                <Button Content="伺服使能" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ServoEnableCommand}" />
-                                <Button Content="伺服关闭" Style="{StaticResource ControlButtonStyle}" Command="{Binding ServoDisableCommand}" />
-                                <Button Content="循环使能" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CycleEnableCommand}" />
-                                <Button Content="循环关闭" Style="{StaticResource ControlButtonStyle}" Command="{Binding CycleDisableCommand}" />
+                                <Button Content="Servo Enable" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ServoEnableCommand}" />
+                                <Button Content="Servo Off" Style="{StaticResource ControlButtonStyle}" Command="{Binding ServoDisableCommand}" />
+                                <Button Content="Cycle Enable" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CycleEnableCommand}" />
+                                <Button Content="Cycle Off" Style="{StaticResource ControlButtonStyle}" Command="{Binding CycleDisableCommand}" />
                             </WrapPanel>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardStyle}" Margin="0,8,8,8">
                         <StackPanel>
-                            <TextBlock Text="辅助动作" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
+                            <TextBlock Text="Auxiliary Actions" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
                             <WrapPanel>
-                                <Button Content="夹紧" Style="{StaticResource ControlButtonStyle}" Command="{Binding ClampCommand}" />
-                                <Button Content="松开" Style="{StaticResource ControlButtonStyle}" Command="{Binding UnclampCommand}" />
-                                <Button Content="单步执行" Style="{StaticResource ControlButtonStyle}" Command="{Binding SingleStepCommand}" />
-                                <Button Content="回零" Style="{StaticResource ControlButtonStyle}" Command="{Binding HomeCommand}" />
+                                <Button Content="Clamp" Style="{StaticResource ControlButtonStyle}" Command="{Binding ClampCommand}" />
+                                <Button Content="Unclamp" Style="{StaticResource ControlButtonStyle}" Command="{Binding UnclampCommand}" />
+                                <Button Content="Single Step" Style="{StaticResource ControlButtonStyle}" Command="{Binding SingleStepCommand}" />
+                                <Button Content="Home" Style="{StaticResource ControlButtonStyle}" Command="{Binding HomeCommand}" />
                             </WrapPanel>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardStyle}" Margin="0,8,8,8">
                         <StackPanel>
-                            <TextBlock Text="轴点动" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
+                            <TextBlock Text="Axis Jog" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
                             <WrapPanel>
-                                <Button Content="滑块上行" Style="{StaticResource ControlButtonStyle}" Command="{Binding JogY1UpCommand}" />
-                                <Button Content="滑块下行" Style="{StaticResource ControlButtonStyle}" Command="{Binding JogY1DownCommand}" />
-                                <Button Content="X轴前进" Style="{StaticResource ControlButtonStyle}" Command="{Binding JogXForwardCommand}" />
-                                <Button Content="X轴后退" Style="{StaticResource ControlButtonStyle}" Command="{Binding JogXBackwardCommand}" />
+                                <Button Content="Ram Up" Style="{StaticResource ControlButtonStyle}" Command="{Binding JogY1UpCommand}" />
+                                <Button Content="Ram Down" Style="{StaticResource ControlButtonStyle}" Command="{Binding JogY1DownCommand}" />
+                                <Button Content="X-axis Forward" Style="{StaticResource ControlButtonStyle}" Command="{Binding JogXForwardCommand}" />
+                                <Button Content="X-axis Back" Style="{StaticResource ControlButtonStyle}" Command="{Binding JogXBackwardCommand}" />
                             </WrapPanel>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardStyle}" Margin="0,8,8,0">
                         <StackPanel>
-                            <TextBlock Text="安全与停止" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
+                            <TextBlock Text="Safety &amp; Stop" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,14" />
                             <WrapPanel>
-                                <Button Content="停止" Style="{StaticResource DangerButtonStyle}" Command="{Binding StopCommand}" />
-                                <Button Content="故障复位" Style="{StaticResource ControlButtonStyle}" Command="{Binding ResetFaultCommand}" />
+                                <Button Content="Stop" Style="{StaticResource DangerButtonStyle}" Command="{Binding StopCommand}" />
+                                <Button Content="Fault Reset" Style="{StaticResource ControlButtonStyle}" Command="{Binding ResetFaultCommand}" />
                             </WrapPanel>
-                            <TextBlock Text="所有指令均通过点位表下发，实际动作以前端 PLC 联锁为准。"
+                            <TextBlock Text="All commands are issued through the tag table; actual motion is subject to the PLC interlocks."
                                        Margin="0,8,0,0"
                                        FontSize="{DynamicResource FontSize12}"
                                        Foreground="#94A3B8"
@@ -169,14 +169,14 @@
                 <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="8,0,0,0">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top"
-                                   Text="轴位置与运动"
+                                   Text="Axis Position &amp; Motion"
                                    FontSize="17"
                                    FontWeight="SemiBold"
                                    Foreground="#0F172A"
                                    Margin="0,0,0,12" />
 
                         <TextBlock DockPanel.Dock="Top"
-                                   Text="轴位置"
+                                   Text="Axis Position"
                                    FontSize="{DynamicResource FontSize14}"
                                    FontWeight="SemiBold"
                                    Foreground="#475569"
@@ -185,67 +185,67 @@
                         <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,0,0,12">
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="A1 滑块Y1" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="A1 Ram Y1" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Snapshot.Y1Position, StringFormat={}{0:F1} mm}" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="A2 X轴" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="A2 X Axis" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Snapshot.XPosition, StringFormat={}{0:F1} mm}" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="A3 当前角度" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="A3 Current Angle" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Snapshot.CurrentAngle, StringFormat={}{0:F1} °}" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="A4 系统压力" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="A4 System Pressure" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Snapshot.Pressure, StringFormat={}{0:F1} MPa}" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="A5 送料位置" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="A5 Feed Position" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
                                     <TextBlock Text="{Binding Snapshot.FeedPosition, StringFormat={}{0:F1} mm}" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
                                     <TextBlock Text="A6 / A7" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
-                                    <TextBlock Text="待点位确认" FontSize="15" FontWeight="SemiBold" Foreground="#94A3B8" />
+                                    <TextBlock Text="Tag pending confirmation" FontSize="15" FontWeight="SemiBold" Foreground="#94A3B8" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
                                     <TextBlock Text="R1 / R2" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
-                                    <TextBlock Text="待点位确认" FontSize="15" FontWeight="SemiBold" Foreground="#94A3B8" />
+                                    <TextBlock Text="Tag pending confirmation" FontSize="15" FontWeight="SemiBold" Foreground="#94A3B8" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="装料机" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
-                                    <TextBlock Text="待点位确认" FontSize="15" FontWeight="SemiBold" Foreground="#94A3B8" />
+                                    <TextBlock Text="Loader" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="Tag pending confirmation" FontSize="15" FontWeight="SemiBold" Foreground="#94A3B8" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource AxisTileStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="轴角 A5" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
-                                    <TextBlock Text="待点位确认" FontSize="15" FontWeight="SemiBold" Foreground="#94A3B8" />
+                                    <TextBlock Text="A5 Axis Angle" FontSize="{DynamicResource FontSize12}" Foreground="#64748B" />
+                                    <TextBlock Text="Tag pending confirmation" FontSize="15" FontWeight="SemiBold" Foreground="#94A3B8" />
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
 
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <Button DockPanel.Dock="Right"
-                                    Content="回零位"
+                                    Content="Axis Home"
                                     Style="{StaticResource ControlButtonStyle}"
                                     Padding="12,6"
                                     Command="{Binding HomeCommand}" />
-                            <TextBlock Text="运动控制"
+                            <TextBlock Text="Motion Control"
                                        FontSize="{DynamicResource FontSize14}"
                                        FontWeight="SemiBold"
                                        Foreground="#475569"
@@ -260,7 +260,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="A1 滑块Y1" VerticalAlignment="Center" FontSize="{DynamicResource FontSize13}" Foreground="#475569" />
+                                    <TextBlock Text="A1 Ram Y1" VerticalAlignment="Center" FontSize="{DynamicResource FontSize13}" Foreground="#475569" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                                         <Button Content="−" Style="{StaticResource AxisButtonStyle}" Command="{Binding JogY1DownCommand}" />
                                         <Button Content="+" Style="{StaticResource AxisButtonStyle}" Command="{Binding JogY1UpCommand}" />
@@ -276,7 +276,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="A2 X轴" VerticalAlignment="Center" FontSize="{DynamicResource FontSize13}" Foreground="#475569" />
+                                    <TextBlock Text="A2 X Axis" VerticalAlignment="Center" FontSize="{DynamicResource FontSize13}" Foreground="#475569" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                                         <Button Content="−" Style="{StaticResource AxisButtonStyle}" Command="{Binding JogXBackwardCommand}" />
                                         <Button Content="+" Style="{StaticResource AxisButtonStyle}" Command="{Binding JogXForwardCommand}" />
@@ -297,7 +297,7 @@
                                         <Button Content="−" Style="{StaticResource AxisButtonStyle}" IsEnabled="False" />
                                         <Button Content="+" Style="{StaticResource AxisButtonStyle}" IsEnabled="False" />
                                     </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="待点位确认" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="{DynamicResource FontSize13}" Foreground="#94A3B8" />
+                                    <TextBlock Grid.Column="2" Text="Tag pending confirmation" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="{DynamicResource FontSize13}" Foreground="#94A3B8" />
                                 </Grid>
                             </Border>
                         </StackPanel>

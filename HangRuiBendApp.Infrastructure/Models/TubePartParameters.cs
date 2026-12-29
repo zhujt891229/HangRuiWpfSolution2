@@ -32,7 +32,7 @@ public sealed class TubePartParameters : BindableBase
     private string _material = string.Empty;
 
     /// <summary>弯曲模式描述，例如“弯曲”。</summary>
-    private string _bendMode = "弯曲";
+    private string _bendMode = "Bending";
 
     /// <summary>角度调整量（度）。</summary>
     private double _angleAdjustment;

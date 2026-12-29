@@ -373,11 +373,11 @@
                         Width="86"
                         Margin="0,0,8,0"
                         Command="{Binding AcknowledgeAlarmNoticeCommand}"
-                        Content="确认报警" />
+                        Content="Acknowledge Alarm" />
                     <Button
                         Width="70"
                         Command="{Binding DismissAlarmNoticeCommand}"
-                        Content="关闭" />
+                        Content="Close" />
                 </StackPanel>
             </StackPanel>
         </Border>

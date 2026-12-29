@@ -40,7 +40,7 @@ public sealed class ManualControlViewModel : BindableBase, IDestructible
     private bool _isConnected;
 
     /// <summary>状态提示文字。</summary>
-    private string _statusMessage = "请先连接 PLC 并使能伺服后再进行手动操作。";
+    private string _statusMessage = "Please connect the PLC and enable the servo before manual operation.";
 
     /// <summary>
     /// 创建 ViewModel、注册手动操作命令并订阅状态变化。
@@ -66,16 +66,16 @@ public sealed class ManualControlViewModel : BindableBase, IDestructible
         ServoDisableCommand = CreateCommand(SetServoDisableAsync, CanDisableServo);
         CycleEnableCommand = CreateCommand(SetCycleEnableAsync, CanEnableCycle);
         CycleDisableCommand = CreateCommand(SetCycleDisableAsync, CanDisableCycle);
-        JogY1UpCommand = CreateCommand(() => PulseAsync("滑块点动上行", "滑块上行点动已下发。"), CanMove);
-        JogY1DownCommand = CreateCommand(() => PulseAsync("滑块点动下行", "滑块下行点动已下发。"), CanMove);
-        JogXForwardCommand = CreateCommand(() => PulseAsync("X轴点动前进", "X轴前进点动已下发。"), CanMove);
-        JogXBackwardCommand = CreateCommand(() => PulseAsync("X轴点动后退", "X轴后退点动已下发。"), CanMove);
-        ClampCommand = CreateCommand(() => PulseAsync("夹紧", "夹紧指令已下发。"), CanMove);
-        UnclampCommand = CreateCommand(() => PulseAsync("松开", "松开指令已下发。"), CanMove);
-        SingleStepCommand = CreateCommand(() => PulseAsync("单步执行", "单步执行指令已下发。"), CanMove);
-        HomeCommand = CreateCommand(() => PulseAsync("回零", "回零指令已下发。"), CanMove);
-        StopCommand = CreateCommand(() => PulseAsync("停止", "停止指令已下发。"), CanStop);
-        ResetFaultCommand = CreateCommand(() => PulseAsync("故障复位", "故障复位指令已下发。"), CanResetFault);
+        JogY1UpCommand = CreateCommand(() => PulseAsync("Ram Jog Up", "Ram jog up command sent."), CanMove);
+        JogY1DownCommand = CreateCommand(() => PulseAsync("Ram Jog Down", "Ram jog down command sent."), CanMove);
+        JogXForwardCommand = CreateCommand(() => PulseAsync("X-axis Jog Forward", "X-axis forward jog command sent."), CanMove);
+        JogXBackwardCommand = CreateCommand(() => PulseAsync("X-axis Jog Backward", "X-axis backward jog command sent."), CanMove);
+        ClampCommand = CreateCommand(() => PulseAsync("Clamp", "Clamp command sent."), CanMove);
+        UnclampCommand = CreateCommand(() => PulseAsync("Unclamp", "Unclamp command sent."), CanMove);
+        SingleStepCommand = CreateCommand(() => PulseAsync("Single Step", "Single-step command sent."), CanMove);
+        HomeCommand = CreateCommand(() => PulseAsync("Home", "Homing command sent."), CanMove);
+        StopCommand = CreateCommand(() => PulseAsync("Stop", "Stop command sent."), CanStop);
+        ResetFaultCommand = CreateCommand(() => PulseAsync("Fault Reset", "Fault reset command sent."), CanResetFault);
 
         _plcService.ConnectionChanged += OnConnectionChanged;
         _machineStateService.StateChanged += OnMachineStateChanged;
@@ -106,14 +106,14 @@ public sealed class ManualControlViewModel : BindableBase, IDestructible
     /// <summary>安全提示文字：依据急停、故障、循环与使能状态给出不同提示。</summary>
     public string SafetyHint =>
         Snapshot.EmergencyStop
-            ? "急停已按下，禁止所有运动指令。"
+            ? "E-stop is pressed; all motion commands are disabled."
             : Snapshot.FaultActive
-                ? "设备处于故障状态，请先复位故障。"
+                ? "Machine is in fault state; please reset the fault first."
                 : Snapshot.CycleEnabled
-                    ? "自动循环运行中，禁止手动点动。"
+                    ? "Manual jog is disabled during automatic cycle."
                     : Snapshot.ServoEnabled
-                        ? "伺服已使能，可以执行手动操作。"
-                        : "伺服未使能，请先打开伺服使能。";
+                        ? "Servo enabled; manual operation is available."
+                        : "Servo is disabled; please enable the servo first.";
 
     /// <summary>开启伺服使能的命令。</summary>
     public AsyncDelegateCommand ServoEnableCommand { get; }
@@ -220,25 +220,25 @@ public sealed class ManualControlViewModel : BindableBase, IDestructible
     /// <summary>开启伺服使能。</summary>
     private async Task SetServoEnableAsync()
     {
-        await ExecuteAsync(() => WriteBoolAsync("伺服使能", true), "伺服使能已下发。", "开启伺服使能");
+        await ExecuteAsync(() => WriteBoolAsync("Servo Enable", true), "Servo enable command sent.", "Enable Servo");
     }
 
     /// <summary>关闭伺服使能。</summary>
     private async Task SetServoDisableAsync()
     {
-        await ExecuteAsync(() => WriteBoolAsync("伺服使能", false), "伺服使能已关闭。", "关闭伺服使能");
+        await ExecuteAsync(() => WriteBoolAsync("Servo Enable", false), "Servo disabled.", "Disable Servo");
     }
 
     /// <summary>开启循环使能。</summary>
     private async Task SetCycleEnableAsync()
     {
-        await ExecuteAsync(() => WriteBoolAsync("循环使能", true), "循环使能已下发。", "开启循环使能");
+        await ExecuteAsync(() => WriteBoolAsync("Cycle Enable", true), "Cycle enable command sent.", "Enable Cycle");
     }
 
     /// <summary>关闭循环使能。</summary>
     private async Task SetCycleDisableAsync()
     {
-        await ExecuteAsync(() => WriteBoolAsync("循环使能", false), "循环使能已关闭。", "关闭循环使能");
+        await ExecuteAsync(() => WriteBoolAsync("Cycle Enable", false), "Cycle disabled.", "Disable Cycle");
     }
 
     /// <summary>
@@ -268,12 +268,12 @@ public sealed class ManualControlViewModel : BindableBase, IDestructible
         {
             await action();
             StatusMessage = successMessage;
-            _operationLogService.Log("手动控制", $"{logCategory}：{successMessage}");
+            _operationLogService.Log("Manual Control", $"{logCategory}：{successMessage}");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"操作失败：{ex.Message}";
-            _operationLogService.Log("手动控制", $"{logCategory}失败：{ex.Message}", "错误");
+            StatusMessage = $"Operation failed: {ex.Message}";
+            _operationLogService.Log("Manual Control", $"{logCategory}: {ex.Message}", "Error");
         }
     }
 
@@ -287,12 +287,12 @@ public sealed class ManualControlViewModel : BindableBase, IDestructible
         var tag = _plcService.Tags.FirstOrDefault(item => item.Name == tagName);
         if (tag is null)
         {
-            throw new InvalidOperationException($"点位“{tagName}”不存在，请检查点位表。");
+            throw new InvalidOperationException($"Point \"{tagName}\" does not exist. Check the point table.");
         }
 
         if (tag.Access is not (TagAccess.Write or TagAccess.ReadWrite))
         {
-            throw new InvalidOperationException($"点位“{tagName}”未配置为可写。");
+            throw new InvalidOperationException($"Point \"{tagName}\" is not configured as writable.");
         }
 
         await _plcService.WriteAsync(tag, value);

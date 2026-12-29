@@ -43,7 +43,7 @@ public sealed class ReportCenterViewModel : BindableBase
     private int _reportRetentionDays = 30;
 
     /// <summary>状态提示。</summary>
-    private string _statusMessage = "选择时间范围后导出报表。";
+    private string _statusMessage = "Select a time range and export the report.";
 
     /// <summary>
     /// 创建 ViewModel。
@@ -71,10 +71,10 @@ public sealed class ReportCenterViewModel : BindableBase
         Results = new ObservableCollection<ReportExportResult>();
         LevelOptions = new List<LevelOption>
         {
-            new("全部级别", null),
-            new("提示", AlarmLevel.Info),
-            new("警告", AlarmLevel.Warning),
-            new("故障", AlarmLevel.Fault)
+            new("All Levels", null),
+            new("Info", AlarmLevel.Info),
+            new("Warning", AlarmLevel.Warning),
+            new("Fault", AlarmLevel.Fault)
         };
 
         ExportAlarmCommand = new DelegateCommand(ExportAlarm, CanExport);
@@ -160,7 +160,7 @@ public sealed class ReportCenterViewModel : BindableBase
         }
 
         var result = _reportService.ExportAlarmReport(From, To, SelectedLevel);
-        AddResult(result, "报警报表");
+        AddResult(result, "AlarmReport");
     }
 
     /// <summary>导出历史数据报表。</summary>
@@ -172,7 +172,7 @@ public sealed class ReportCenterViewModel : BindableBase
         }
 
         var result = _reportService.ExportHistoryReport(From, To);
-        AddResult(result, "历史数据报表");
+        AddResult(result, "History DataReport");
     }
 
     /// <summary>导出工序阶段报表。</summary>
@@ -186,12 +186,12 @@ public sealed class ReportCenterViewModel : BindableBase
         var records = _productionFlowService.Current.History;
         if (records.Count == 0)
         {
-            StatusMessage = "暂无工序阶段记录，无法导出阶段报表。";
+            StatusMessage = "No production stage records are available to export.";
             return;
         }
 
         var result = _reportService.ExportProductionStageReport(records);
-        AddResult(result, "工序阶段报表");
+        AddResult(result, "Stage Report");
     }
 
     /// <summary>打开报表目录。</summary>
@@ -210,11 +210,11 @@ public sealed class ReportCenterViewModel : BindableBase
                 FileName = ReportDirectory,
                 UseShellExecute = true
             });
-            StatusMessage = $"已打开报表目录：{ReportDirectory}";
+            StatusMessage = $"Opened report folder: {ReportDirectory}";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"打开报表目录失败：{ex.Message}";
+            StatusMessage = $"Failed to open report folder: {ex.Message}";
         }
     }
 
@@ -223,20 +223,20 @@ public sealed class ReportCenterViewModel : BindableBase
     {
         if (!CanCleanReports())
         {
-            StatusMessage = "清理失败：当前账号没有报表维护权限。";
+            StatusMessage = "Clean failed: current account has no report maintenance permission.";
             return;
         }
 
         if (ReportRetentionDays < 1)
         {
-            StatusMessage = "清理失败：报表保留天数至少为 1 天。";
+            StatusMessage = "Clean failed: report retention days must be at least 1.";
             return;
         }
 
         var deleted = _reportService.CleanOldReports(ReportRetentionDays);
-        StatusMessage = $"已清理 {deleted} 个超过 {ReportRetentionDays} 天的报表文件。";
+        StatusMessage = $"Deleted {deleted} report files older than {ReportRetentionDays} days.";
         _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("报表", StatusMessage);
+        _operationLogService.Log("Report", StatusMessage);
     }
 
     /// <summary>校验时间范围。</summary>
@@ -244,7 +244,7 @@ public sealed class ReportCenterViewModel : BindableBase
     {
         if (From > To)
         {
-            StatusMessage = "导出失败：起始时间不能晚于结束时间。";
+            StatusMessage = "Export failed: start time cannot be later than end time.";
             return false;
         }
 
@@ -259,7 +259,7 @@ public sealed class ReportCenterViewModel : BindableBase
             return true;
         }
 
-        StatusMessage = "导出失败：当前账号没有报表导出权限。";
+        StatusMessage = "Export failed: the current account has no report export permission.";
         return false;
     }
 
@@ -269,9 +269,9 @@ public sealed class ReportCenterViewModel : BindableBase
     private void AddResult(ReportExportResult result, string title)
     {
         Results.Insert(0, result);
-        StatusMessage = $"{title}：{result.Summary} 文件：{result.FilePath}";
-        _tipsService.ShowSuccess($"{title}导出成功，{result.RowCount} 行。");
-        _operationLogService.Log("报表", $"{title}导出，{result.RowCount} 行。");
+        StatusMessage = $"{title}: {result.Summary} File: {result.FilePath}";
+        _tipsService.ShowSuccess($"{title} exported successfully, {result.RowCount} rows.");
+        _operationLogService.Log("Report", $"{title} exported, {result.RowCount} rows.");
         RaiseCommands();
     }
 

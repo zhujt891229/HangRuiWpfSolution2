@@ -22,7 +22,7 @@ public sealed class ProductionFlowService : IProductionFlowService
     private int _completedCount;
     private int? _lastKnownCount;
     private IReadOnlyList<string> _activeSignals = Array.Empty<string>();
-    private string _statusMessage = "尚未收到工序反馈点位，状态未知。";
+    private string _statusMessage = "No process feedback point found; state is unknown.";
     private bool _hasSignalDefinitions;
     private ProductionCycleSnapshot _current;
 
@@ -59,7 +59,7 @@ public sealed class ProductionFlowService : IProductionFlowService
             _completedCount = 0;
             _lastKnownCount = null;
             _activeSignals = Array.Empty<string>();
-            _statusMessage = "尚未收到工序反馈点位，状态未知。";
+            _statusMessage = "No process feedback point found; state is unknown.";
             _hasSignalDefinitions = false;
             _history.Clear();
             PublishSnapshot();
@@ -204,37 +204,37 @@ public sealed class ProductionFlowService : IProductionFlowService
     {
         if (emergencyStop || systemFault)
         {
-            return "急停或系统故障，工序暂停。";
+            return "Process paused because of E-stop or system fault.";
         }
 
         if (!hasSignalDefinitions)
         {
-            return "尚未收到工序反馈点位，状态未知。";
+            return "No process feedback point found; state is unknown.";
         }
 
         if (stage == ProductionStage.Completed)
         {
-            return "单件生产完成。";
+            return "Cycle completed.";
         }
 
         if (stage == ProductionStage.Idle)
         {
-            return "工序反馈点位已找到，当前无活动信号。";
+            return "Process feedback points found; no active signal at present.";
         }
 
         return stage switch
         {
-            ProductionStage.Loading => "上料台排料中。",
-            ProductionStage.Lifting => "抬升机取料中。",
-            ProductionStage.Waiting => "等料台二次抬升中。",
-            ProductionStage.Mandrel => "芯棒插入中。",
-            ProductionStage.Feeding => "送料定位中。",
-            ProductionStage.Bending => activeSignals.Contains("支撑跟随", StringComparer.Ordinal)
-                ? "折弯执行中，支撑跟随已激活。"
-                : "折弯执行中。",
-            ProductionStage.Receiving => "接料平台就位，夹具松开后继续出料。",
-            ProductionStage.Unloading => "接料平台接料并横移下料中。",
-            _ => "设备空闲，等待上料。"
+            ProductionStage.Loading => "Loading table is arranging tubes.",
+            ProductionStage.Lifting => "Lifter is picking up a tube.",
+            ProductionStage.Waiting => "Waiting table is lifting for transfer.",
+            ProductionStage.Mandrel => "Mandrel is being inserted.",
+            ProductionStage.Feeding => "Feeding and positioning.",
+            ProductionStage.Bending => activeSignals.Contains("Support Follow", StringComparer.Ordinal)
+                ? "Bending in progress; support follow is active."
+                : "Bending in progress.",
+            ProductionStage.Receiving => "Receiving table is in position; discharging continues after clamp release.",
+            ProductionStage.Unloading => "Receiving table is catching the tube and moving sideways to unload.",
+            _ => "Machine idle; waiting for loading."
         };
     }
 

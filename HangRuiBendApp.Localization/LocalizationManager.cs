@@ -140,7 +140,7 @@ public static class LocalizationManager
     }
 
     /// <summary>翻译指定文本（用于代码中直接弹出的对话框等非控件文本）。</summary>
-    /// <param name="text">中文源文本。</param>
+    /// <param name="text">英文源文本。</param>
     /// <returns>当前语言文本。</returns>
     public static string Translate(string text)
     {
@@ -446,13 +446,13 @@ public static class LocalizationManager
         state.Handler = handler;
         descriptor.AddValueChanged(target, handler);
 
-        if (_service is not null && _service.IsEnglish && !string.IsNullOrEmpty(initialValue))
+        if (_service is not null && !_service.IsEnglish && !string.IsNullOrEmpty(initialValue))
         {
             ApplyTranslatedValue(state);
         }
     }
 
-    /// <summary>被追踪属性的值变化回调：捕获最新源文本并翻译。</summary>
+    /// <summary>被追踪属性的值变化回调：捕获最新英文源文本，中文界面下按需翻译。</summary>
     /// <param name="state">属性状态。</param>
     private static void OnTrackedValueChanged(PropertyState state)
     {
@@ -465,7 +465,7 @@ public static class LocalizationManager
         state.OriginalValue = current;
         state.LastAppliedValue = null;
 
-        if (_service is null || !_service.IsEnglish || string.IsNullOrEmpty(current))
+        if (_service is null || _service.IsEnglish || string.IsNullOrEmpty(current))
         {
             return;
         }
@@ -473,7 +473,7 @@ public static class LocalizationManager
         ApplyTranslatedValue(state);
     }
 
-    /// <summary>把英文翻译应用到指定属性状态。</summary>
+    /// <summary>把中文翻译应用到指定属性状态。</summary>
     /// <param name="state">属性状态。</param>
     private static void ApplyTranslatedValue(PropertyState state)
     {
@@ -552,7 +552,7 @@ public static class LocalizationManager
                 continue;
             }
 
-            if (_service.IsEnglish)
+            if (!_service.IsEnglish)
             {
                 if (state.OriginalValue is null)
                 {
@@ -628,10 +628,10 @@ public static class LocalizationManager
         /// <summary>是否按结构化消息模板模式翻译（参数保真，不走词汇表兜底）。</summary>
         public bool UseMessageMode { get; }
 
-        /// <summary>最近一次的中文源文本。</summary>
+        /// <summary>最近一次的英文源文本。</summary>
         public string? OriginalValue { get; set; }
 
-        /// <summary>最近一次写入的英文翻译。</summary>
+        /// <summary>最近一次写入的中文翻译。</summary>
         public string? LastAppliedValue { get; set; }
 
         /// <summary>是否正在应用翻译，防止回调重入。</summary>

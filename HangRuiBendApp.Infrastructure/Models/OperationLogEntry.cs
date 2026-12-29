@@ -8,11 +8,11 @@ public sealed class OperationLogEntry
     /// <summary>日志产生时间。</summary>
     public DateTime Timestamp { get; init; } = DateTime.Now;
 
-    /// <summary>日志级别，例如“信息”“警告”。</summary>
-    public string Level { get; init; } = "信息";
+    /// <summary>日志级别，例如“Info”“Warning”。</summary>
+    public string Level { get; init; } = "Info";
 
     /// <summary>操作者名称，未登录时为“系统”。</summary>
-    public string User { get; init; } = "系统";
+    public string User { get; init; } = "System";
 
     /// <summary>日志分类，例如“配方”“通信”。</summary>
     public string Category { get; init; } = string.Empty;

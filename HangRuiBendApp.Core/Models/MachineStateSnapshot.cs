@@ -12,7 +12,7 @@ public sealed class MachineStateSnapshot
     public string Mode { get; init; } = "--";
 
     /// <summary>当前作业步骤的文字说明。</summary>
-    public string OperationStep { get; init; } = "等待连接 PLC。";
+    public string OperationStep { get; init; } = "Waiting for PLC connection.";
 
     /// <summary>滑块（Y1 轴）当前位置。</summary>
     public double Y1Position { get; init; }

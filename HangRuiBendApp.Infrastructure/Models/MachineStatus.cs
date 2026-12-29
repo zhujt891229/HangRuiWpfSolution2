@@ -6,7 +6,7 @@ namespace HangRuiBendApp.Infrastructure.Models;
 public sealed class MachineStatus
 {
     /// <summary>状态文字描述，例如“待机”“运行中”。</summary>
-    public string State { get; init; } = "待机";
+    public string State { get; init; } = "Standby";
 
     /// <summary>滑块（RAM 轴）当前位置。</summary>
     public double RamPosition { get; init; }

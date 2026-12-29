@@ -26,7 +26,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="8">
-            <TextBlock Text="系统设置" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
+            <TextBlock Text="System Settings" FontSize="27" FontWeight="SemiBold" Foreground="#0F172A" />
             <TextBlock Text="{Binding StatusMessage}" Margin="0,6,0,16" FontSize="{DynamicResource FontSize14}" Foreground="#64748B" TextWrapping="Wrap" />
 
             <Grid Margin="0,0,0,12">
@@ -37,9 +37,9 @@
 
                 <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="语言" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
+                        <TextBlock Text="Language" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="界面语言" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
+                            <TextBlock Text="Interface Language" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
                             <ComboBox Width="160"
                                       Height="30"
                                       VerticalContentAlignment="Center"
@@ -47,7 +47,7 @@
                                       DisplayMemberPath="DisplayName"
                                       SelectedItem="{Binding SelectedLanguage}" />
                         </StackPanel>
-                        <TextBlock Text="切换后立即生效，设置保存到 ui-settings.json。"
+                        <TextBlock Text="Takes effect immediately; the setting is saved to ui-settings.json."
                                    Margin="0,8,0,0"
                                    Foreground="#64748B" />
                     </StackPanel>
@@ -55,16 +55,16 @@
 
                 <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="6,0,0,0">
                     <StackPanel>
-                        <TextBlock Text="字体大小" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
+                        <TextBlock Text="Font Size" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="最小字体" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
+                            <TextBlock Text="Minimum Font Size" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
                             <ComboBox Width="100"
                                       Height="30"
                                       VerticalContentAlignment="Center"
                                       ItemsSource="{Binding FontSizeOptions}"
                                       SelectedItem="{Binding MinFontSize}" />
                         </StackPanel>
-                        <TextBlock Text="小于该字号的文字将自动放大，切换后立即生效。"
+                        <TextBlock Text="Text smaller than this size is enlarged automatically; takes effect immediately."
                                    Margin="0,8,0,0"
                                    Foreground="#64748B" />
                     </StackPanel>
@@ -74,11 +74,11 @@
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,12">
-                        <TextBlock Text="PLC 连接参数" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
+                        <TextBlock Text="PLC Connection Parameters" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                            <TextBlock Text="当前用户：" Foreground="#64748B" />
+                            <TextBlock Text="Current user: " Foreground="#64748B" />
                             <TextBlock Text="{Binding CurrentUserText}" Foreground="#0F172A" FontWeight="SemiBold" Margin="0,0,16,0" />
-                            <TextBlock Text="连接状态：" Foreground="#64748B" />
+                            <TextBlock Text="Connection status: " Foreground="#64748B" />
                             <TextBlock Text="{Binding ConnectionStatus}" Foreground="#2563EB" FontWeight="SemiBold" />
                         </StackPanel>
                     </DockPanel>
@@ -98,24 +98,24 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="IP 地址" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="IP Address" Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Ip, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="端口" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Port" Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
-                        <TextBlock Grid.Row="0" Grid.Column="4" Text="CPU 型号" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="CPU Model" Style="{StaticResource FieldLabel}" />
                         <ComboBox Grid.Row="0" Grid.Column="5" ItemsSource="{Binding CpuTypes}" SelectedItem="{Binding CpuType}" Height="30" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="机架号" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Rack No." Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Rack, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="槽位号" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Slot No." Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding Slot, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
-                        <TextBlock Grid.Row="1" Grid.Column="4" Text="轮询周期 ms" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="Poll Interval ms" Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="1" Grid.Column="5" Text="{Binding PollIntervalMs, UpdateSourceTrigger=PropertyChanged}" Height="30" VerticalContentAlignment="Center"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="读取超时 ms" Style="{StaticResource FieldLabel}" Margin="0,10,8,0" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Read Timeout ms" Style="{StaticResource FieldLabel}" Margin="0,10,8,0" />
                         <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ReadTimeoutMs, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,10,14,0" VerticalContentAlignment="Center"/>
-                        <CheckBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Content="断线自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,10,0,0" />
-                        <Button Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="2" Content="保存并应用" Height="32" HorizontalAlignment="Right" Width="120" Command="{Binding ApplyConnectionCommand}" />
+                        <CheckBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Content="Auto Reconnect" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,10,0,0" />
+                        <Button Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="2" Content="Save &amp; Apply" Height="32" HorizontalAlignment="Right" Width="120" Command="{Binding ApplyConnectionCommand}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -123,12 +123,12 @@
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="离线模拟（无 PLC 时演练）" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
+                        <TextBlock Text="Offline Simulation (drill without PLC)" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                            <TextBlock Text="场景" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Scenario" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <ComboBox MinWidth="175" Height="30" Padding="8,4" ItemsSource="{Binding SimulationScenarios}" SelectedItem="{Binding SimulationScenario}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
-                            <Button Content="启动模拟" MinWidth="145" Height="30" Padding="14,4" Margin="0,0,10,0" Command="{Binding StartSimulationCommand}" />
-                            <Button Content="停止模拟" MinWidth="135" Height="30" Padding="14,4" Command="{Binding StopSimulationCommand}" />
+                            <Button Content="Start Simulation" MinWidth="145" Height="30" Padding="14,4" Margin="0,0,10,0" Command="{Binding StartSimulationCommand}" />
+                            <Button Content="Stop Simulation" MinWidth="135" Height="30" Padding="14,4" Command="{Binding StopSimulationCommand}" />
                         </StackPanel>
                     </DockPanel>
                     <TextBlock Text="{Binding SimulationStatus}" Foreground="#64748B" TextWrapping="Wrap" />
@@ -138,8 +138,8 @@
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="限位设置" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
-                        <Button Content="保存限位" Width="100" Height="30" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding SaveLimitSettingsCommand}" />
+                        <TextBlock Text="Limit Settings" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
+                        <Button Content="Save Limits" Width="100" Height="30" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding SaveLimitSettingsCommand}" />
                     </DockPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -155,18 +155,18 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="最大压力 (MPa)" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Max Pressure (MPa)" Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding MaxPressure, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Y1 最大位置 (mm)" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Max Y1 Position (mm)" Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding MaxY1Position, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
-                        <TextBlock Grid.Row="0" Grid.Column="4" Text="X 最大位置 (mm)" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="Max X Position (mm)" Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="0" Grid.Column="5" Text="{Binding MaxXPosition, UpdateSourceTrigger=PropertyChanged}" Height="30" VerticalContentAlignment="Center"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="最大弯曲角度 (°)" Style="{StaticResource FieldLabel}" Margin="0,10,8,0" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Max Bend Angle (°)" Style="{StaticResource FieldLabel}" Margin="0,10,8,0" />
                         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MaxBendAngle, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,10,14,0" VerticalContentAlignment="Center"/>
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="最大角度偏差 (°)" Style="{StaticResource FieldLabel}" Margin="0,10,8,0" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Max Angle Deviation (°)" Style="{StaticResource FieldLabel}" Margin="0,10,8,0" />
                         <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding MaxAngleDeviation, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,10,14,0" VerticalContentAlignment="Center"/>
-                        <TextBlock Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="2" Text="保存到 limits.json，修改后立即生效。"
+                        <TextBlock Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="2" Text="Saved to limits.json and takes effect immediately."
                                    VerticalAlignment="Center" Margin="12,10,0,0" Foreground="#64748B" />
                     </Grid>
                 </StackPanel>
@@ -175,22 +175,22 @@
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="存储管理" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
+                        <TextBlock Text="Storage Management" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                            <TextBlock Text="保留天数" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Retention Days" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <TextBox Width="56" Height="28" Text="{Binding PurgeDays, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
-                            <Button Content="清理过期历史" MinWidth="185" Padding="14,6" Margin="0,0,10,0" Command="{Binding PurgeHistoryCommand}" />
-                            <Button Content="刷新统计" MinWidth="115" Padding="14,6" Command="{Binding RefreshStorageCommand}" />
+                            <Button Content="Purge Expired History" MinWidth="185" Padding="14,6" Margin="0,0,10,0" Command="{Binding PurgeHistoryCommand}" />
+                            <Button Content="Refresh Statistics" MinWidth="115" Padding="14,6" Command="{Binding RefreshStorageCommand}" />
                         </StackPanel>
                     </DockPanel>
                     <DataGrid ItemsSource="{Binding StorageItems}" AutoGenerateColumns="False" IsReadOnly="True"
                               GridLinesVisibility="All" RowHeight="28"
                               ScrollViewer.VerticalScrollBarVisibility="Disabled">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="用途" Binding="{Binding Name}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />
-                            <DataGridTextColumn Header="路径" Binding="{Binding Path}" Width="*" />
-                            <DataGridTextColumn Header="文件数" Binding="{Binding FileCount}" Width="80" />
-                            <DataGridTextColumn Header="占用" Binding="{Binding SizeText}" Width="90" />
+                            <DataGridTextColumn Header="Purpose" Binding="{Binding Name}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />
+                            <DataGridTextColumn Header="Path" Binding="{Binding Path}" Width="*" />
+                            <DataGridTextColumn Header="Files" Binding="{Binding FileCount}" Width="80" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" Width="90" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>

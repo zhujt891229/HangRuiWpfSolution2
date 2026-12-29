@@ -25,7 +25,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 
     private BendRecipe? _selectedRecipe;
     private string _queryText = string.Empty;
-    private string _bendModeFilter = "全部";
+    private string _bendModeFilter = "All";
     private string _statusMessage = string.Empty;
 
     /// <summary>
@@ -60,8 +60,8 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 
         Refresh();
         StatusMessage = HasManagePermission
-            ? "输入条件查询配方，或点击“新增”创建配方。"
-            : "当前账号没有配方编辑权限，仅可查看。";
+            ? "Enter a condition to query recipes, or click \"Add\" to create one."
+            : "Your account has no recipe edit permission; view only.";
     }
 
     /// <summary>当前显示的配方列表。</summary>
@@ -88,7 +88,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
     }
 
     /// <summary>弯曲模式筛选选项。</summary>
-    public IReadOnlyList<string> BendModeFilterOptions { get; } = new[] { "全部", "推弯", "拉弯" };
+    public IReadOnlyList<string> BendModeFilterOptions { get; } = new[] { "All", "Push Bending", "Pull Bending" };
 
     /// <summary>当前弯曲模式筛选条件。</summary>
     public string BendModeFilter
@@ -132,7 +132,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         var keyword = QueryText.Trim();
         var mode = BendModeFilter?.Trim() ?? string.Empty;
         var filterByMode = !string.IsNullOrWhiteSpace(mode)
-                           && !string.Equals(mode, "全部", StringComparison.Ordinal);
+                           && !string.Equals(mode, "All", StringComparison.Ordinal);
         Recipes.Clear();
 
         var matched = _allRecipes.Where(item =>
@@ -156,8 +156,8 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 
         SelectedRecipe = null;
         StatusMessage = string.IsNullOrWhiteSpace(keyword) && !filterByMode
-            ? $"共 {Recipes.Count} 个配方。"
-            : $"查询到 {Recipes.Count} 个匹配配方。";
+            ? $"{Recipes.Count} recipes in total."
+            : $"{Recipes.Count} matching recipes found.";
     }
 
     /// <summary>新增配方。</summary>
@@ -186,9 +186,9 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 
         Refresh();
         SelectedRecipe = Recipes.FirstOrDefault(item => item.Id == recipe.Id);
-        StatusMessage = $"配方“{recipe.Name}”已新增并写入数据库。";
+        StatusMessage = $"Recipe \"{recipe.Name}\" added to the database.";
         _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("配方", StatusMessage);
+        _operationLogService.Log("Recipe", StatusMessage);
     }
 
     /// <summary>编辑当前选中配方。</summary>
@@ -225,9 +225,9 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 
         Refresh();
         SelectedRecipe = Recipes.FirstOrDefault(item => item.Id == recipe.Id);
-        StatusMessage = $"配方“{recipe.Name}”已修改并写入数据库。";
+        StatusMessage = $"Recipe \"{recipe.Name}\" updated in the database.";
         _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("配方", StatusMessage);
+        _operationLogService.Log("Recipe", StatusMessage);
     }
 
     /// <summary>删除当前选中配方。</summary>
@@ -239,10 +239,10 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         }
 
         var name = SelectedRecipe.Name;
-        var confirm = LocalizationManager.Translate($"确认删除配方“{name}”？该操作不可恢复。");
+        var confirm = LocalizationManager.Translate($"Delete recipe \"{name}\"? This operation cannot be undone.");
         if (MessageBox.Show(
                 confirm,
-                LocalizationManager.Translate("配方管理"),
+                LocalizationManager.Translate("Recipe Management"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning) != MessageBoxResult.Yes)
         {
@@ -251,9 +251,9 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
 
         _recipeService.Delete(SelectedRecipe.Id);
         Refresh();
-        StatusMessage = $"配方“{name}”已删除。";
+        StatusMessage = $"Recipe \"{name}\" deleted.";
         _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("配方", StatusMessage);
+        _operationLogService.Log("Recipe", StatusMessage);
     }
 
     /// <summary>显示配方编辑弹窗。</summary>

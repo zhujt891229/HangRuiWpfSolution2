@@ -28,7 +28,7 @@ public partial class MoldRadiusDialog : Window
         if (!double.TryParse(RadiusTextBox.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var radius)
             || radius <= 0)
         {
-            ErrorTextBlock.Text = "请输入大于 0 的数字。";
+            ErrorTextBlock.Text = "Please enter a number greater than 0.";
             return;
         }
 

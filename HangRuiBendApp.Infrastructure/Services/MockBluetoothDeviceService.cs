@@ -23,14 +23,14 @@ public sealed class MockBluetoothDeviceService :
         CancellationToken cancellationToken = default)
     {
         return Task.FromResult(BluetoothOperationResult.Fail(
-            "建立连接：蓝牙设备型号待确认，功能暂未实现。"));
+            "Connect: Bluetooth device model is not confirmed; this function is not implemented yet."));
     }
 
     /// <inheritdoc />
     public Task<BluetoothOperationResult> DisconnectAsync(CancellationToken cancellationToken = default)
     {
         return Task.FromResult(BluetoothOperationResult.Fail(
-            "断开连接：蓝牙设备型号待确认，功能暂未实现。"));
+            "Disconnect: Bluetooth device model is not confirmed; this function is not implemented yet."));
     }
 
     /// <inheritdoc />
@@ -39,6 +39,6 @@ public sealed class MockBluetoothDeviceService :
         CancellationToken cancellationToken = default)
     {
         return Task.FromResult(BluetoothOperationResult.Fail(
-            "配对处理：蓝牙设备型号待确认，功能暂未实现。"));
+            "Pair Device: Bluetooth device model is not confirmed; this function is not implemented yet."));
     }
 }

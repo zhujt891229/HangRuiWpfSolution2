@@ -35,7 +35,7 @@
                 <TextBlock
                     Margin="0,4,0,4"
                     Foreground="#475569"
-                    Text="登录名" />
+                    Text="Login Name" />
                 <TextBox
                     Height="30"
                     Margin="0,0,0,8"
@@ -44,7 +44,7 @@
                 <TextBlock
                     Margin="0,0,0,4"
                     Foreground="#475569"
-                    Text="显示名称" />
+                    Text="Display Name" />
                 <TextBox
                     Height="30"
                     Margin="0,0,0,8"
@@ -53,7 +53,7 @@
                 <TextBlock
                     Margin="0,0,0,4"
                     Foreground="#475569"
-                    Text="密码" />
+                    Text="Password" />
                 <PasswordBox
                     x:Name="PasswordBox"
                     Height="30"
@@ -63,13 +63,13 @@
                     Margin="0,0,0,8"
                     FontSize="{DynamicResource FontSize11}"
                     Foreground="#94A3B8"
-                    Text="新增用户必填；编辑用户留空表示保持原密码。"
+                    Text="Required for new users; leave blank to keep the current password when editing."
                     TextWrapping="Wrap" />
 
                 <TextBlock
                     Margin="0,0,0,4"
                     Foreground="#475569"
-                    Text="角色" />
+                    Text="Role" />
                 <ComboBox
                     Height="30"
                     Margin="0,0,0,10"
@@ -80,10 +80,10 @@
                     Margin="0,0,0,4"
                     FontWeight="SemiBold"
                     Foreground="#475569"
-                    Text="账户状态" />
+                    Text="Account Status" />
                 <CheckBox
                     Margin="0,0,0,6"
-                    Content="启用"
+                    Content="Enable"
                     IsChecked="{Binding IsEnabled}" />
             </StackPanel>
         </ScrollViewer>
@@ -97,14 +97,14 @@
                 Width="80"
                 Height="32"
                 Click="Ok_Click"
-                Content="确定"
+                Content="OK"
                 IsDefault="True" />
             <Button
                 Width="80"
                 Height="32"
                 Margin="8,0,0,0"
                 Click="Cancel_Click"
-                Content="取消"
+                Content="Cancel"
                 IsCancel="True" />
         </StackPanel>
     </Grid>
