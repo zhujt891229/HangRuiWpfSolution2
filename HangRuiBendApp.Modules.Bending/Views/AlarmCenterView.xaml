@@ -160,20 +160,39 @@
                         </Border>
 
                         <Border Grid.Row="3" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8" MinHeight="240">
-                            <DataGrid ItemsSource="{Binding History}" SelectedItem="{Binding SelectedAlarm}"
-                                      AutoGenerateColumns="False" IsReadOnly="True">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="95" />
-                                    <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="80" CellStyle="{StaticResource TranslateCellStyle}" />
-                                    <DataGridTextColumn Header="Alarm Message" Binding="{Binding Message}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
-                                    <DataGridTextColumn Header="Area" Binding="{Binding Area}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />
-                                    <DataGridCheckBoxColumn Header="Active" Binding="{Binding IsActive}" Width="70" />
-                                    <DataGridTextColumn Header="Occurred At" Binding="{Binding OccurredAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
-                                    <DataGridTextColumn Header="Cleared At" Binding="{Binding ClearedAt, StringFormat={}{0:HH:mm:ss}}" Width="95" />
-                                    <DataGridTextColumn Header="Acknowledged At" Binding="{Binding AcknowledgedAt, StringFormat={}{0:HH:mm:ss}}" Width="90" />
-                                    <DataGridTextColumn Header="Acknowledged By" Binding="{Binding AcknowledgedBy}" Width="90" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="Rows per page" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
+                                        <ComboBox Width="70" VerticalContentAlignment="Center"
+                                                  ItemsSource="{Binding PageSizeOptions}"
+                                                  SelectedItem="{Binding SelectedPageSize}" />
+                                        <TextBlock Text="{Binding PageSummary}" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="#475569" />
+                                        <TextBlock Text="Page" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="#475569" />
+                                        <TextBox Width="50" Height="30" VerticalContentAlignment="Center"
+                                                 Text="{Binding PageInput, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Content="Go" ToolTip="Go to the entered page" Margin="8,0,0,0" Command="{Binding GoToPageCommand}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                        <Button Content="Previous" ToolTip="Previous page" Margin="0,0,8,0" Command="{Binding PreviousPageCommand}" />
+                                        <Button Content="Next" ToolTip="Next page" Command="{Binding NextPageCommand}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DataGrid ItemsSource="{Binding History}" SelectedItem="{Binding SelectedAlarm}"
+                                          AutoGenerateColumns="False" IsReadOnly="True">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="95" />
+                                        <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="80" CellStyle="{StaticResource TranslateCellStyle}" />
+                                        <DataGridTextColumn Header="Alarm Message" Binding="{Binding Message}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
+                                        <DataGridTextColumn Header="Area" Binding="{Binding Area}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />
+                                        <DataGridCheckBoxColumn Header="Active" Binding="{Binding IsActive}" Width="70" />
+                                        <DataGridTextColumn Header="Occurred At" Binding="{Binding OccurredAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
+                                        <DataGridTextColumn Header="Cleared At" Binding="{Binding ClearedAt, StringFormat={}{0:HH:mm:ss}}" Width="95" />
+                                        <DataGridTextColumn Header="Acknowledged At" Binding="{Binding AcknowledgedAt, StringFormat={}{0:HH:mm:ss}}" Width="90" />
+                                        <DataGridTextColumn Header="Acknowledged By" Binding="{Binding AcknowledgedBy}" Width="90" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
                         </Border>
                     </Grid>
                 </ScrollViewer>

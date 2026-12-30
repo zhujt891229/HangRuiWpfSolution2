@@ -43,6 +43,7 @@ public sealed class LocalDatabase : ILocalDatabase, IDisposable
         _db.CodeFirst.InitTables<UserEntity>();
         _db.CodeFirst.InitTables<RecipeEntity>();
         _db.CodeFirst.InitTables<OperationLogEntity>();
+        _db.CodeFirst.InitTables<AlarmEntity>();
         _db.CodeFirst.InitTables<SchemaVersionEntity>();
     }
 
@@ -111,6 +112,78 @@ public sealed class LocalDatabase : ILocalDatabase, IDisposable
                 _db.Deleteable<OperationLogEntity>().In(oldIds).ExecuteCommand();
             }
         }
+    }
+
+    /// <inheritdoc />
+    public int CountLogs(string? keyword, IReadOnlyList<string>? levels)
+    {
+        return BuildLogQuery(keyword, levels).Count();
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<OperationLogEntity> QueryLogs(
+        string? keyword, IReadOnlyList<string>? levels, int pageIndex, int pageSize)
+    {
+        var skip = (Math.Max(1, pageIndex) - 1) * Math.Max(1, pageSize);
+        var take = Math.Max(1, pageSize);
+        return BuildLogQuery(keyword, levels)
+            .OrderBy(item => item.Id, OrderByType.Desc)
+            .Skip(skip)
+            .Take(take)
+            .ToList();
+    }
+
+    /// <summary>构建操作日志条件查询。</summary>
+    private ISugarQueryable<OperationLogEntity> BuildLogQuery(string? keyword, IReadOnlyList<string>? levels)
+    {
+        var query = _db.Queryable<OperationLogEntity>();
+
+        if (levels is { Count: > 0 })
+        {
+            var levelList = levels.ToList();
+            query = query.Where(item => levelList.Contains(item.Level));
+        }
+
+        var text = keyword?.Trim();
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            var value = text!;
+            query = query.Where(item =>
+                item.Message.Contains(value)
+                || item.User.Contains(value)
+                || item.Category.Contains(value)
+                || item.Level.Contains(value));
+        }
+
+        return query;
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<AlarmEntity> GetAlarms()
+    {
+        return _db.Queryable<AlarmEntity>()
+            .OrderBy(item => item.OccurredAt)
+            .ToList();
+    }
+
+    /// <inheritdoc />
+    public void UpsertAlarm(AlarmEntity alarm)
+    {
+        var existing = _db.Queryable<AlarmEntity>().First(item => item.Id == alarm.Id);
+        if (existing is null)
+        {
+            _db.Insertable(alarm).ExecuteCommand();
+        }
+        else
+        {
+            _db.Updateable(alarm).ExecuteCommand();
+        }
+    }
+
+    /// <inheritdoc />
+    public void DeleteInactiveAlarms()
+    {
+        _db.Deleteable<AlarmEntity>().Where(item => !item.IsActive).ExecuteCommand();
     }
 
     /// <inheritdoc />

@@ -13,6 +13,7 @@
     <ProjectReference Include="..\HangRuiBendApp.Core\HangRuiBendApp.Core.csproj" />
     <ProjectReference Include="..\HangRuiBendApp.Infrastructure\HangRuiBendApp.Infrastructure.csproj" />
     <ProjectReference Include="..\HangRuiBendApp.Localization\HangRuiBendApp.Localization.csproj" />
+    <ProjectReference Include="..\HangRuiBendApp.Modules.Bending\HangRuiBendApp.Modules.Bending.csproj" />
   </ItemGroup>
 
   <ItemGroup>

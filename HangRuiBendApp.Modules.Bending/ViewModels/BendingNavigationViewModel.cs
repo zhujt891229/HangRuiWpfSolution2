@@ -32,7 +32,7 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         new NavigationItem("Subsystem Monitor", "Feeding / Bending / Measuring / Platform", ViewNames.SubsystemMonitor, "S"),
         new NavigationItem("Report Center", "Alarm and history report export", ViewNames.ReportCenter, "Rp"),
         new NavigationItem("User Management", "Accounts, roles and enabled status", ViewNames.UserManagement, "U"),
-        new NavigationItem("Log Management", "Operation log query and cleanup", ViewNames.LogManagement, "L"),
+        new NavigationItem("Log Management", "Operation log query", ViewNames.LogManagement, "L"),
         new NavigationItem("Communication Diagnostics", "Point monitoring and connection diagnostics", ViewNames.CommunicationDiagnostics, "D"),
         new NavigationItem("System Settings", "Language and connection settings", ViewNames.SystemSettings, "Se"),
         new NavigationItem("Power Monitoring", "Servo load and energy consumption", ViewNames.PowerMonitor, "P")

@@ -13,7 +13,6 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
@@ -32,27 +31,40 @@
                               ItemsSource="{Binding LevelOptions}" SelectedItem="{Binding SelectedLevel}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                    <Button Content="Refresh" Margin="0,0,10,0" Command="{Binding RefreshCommand}" />
-                    <Button Content="Clear UI Logs" Command="{Binding ClearLogsCommand}" />
+                    <Button Content="Refresh" ToolTip="Refresh logs" Command="{Binding RefreshCommand}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
-            <DataGrid ItemsSource="{Binding Logs}" AutoGenerateColumns="False" IsReadOnly="True">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
-                    <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="70" CellStyle="{StaticResource TranslateCellStyle}" />
-                    <DataGridTextColumn Header="User" Binding="{Binding User}" Width="90" />
-                    <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="90" CellStyle="{StaticResource TranslateCellStyle}" />
-                    <DataGridTextColumn Header="Content" Binding="{Binding Message}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
-
-        <Border Grid.Row="3" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="12,8" Margin="0,12,0,0">
-            <TextBlock Text="Logs are stored in the local database; clearing UI logs only clears the in-memory cache and does not delete database records."
-                       FontSize="{DynamicResource FontSize13}" Foreground="#64748B" />
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <TextBlock Text="Rows per page" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
+                        <ComboBox Width="70" VerticalContentAlignment="Center"
+                                  ItemsSource="{Binding PageSizeOptions}"
+                                  SelectedItem="{Binding SelectedPageSize}" />
+                        <TextBlock Text="{Binding PageSummary}" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="#475569" />
+                        <TextBlock Text="Page" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="#475569" />
+                        <TextBox Width="50" Height="30" VerticalContentAlignment="Center"
+                                 Text="{Binding PageInput, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="Go" ToolTip="Go to the entered page" Margin="8,0,0,0" Command="{Binding GoToPageCommand}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                        <Button Content="Previous" ToolTip="Previous page" Margin="0,0,8,0" Command="{Binding PreviousPageCommand}" />
+                        <Button Content="Next" ToolTip="Next page" Command="{Binding NextPageCommand}" />
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid ItemsSource="{Binding Logs}" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
+                        <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="70" CellStyle="{StaticResource TranslateCellStyle}" />
+                        <DataGridTextColumn Header="User" Binding="{Binding User}" Width="90" />
+                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="90" CellStyle="{StaticResource TranslateCellStyle}" />
+                        <DataGridTextColumn Header="Content" Binding="{Binding Message}" Width="*" CellStyle="{StaticResource TranslateMessageCellStyle}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

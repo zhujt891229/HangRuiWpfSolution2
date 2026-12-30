@@ -21,12 +21,12 @@
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
-            <DockPanel>
+            <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <TextBlock Text="Function Group" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ComboBox Width="260" ItemsSource="{Binding Groups}" DisplayMemberPath="Name" SelectedValuePath="Name" SelectedValue="{Binding SelectedGroup}" />
                 </StackPanel>
-                <Button Content="Refresh" Margin="16,0,0,0" Command="{Binding RefreshCommand}" />
+                <Button Content="Refresh" DockPanel.Dock="Left" Margin="16,0,0,0" Command="{Binding RefreshCommand}" />
             </DockPanel>
         </Border>
 

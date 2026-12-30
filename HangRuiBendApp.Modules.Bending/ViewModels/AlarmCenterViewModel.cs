@@ -15,7 +15,7 @@ namespace HangRuiBendApp.Modules.Bending.ViewModels;
 /// 提供实时活动报警摘要、历史筛选与确认审计，以及时段 KPI、MTTR/MTBF 与频次分布。
 /// 按 AlarmAcknowledge / SystemSettings 权限控制操作。
 /// </summary>
-public sealed class AlarmCenterViewModel : BindableBase, IDestructible
+public sealed class AlarmCenterViewModel : PagedViewModelBase, IDestructible
 {
     /// <summary>报警服务。</summary>
     private readonly IAlarmService _alarmService;
@@ -74,10 +74,13 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     /// <param name="alarmService">报警服务。</param>
     /// <param name="authService">认证服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
+    /// <param name="tipsService">轻量提示服务。</param>
     public AlarmCenterViewModel(
         IAlarmService alarmService,
         IAuthService authService,
-        IOperationLogService operationLogService)
+        IOperationLogService operationLogService,
+        ITipsService tipsService)
+        : base(tipsService)
     {
         _alarmService = alarmService;
         _authService = authService;
@@ -89,7 +92,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         AcknowledgeSelectedCommand = new DelegateCommand(AcknowledgeSelected, CanAcknowledgeSelected);
         AcknowledgeAllCommand = new DelegateCommand(AcknowledgeAll, CanAcknowledgeAll);
         ClearHistoryCommand = new DelegateCommand(ClearHistory, CanClearHistory);
-        SearchCommand = new DelegateCommand(Refresh);
+        SearchCommand = new DelegateCommand(Search);
         RefreshStatisticsCommand = new DelegateCommand(RefreshStatistics);
 
         _alarmService.Changed += OnAlarmsChanged;
@@ -118,6 +121,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         {
             if (SetProperty(ref _selectedLevel, value))
             {
+                ResetToFirstPage();
                 Refresh();
             }
         }
@@ -281,11 +285,24 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         StatusMessage = "All active alarms acknowledged.";
     }
 
-    /// <summary>清理内存中的历史记录。</summary>
+    /// <summary>清理已恢复的报警历史（含数据库记录），需二次确认。</summary>
     private void ClearHistory()
     {
+        var confirm = LocalizationManager.Translate(
+            "Clear all recovered alarm history records from the database? Active alarms will be kept. This operation cannot be undone.");
+        if (MessageBox.Show(
+                confirm,
+                LocalizationManager.Translate("Clear History"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
         _alarmService.ClearHistory();
-        _operationLogService.Log("Alarm", "Cleared inactive alarm history cache.");
+        StatusMessage = "Recovered alarm history records cleared from the database.";
+        ShowQueryTip();
+        _operationLogService.Log("Alarm", StatusMessage);
     }
 
     /// <summary>是否允许确认选中报警：需确认权限且选中项未确认。</summary>
@@ -319,6 +336,27 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
         Application.Current.Dispatcher.Invoke(RaiseCommandStates);
     }
 
+    /// <summary>查询成功后的提示内容。</summary>
+    protected override string? QueryTipMessage => StatusMessage;
+
+    /// <inheritdoc />
+    protected override void SetQueryErrorStatus(string message) => StatusMessage = message;
+
+    /// <summary>执行查询并回到第一页。</summary>
+    private void Search()
+    {
+        try
+        {
+            ResetToFirstPage();
+            Refresh();
+            ShowQueryTip();
+        }
+        catch (Exception ex)
+        {
+            SetQueryErrorStatus(ShowQueryError(ex));
+        }
+    }
+
     /// <summary>刷新报警列表、活动摘要与卡片统计。</summary>
     private void Refresh()
     {
@@ -334,10 +372,7 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
             source = source.Where(alarm => alarm.Level == SelectedLevel.Value);
         }
 
-        foreach (var alarm in source)
-        {
-            History.Add(alarm);
-        }
+        SetPageSource(source.ToList(), History);
 
         SelectedAlarm = History.FirstOrDefault(alarm => alarm.Id == selectedId);
         Statistics = _alarmService.GetStatistics();
@@ -347,8 +382,8 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
             ? "No active alarms."
             : string.Join("；", _alarmService.ActiveAlarms.Select(alarm => $"[{alarm.Code}] {alarm.Message}"));
         StatusMessage = _authService.HasPermission(Permission.AlarmAcknowledge)
-            ? $"{Statistics.ActiveCount} active alarms, {History.Count} history records, {Statistics.UnacknowledgedCount} unacknowledged."
-            : $"{Statistics.ActiveCount} active alarms, {History.Count} history records (read-only account).";
+            ? $"{Statistics.ActiveCount} active alarms, {FilteredCount} history records, {Statistics.UnacknowledgedCount} unacknowledged."
+            : $"{Statistics.ActiveCount} active alarms, {FilteredCount} history records (read-only account).";
         RaiseCommandStates();
     }
 

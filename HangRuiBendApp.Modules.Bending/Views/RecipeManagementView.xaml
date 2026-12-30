@@ -41,21 +41,40 @@
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
-            <DataGrid ItemsSource="{Binding Recipes}" SelectedItem="{Binding SelectedRecipe}"
-                      AutoGenerateColumns="False" IsReadOnly="True">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="{DynamicResource RecipeNameHeader}" Binding="{Binding Name}" Width="220" />
-                    <DataGridTextColumn Header="{DynamicResource BendModeHeader}" Binding="{Binding BendMode}" Width="110" CellStyle="{StaticResource TranslateCellStyle}" />
-                    <DataGridTextColumn Header="{DynamicResource MaterialHeader}" Binding="{Binding Material}" Width="90" />
-                    <DataGridTextColumn Header="{DynamicResource TotalLengthHeader}" Binding="{Binding TotalLength, StringFormat={}{0:F1}}" Width="100" />
-                    <DataGridTextColumn Header="{DynamicResource TubeDiameterHeader}" Binding="{Binding TubeDiameter, StringFormat={}{0:F1}}" Width="100" />
-                    <DataGridTextColumn Header="{DynamicResource WallThicknessHeader}" Binding="{Binding WallThickness, StringFormat={}{0:F1}}" Width="100" />
-                    <DataGridTextColumn Header="{DynamicResource BendRadiusHeader}" Binding="{Binding BendRadius, StringFormat={}{0:F1}}" Width="120" />
-                    <DataGridTextColumn Header="{DynamicResource LegLengthHeader}" Binding="{Binding LegLength, StringFormat={}{0:F2}}" Width="100" />
-                    <DataGridTextColumn Header="{DynamicResource ArcLengthHeader}" Binding="{Binding BendArcLength, StringFormat={}{0:F2}}" Width="100" />
-                    <DataGridTextColumn Header="{DynamicResource PushBendingCompHeader}" Binding="{Binding PushBendingCompensation, StringFormat={}{0:F3}}" Width="120" />
-                </DataGrid.Columns>
-            </DataGrid>
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <TextBlock Text="Rows per page" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
+                        <ComboBox Width="70" VerticalContentAlignment="Center"
+                                  ItemsSource="{Binding PageSizeOptions}"
+                                  SelectedItem="{Binding SelectedPageSize}" />
+                        <TextBlock Text="{Binding PageSummary}" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="#475569" />
+                        <TextBlock Text="Page" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="#475569" />
+                        <TextBox Width="50" Height="30" VerticalContentAlignment="Center"
+                                 Text="{Binding PageInput, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="Go" ToolTip="Go to the entered page" Margin="8,0,0,0" Command="{Binding GoToPageCommand}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                        <Button Content="Previous" ToolTip="Previous page" Margin="0,0,8,0" Command="{Binding PreviousPageCommand}" />
+                        <Button Content="Next" ToolTip="Next page" Command="{Binding NextPageCommand}" />
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid ItemsSource="{Binding Recipes}" SelectedItem="{Binding SelectedRecipe}"
+                          AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{DynamicResource RecipeNameHeader}" Binding="{Binding Name}" Width="220" />
+                        <DataGridTextColumn Header="{DynamicResource BendModeHeader}" Binding="{Binding BendMode}" Width="110" CellStyle="{StaticResource TranslateCellStyle}" />
+                        <DataGridTextColumn Header="{DynamicResource MaterialHeader}" Binding="{Binding Material}" Width="90" />
+                        <DataGridTextColumn Header="{DynamicResource TotalLengthHeader}" Binding="{Binding TotalLength, StringFormat={}{0:F1}}" Width="100" />
+                        <DataGridTextColumn Header="{DynamicResource TubeDiameterHeader}" Binding="{Binding TubeDiameter, StringFormat={}{0:F1}}" Width="100" />
+                        <DataGridTextColumn Header="{DynamicResource WallThicknessHeader}" Binding="{Binding WallThickness, StringFormat={}{0:F1}}" Width="100" />
+                        <DataGridTextColumn Header="{DynamicResource BendRadiusHeader}" Binding="{Binding BendRadius, StringFormat={}{0:F1}}" Width="120" />
+                        <DataGridTextColumn Header="{DynamicResource LegLengthHeader}" Binding="{Binding LegLength, StringFormat={}{0:F2}}" Width="100" />
+                        <DataGridTextColumn Header="{DynamicResource ArcLengthHeader}" Binding="{Binding BendArcLength, StringFormat={}{0:F2}}" Width="100" />
+                        <DataGridTextColumn Header="{DynamicResource PushBendingCompHeader}" Binding="{Binding PushBendingCompensation, StringFormat={}{0:F3}}" Width="120" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

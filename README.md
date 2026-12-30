@@ -20,7 +20,7 @@
 | 通信库 | `S7netplus` 0.20.0 |
 | UI 框架 | Prism 9.0.537（模块化、区域导航、MVVM、事件总线） |
 | 3D 可视化 | HelixToolkit.Wpf 2.27.3 |
-| 数据存储 | SQLite 为主（用户、配方、操作日志、数据库版本）；历史/报警为 JSONL 分片；点位库、限位、旧数据迁移仍使用 JSON |
+| 数据存储 | SQLite 为主（用户、配方、操作日志、报警历史、数据库版本）；点位库、限位、旧数据迁移仍使用 JSON |
 | 报表格式 | CSV（UTF-8 带 BOM，Excel 可直接打开） |
 
 ### 当前已实现能力
@@ -35,7 +35,7 @@
 - 用户管理：新增、修改、启用/停用、删除、角色分配、密码维护与操作审计，并保护当前用户和最后一个管理员
 - 配方推弯补偿：新建配方时按实测 `D1/D2/L/R` 计算角度补偿与额外推折长度，并随配方持久化，修改关键参数后自动失效重算
 - 系统设置（PLC 参数、存储统计与清理、离线模拟、界面语言、最小字体大小）
-- 日志管理（操作日志查询、按级别/关键字筛选与清空界面缓存；管理员和工程师可查看）
+- 日志管理（操作日志查询、按级别/关键字筛选；管理员和工程师可查看）
 - 离线模拟数据源（正常运行/急停/系统故障/恢复正常）
 - 主窗口实时报警弹窗提醒（故障级手动处理、警告/提示级自动关闭）
 - 通信诊断、IO 监控、轴状态监控、功率监测
@@ -102,7 +102,7 @@ HangRuiWpfSolution2/
 | 组件 | 职责 |
 |---|---|
 | `MachineStateService` | 根据点位读数判定设备状态（运行/待机/就绪/故障/断开），校验压力、行程、角度限位 |
-| `AlarmService` | 活动报警、历史报警、按天归档、确认审计、启动对账 |
+| `AlarmService` | 活动报警、历史报警、SQLite 持久化、确认审计、旧 JSONL 迁移；仅在报警数据实际变化时触发 `Changed`（避免 PLC 轮询导致界面高频无效刷新） |
 | `CsvReportService` | 导出报警与工序阶段耗时 CSV 报表 |
 | `SimulationService` | 离线模拟数据源，驱动设备状态与报警 |
 | `ProductionFlowService` / `IProductionFlowService` | 根据 PLC 反馈推断整机工序阶段，记录生产节拍、完成数量与阶段历史 |
@@ -141,15 +141,15 @@ HangRuiWpfSolution2/
 | 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
 | 手动控制 | `ManualControlView` | `ManualControlViewModel` | 点动、夹紧、回零、停止等手动指令 |
 
-| IO 监控 | `IoMonitorView` | `IoMonitorViewModel` | 全量点位按组监控 |
+| IO 监控 | `IoMonitorView` | `IoMonitorViewModel` | 全量点位按组监控；筛选栏「功能组」下拉框与「刷新」按钮同行靠左（`DockPanel LastChildFill=False`，刷新按钮按内容自然宽度显示，不被拉伸填满整行） |
 | 轴状态 | `AxisMonitorView` | `AxisMonitorViewModel` | 伺服轴位置与速度 |
-| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 「实时与历史」「统计分析」页签：活动摘要、关键字/级别筛选（级别含 `All`/`Info`/`Warning`/`Fault`，默认 `All`）、确认、审计列、清理历史、时段 KPI、MTTR/MTBF、代码/区域分布 |
+| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 「实时与历史」「统计分析」页签：活动摘要、关键字/级别筛选（级别含 `All`/`Info`/`Warning`/`Fault`，默认 `All`）、确认、审计列、清理已恢复历史（二次确认，删除数据库记录并保留活动报警）、时段 KPI、MTTR/MTBF、代码/区域分布 |
 | 分系统监控 | `SubsystemMonitorView` | `SubsystemMonitorViewModel` | 上料/弯曲/测量/平台分组实时监控 |
 | 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警/工序阶段报表导出、打开目录、过期报表清理 |
 | 用户管理 | `UserManagementView` | `UserManagementViewModel` | 按条件查询用户；弹窗新增/编辑（含“账户状态 → 启用”选项）；删除确认；账户与角色维护 |
 | 通信诊断 | `CommunicationDiagnosticsView` | `CommunicationDiagnosticsViewModel` | 连接/断开、开始/停止采集、点位实时值 |
 | 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 语言与字体大小（同行并排）、PLC 参数、存储管理、离线模拟 |
-| 日志管理 | `LogManagementView` | `LogManagementViewModel` | 操作日志查询、按级别/关键字筛选、清空界面缓存（管理员和工程师可查看） |
+| 日志管理 | `LogManagementView` | `LogManagementViewModel` | 操作日志直接按条件分页查询数据库（最多 5000 条）、按级别/关键字筛选（管理员和工程师可查看） |
 | 功率监测 | `FunctionPageView` | `FunctionPageViewModel` | 通用指标页面（预留/示例） |
 
 其他窗口/控件：
@@ -201,7 +201,12 @@ HangRuiWpfSolution2/
 
 - **Button**：`MinWidth=76`、`Width=Auto`（随文字自动伸缩）、`Height=30`、`Padding=10,4`、`FontSize=15`、`Cursor=Hand`；导航栏 `NavButtonStyle` 为独立样式（含 `24×24` 图标，`Padding=10,7`、`FontSize14`、高度由内容撑开），遥控器正方形图标按键与轴点动小按钮同样保留其专用几何尺寸
 - **ComboBox**：`Height=30`
-- **DataGrid**：`GridLinesVisibility=All`、`HeadersVisibility=Column`、`RowHeight=30`、`FontSize=FontSize14`，所有页面统一，列头高度、列头字体与内容字体与报警中心保持一致
+- **DatePicker**：`Height=30`、`FontSize=FontSize14`、`VerticalContentAlignment=Center`，使用独立模板与 `DatePickerCalendarButtonStyle`（下拉箭头按钮 `22×24`），隔离全局 `Button` 样式以免撑宽日历按钮、挤压日期文本；报表中心起止日期框宽度 `150`，与同级 `ComboBox`、保留天数输入框（`Height=30`）对齐
+- **DataGrid**：`GridLinesVisibility=All`、`HeadersVisibility=Column`、`RowHeight=30`、`FontSize=FontSize14`，所有页面统一，列头高度、列头字体与内容字体与报警中心保持一致；选中单元格背景为浅蓝色 `#BFDBFE`（失焦时不变浅灰），聚焦时叠加蓝色边框 `#2563EB`
+
+#### 查询分页
+
+报警中心（实时与历史）、日志管理、配方管理三个页面共用 `PagedViewModelBase` 实现分页查询：每页条数可通过下拉框选择 `10 / 15 / 20 / 30`（默认 10），支持上一页/下一页翻页、输入页码点击「跳转」、显示「当前页 / 总页数（筛选条数）」；跳转页码小于等于 1 时到第一页，大于等于总页数时到最后一页，非法输入不跳转；查询条件变化或切换每页条数时自动回到第一页。其中报警中心与配方管理使用内存分页，日志管理通过 `ILocalDatabase.CountLogs` / `QueryLogs` 直接分页查询 SQLite，可查到数据库内全部日志（最多 5000 条，不受 500 条内存缓存限制）。分页按钮（刷新、跳转、上一页、下一页）均提供中英本地化 ToolTip 提示；查询/刷新成功后通过 `ITipsService.ShowSuccess` 弹出本地化后的查询条数摘要；翻页/跳转/切换每页条数成功后弹分页提示（如「第 1 / 1 页（共 1 条记录）」），与上一次业务操作的 `StatusMessage` 解耦；失败时通过 `ITipsService.ShowError` 弹出失败提示并更新状态文案。
 
 ---
 
@@ -236,8 +241,8 @@ PlcService 周期采集
 ### 4.3 报警处理与统计
 
 - 报警级别：`Info` / `Warning` / `Fault`
-- 报警历史按天写入 `logs/alarms/alarms-yyyyMMdd.json`
-- `Acknowledge` 记录确认时间与确认人并写入操作日志
+- 报警历史写入 SQLite `Alarms` 表；首次启动时把旧 `logs/alarms/alarms-*.json*` 归档迁移入库
+- `Acknowledge` 记录确认时间与确认人，回写数据库并写入操作日志
 - 新报警弹窗：
   - 故障级保持显示，需手动确认或关闭
   - 非故障级 10 秒自动关闭
@@ -345,14 +350,14 @@ CompensationCalculatedAt / PayloadJson / UpdatedAt
 | 点位分组 | `taglibrary/groups.json` | 29 个分组 |
 | 连接参数 | `taglibrary/connections.json` | PLC 连接配置，可在系统设置保存 |
 | 限位参数 | `limits.json` | 压力/Y1/X 位置/角度/角度偏差限位，可在系统设置“限位设置”中查看与修改，保存后立即生效 |
-| 本地数据库 | `data/hangrui.db` | SQLite 数据库，保存用户、配方、操作日志与结构版本 |
+| 本地数据库 | `data/hangrui.db` | SQLite 数据库，保存用户、配方、操作日志、报警历史（Alarms 表）与结构版本 |
 | 数据库备份 | `data/backups/*.db.bak` | 启动每日备份与后续结构升级前备份 |
 | 数据库版本 | `SchemaVersion` 表 | 记录当前数据库结构版本，当前版本为 4 |
 | 配方旧文件 | `recipes.json` | 旧版配方迁移来源；程序优先读取数据库 |
 | 用户旧文件 | `users.json` | 旧版用户迁移来源；程序优先读取数据库 |
 | 界面语言设置 | `ui-settings.json` | 当前语言（`zh-CN` / `en-US`） |
 | 操作日志旧文件 | `logs/operation.log` | 旧版日志迁移来源；新日志写入数据库 |
-| 报警归档 | `logs/alarms/alarms-yyyyMMdd.jsonl` | 按天分片，追加写入；旧 `*.json` 兼容读取 |
+| 报警归档旧文件 | `logs/alarms/alarms-yyyyMMdd.jsonl` | 旧版按天分片归档，仅首次启动时迁移入库；新报警写入数据库 Alarms 表 |
 | 崩溃日志 | `logs/crash.log` | 未处理异常 |
 | 报表输出 | `reports/*.csv` | UTF-8 BOM CSV |
 

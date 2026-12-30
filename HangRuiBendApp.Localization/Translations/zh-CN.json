@@ -458,17 +458,14 @@
     "Files": "文件数",
     "Size": "占用",
     "Recent Operation Logs": "最近操作日志",
-    "Clear UI Logs": "清空界面日志",
     "Time": "时间",
     "User": "用户",
     "Category": "类别",
     "Content": "内容",
     "Log Management": "日志管理",
-    "Operation log query and cleanup": "操作日志查询与清理",
+    "Operation log query": "操作日志查询",
     "Language and connection settings": "语言与连接参数",
     "Showing recent operation logs.": "显示最近操作日志。",
-    "Operation denied: current account has no permission to clear logs.": "操作被拒绝：当前账号没有清空日志权限。",
-    "Logs are stored in the local database; clearing UI logs only clears the in-memory cache and does not delete database records.": "日志保存在本地数据库中；清空界面日志仅清空内存缓存，不删除数据库记录。",
     "Tube Bending 3D View": "圆管折弯 3D 视图",
     "Data Source": "数据来源",
     "Demo": "演示",
@@ -625,8 +622,6 @@
     "The current account has no system settings permission and is read-only.": "当前账号没有系统设置权限，仅可查看。",
     "Operation denied: the current account has no system settings permission.": "操作被拒绝：当前账号没有系统设置权限。",
     "Cleanup failed: retention days must be at least 1.": "清理失败：保留天数至少为 1 天。",
-    "Cleared the in-memory operation log list.": "清空操作日志内存列表。",
-    "UI log cache cleared; log files are unchanged.": "已清空界面中的日志缓存，日志文件保持不动。",
     "Offline simulation is not running.": "离线模拟未运行。",
     "Offline simulation stopped.": "离线模拟已停止。",
     "Offline simulation started; scenario: ": "离线模拟已启动，场景：",
@@ -664,8 +659,8 @@
     "The current account is read-only and can only view alarm information.": "当前账号只读，仅可查看报警信息。",
     "All active alarms acknowledged.": "已确认全部活动报警。",
     "Acknowledge all active alarms.": "确认全部活动报警。",
-    "Cleared inactive alarm history cache.": "清理已恢复的报警历史缓存。",
-    "Alarm history cache cleared.": "已清理历史报警缓存。",
+    "Clear all recovered alarm history records from the database? Active alarms will be kept. This operation cannot be undone.": "确认从数据库中删除所有已恢复的报警历史记录？活动报警将保留。该操作不可恢复。",
+    "Recovered alarm history records cleared from the database.": "已从数据库删除已恢复的报警历史记录。",
     "Operation Signals": "操作信号",
     "Measuring Feedback": "测量反馈",
     "Encoder": "编码器",
@@ -781,6 +776,16 @@
     "Enter text here": "<在此处输入文本>",
     "History Data": "历史数据",
     "Alarm Archive": "报警归档",
+    "Legacy Alarm Archive": "报警归档旧文件",
+    "Rows per page": "每页条数",
+    "Previous": "上一页",
+    "Next": "下一页",
+    "Page": "页码",
+    "Go": "跳转",
+    "Refresh logs": "刷新日志",
+    "Go to the entered page": "跳转到输入的页码",
+    "Previous page": "转到上一页",
+    "Next page": "转到下一页",
     "Local Database": "本地数据库",
     "Database Backups": "数据库备份",
     "Legacy User File": "用户旧文件",
@@ -885,6 +890,10 @@
     {
       "from": "Refresh failed: {0}",
       "to": "刷新失败：{0}"
+    },
+    {
+      "from": "Query failed: {0}",
+      "to": "查询失败：{0}"
     },
     {
       "from": "Download failed: {0}",
@@ -1281,6 +1290,10 @@
     {
       "from": "Stage duration report generated: {0} records.",
       "to": "工序阶段报表已生成：{0} 条记录。"
+    },
+    {
+      "from": "Page {0} of {1} ({2} records)",
+      "to": "第 {0} / {1} 页（共 {2} 条记录）"
     },
     {
       "from": "Failed to load sample recipe: {0}",

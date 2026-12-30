@@ -8,11 +8,12 @@ using Prism.Mvvm;
 namespace HangRuiBendApp.Modules.Bending.ViewModels;
 
 /// <summary>
-/// 日志管理 ViewModel：查看、筛选与清空操作日志。
-/// 管理员和工程师可查看；清空日志写入操作审计。
+/// 日志管理 ViewModel：直接从 SQLite 分页查询并筛选操作日志。
+/// 管理员和工程师可查看。
 /// </summary>
-public sealed class LogManagementViewModel : BindableBase, IDestructible
+public sealed class LogManagementViewModel : PagedViewModelBase, IDestructible
 {
+    private readonly ILocalDatabase _database;
     private readonly IOperationLogService _operationLogService;
     private readonly IAuthService _authService;
 
@@ -23,12 +24,18 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
     /// <summary>
     /// 创建日志管理 ViewModel。
     /// </summary>
+    /// <param name="database">本地数据库服务，用于分页查询操作日志。</param>
     /// <param name="operationLogService">操作日志服务。</param>
     /// <param name="authService">认证服务。</param>
+    /// <param name="tipsService">轻量提示服务。</param>
     public LogManagementViewModel(
+        ILocalDatabase database,
         IOperationLogService operationLogService,
-        IAuthService authService)
+        IAuthService authService,
+        ITipsService tipsService)
+        : base(tipsService)
     {
+        _database = database;
         _operationLogService = operationLogService;
         _authService = authService;
 
@@ -36,15 +43,14 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
         Logs = new ObservableCollection<OperationLogEntry>();
 
         RefreshCommand = new DelegateCommand(RefreshLogs);
-        ClearLogsCommand = new DelegateCommand(ClearLogs, CanClearLogs);
 
         _operationLogService.Changed += OnOperationLogsChanged;
         _authService.AuthChanged += OnAuthChanged;
 
-        RefreshLogs();
+        ApplyFilter();
     }
 
-    /// <summary>当前显示的日志条目。</summary>
+    /// <summary>当前页显示的日志条目。</summary>
     public ObservableCollection<OperationLogEntry> Logs { get; }
 
     /// <summary>可选日志级别。</summary>
@@ -58,6 +64,7 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
         {
             if (SetProperty(ref _keyword, value))
             {
+                ResetToFirstPage();
                 ApplyFilter();
             }
         }
@@ -71,6 +78,7 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
         {
             if (SetProperty(ref _selectedLevel, value))
             {
+                ResetToFirstPage();
                 ApplyFilter();
             }
         }
@@ -86,14 +94,8 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
     /// <summary>当前账号是否有日志查看权限。</summary>
     public bool CanViewLogs => PermissionPolicy.CanViewLogs(_authService.CurrentUser?.Role);
 
-    /// <summary>当前账号是否有清空日志权限（仅管理员）。</summary>
-    public bool CanClearLogs() => PermissionPolicy.CanManageSettings(_authService.CurrentUser?.Role);
-
     /// <summary>刷新日志命令。</summary>
     public DelegateCommand RefreshCommand { get; }
-
-    /// <summary>清空界面日志缓存命令。</summary>
-    public DelegateCommand ClearLogsCommand { get; }
 
     /// <summary>页面销毁时解除事件订阅。</summary>
     public void Destroy()
@@ -102,40 +104,39 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
         _authService.AuthChanged -= OnAuthChanged;
     }
 
+    /// <summary>查询成功后的提示内容。</summary>
+    protected override string? QueryTipMessage => StatusMessage;
+
+    /// <inheritdoc />
+    protected override void SetQueryErrorStatus(string message) => StatusMessage = message;
+
     private void RefreshLogs()
     {
-        ApplyFilter();
+        try
+        {
+            ApplyFilter();
+            ShowQueryTip();
+        }
+        catch (Exception ex)
+        {
+            SetQueryErrorStatus(ShowQueryError(ex));
+        }
     }
 
     private void ApplyFilter()
     {
-        Logs.Clear();
-
         var keyword = Keyword.Trim();
-        var level = SelectedLevel;
-        var count = 0;
+        var levels = BuildLevelCandidates(SelectedLevel);
+        var total = _database.CountLogs(keyword, levels);
 
-        var normalizedLevel = NormalizeLevel(level);
-        foreach (var entry in _operationLogService.Entries)
-        {
-            if (normalizedLevel is not null
-                && !string.Equals(entry.Level, normalizedLevel, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(entry.Level, level, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+        SetPagedQuery(
+            total,
+            (pageIndex, pageSize) => _database.QueryLogs(keyword, levels, pageIndex, pageSize)
+                .Select(ToEntry)
+                .ToList(),
+            Logs);
 
-            if (!string.IsNullOrWhiteSpace(keyword)
-                && !Contains(entry, keyword))
-            {
-                continue;
-            }
-
-            Logs.Add(entry);
-            count++;
-        }
-
-        StatusMessage = $"{count} log entries.";
+        StatusMessage = $"{FilteredCount} log entries.";
     }
 
     /// <summary>把中文级别筛选项映射为落库英文级别；“全部”返回 null。</summary>
@@ -148,26 +149,28 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
         _ => null
     };
 
-    private static bool Contains(OperationLogEntry entry, string keyword)
+    /// <summary>构建级别候选集合，同时兼容英文新日志与历史中文日志。</summary>
+    private static IReadOnlyList<string>? BuildLevelCandidates(string selectedLevel)
     {
-        return entry.Message.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-               || entry.User.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-               || entry.Category.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-               || entry.Level.Contains(keyword, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private void ClearLogs()
-    {
-        if (!CanClearLogs())
+        var normalized = NormalizeLevel(selectedLevel);
+        if (normalized is null)
         {
-            StatusMessage = "Operation denied: current account has no permission to clear logs.";
-            return;
+            return null;
         }
 
-        _operationLogService.Clear();
-        _operationLogService.Log("Log Management", "Cleared the in-memory operation log list.");
-        StatusMessage = "UI log cache cleared; log files are unchanged.";
+        return string.Equals(normalized, selectedLevel, StringComparison.OrdinalIgnoreCase)
+            ? new[] { normalized }
+            : new[] { normalized, selectedLevel };
     }
+
+    private static OperationLogEntry ToEntry(OperationLogEntity entity) => new()
+    {
+        Timestamp = entity.Timestamp,
+        Level = entity.Level,
+        User = entity.User,
+        Category = entity.Category,
+        Message = entity.Message
+    };
 
     private void OnOperationLogsChanged(object? sender, EventArgs e)
     {
@@ -176,10 +179,6 @@ public sealed class LogManagementViewModel : BindableBase, IDestructible
 
     private void OnAuthChanged(object? sender, EventArgs e)
     {
-        Application.Current.Dispatcher.Invoke(() =>
-        {
-            RaisePropertyChanged(nameof(CanViewLogs));
-            ClearLogsCommand.RaiseCanExecuteChanged();
-        });
+        Application.Current.Dispatcher.Invoke(() => RaisePropertyChanged(nameof(CanViewLogs)));
     }
 }

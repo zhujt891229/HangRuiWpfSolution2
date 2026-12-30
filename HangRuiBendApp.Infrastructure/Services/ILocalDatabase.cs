@@ -32,6 +32,29 @@ public interface ILocalDatabase
     /// <param name="entry">日志实体。</param>
     void AppendLog(OperationLogEntity entry);
 
+    /// <summary>统计满足条件的操作日志条数。</summary>
+    /// <param name="keyword">关键字，匹配正文、用户、分类、级别；为空不过滤。</param>
+    /// <param name="levels">级别候选集合；为空或 null 表示不过滤。</param>
+    int CountLogs(string? keyword, IReadOnlyList<string>? levels);
+
+    /// <summary>按条件分页查询操作日志，最新在前。</summary>
+    /// <param name="keyword">关键字，匹配正文、用户、分类、级别；为空不过滤。</param>
+    /// <param name="levels">级别候选集合；为空或 null 表示不过滤。</param>
+    /// <param name="pageIndex">页码，从 1 开始。</param>
+    /// <param name="pageSize">每页条数。</param>
+    IReadOnlyList<OperationLogEntity> QueryLogs(
+        string? keyword, IReadOnlyList<string>? levels, int pageIndex, int pageSize);
+
+    /// <summary>读取全部报警历史，按发生时间升序。</summary>
+    IReadOnlyList<AlarmEntity> GetAlarms();
+
+    /// <summary>新增或更新一条报警记录（按 Id 幂等）。</summary>
+    /// <param name="alarm">报警实体。</param>
+    void UpsertAlarm(AlarmEntity alarm);
+
+    /// <summary>删除已恢复（非活动）的报警历史记录。</summary>
+    void DeleteInactiveAlarms();
+
     /// <summary>读取数据库结构版本。</summary>
     /// <returns>当前版本；无记录返回 0。</returns>
     int GetSchemaVersion();

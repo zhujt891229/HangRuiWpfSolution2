@@ -283,7 +283,8 @@ public partial class App : PrismApplication
         containerRegistry.RegisterSingleton<IAlarmService>(provider => new AlarmService(
             provider.Resolve<IMachineStateService>(),
             Path.Combine(AppContext.BaseDirectory, "logs", "alarms"),
-            () => provider.Resolve<IAuthService>().CurrentUser?.DisplayName ?? "System"));
+            () => provider.Resolve<IAuthService>().CurrentUser?.DisplayName ?? "System",
+            localDatabase));
         containerRegistry.RegisterInstance<IRecipeService>(
             new SqlSugarRecipeService(localDatabase, Path.Combine(AppContext.BaseDirectory, "recipes.json")));
         containerRegistry.RegisterSingleton<IBendCompensationService, BendCompensationService>();

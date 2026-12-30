@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Reflection;
 using HangRuiBendApp.Communication.Models;
@@ -9,6 +10,7 @@ using HangRuiBendApp.Infrastructure.Models;
 using HangRuiBendApp.Core.Services;
 using HangRuiBendApp.Infrastructure.Services;
 using HangRuiBendApp.Localization;
+using HangRuiBendApp.Modules.Bending.ViewModels;
 
 var failures = 0;
 
@@ -595,6 +597,253 @@ Run("RecipeBendMode_StoredInEnglish", () =>
     }
 });
 
+Run("AlarmService_PersistsToDatabase", () =>
+{
+    var root = Path.Combine(Path.GetTempPath(), "hangrui-alarmdb-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(root);
+    var dbPath = Path.Combine(root, "hangrui.db");
+    var legacyDir = Path.Combine(root, "alarms");
+    try
+    {
+        using var database = new LocalDatabase(dbPath);
+        var state = new FakeMachineStateService();
+        var service = new AlarmService(state, legacyDir, () => "admin", database);
+
+        state.Emit(new MachineStateSnapshot
+        {
+            State = MachineOperatingState.Fault,
+            FaultCode = "E-STOP",
+            FaultReason = "Emergency stop pressed",
+            EmergencyStop = true
+        });
+
+        AssertTrue(database.GetAlarms().Count == 1, "故障报警应写入数据库 Alarms 表");
+        var stored = database.GetAlarms()[0];
+        AssertTrue(stored.Code == "E-STOP" && stored.Level == "Fault", "数据库应保存报警代码与级别");
+        AssertTrue(stored.IsActive, "新报警应为活动状态");
+
+        service.AcknowledgeAllActive();
+        var acknowledged = database.GetAlarms()[0];
+        AssertTrue(acknowledged.AcknowledgedAt.HasValue && acknowledged.AcknowledgedBy == "admin",
+            "确认信息应回写数据库");
+
+        state.Emit(new MachineStateSnapshot { State = MachineOperatingState.Running });
+        var cleared = database.GetAlarms()[0];
+        AssertTrue(!cleared.IsActive && cleared.ClearedAt.HasValue, "恢复状态应回写数据库");
+
+        service.ClearHistory();
+        AssertTrue(database.GetAlarms().Count == 0, "清理历史应删除数据库中的已恢复报警");
+    }
+    finally
+    {
+        DeleteDirectoryWithRetry(root);
+    }
+});
+
+Run("AlarmService_MigratesLegacyJsonl", () =>
+{
+    var root = Path.Combine(Path.GetTempPath(), "hangrui-alarm-migrate-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(root);
+    var dbPath = Path.Combine(root, "hangrui.db");
+    var legacyDir = Path.Combine(root, "alarms");
+    Directory.CreateDirectory(legacyDir);
+    try
+    {
+        var legacy = new AlarmRecord
+        {
+            Code = "FAULT-6",
+            Level = AlarmLevel.Fault,
+            Message = "Servo fault",
+            Area = "Device",
+            IsActive = false,
+            OccurredAt = DateTime.Now.AddDays(-2),
+            ClearedAt = DateTime.Now.AddDays(-2).AddMinutes(1),
+            AcknowledgedAt = DateTime.Now.AddDays(-2).AddMinutes(2),
+            AcknowledgedBy = "admin"
+        };
+        var jsonl = Path.Combine(legacyDir, $"alarms-{legacy.OccurredAt:yyyyMMdd}.jsonl");
+        File.WriteAllText(jsonl, System.Text.Json.JsonSerializer.Serialize(legacy) + Environment.NewLine);
+
+        using var database = new LocalDatabase(dbPath);
+        var state = new FakeMachineStateService();
+        var service = new AlarmService(state, legacyDir, () => "admin", database);
+
+        var loaded = database.GetAlarms();
+        AssertTrue(loaded.Count == 1, "旧 JSONL 归档应迁移入库");
+        AssertTrue(loaded[0].Id == legacy.Id.ToString() && loaded[0].Code == "FAULT-6", "迁移应保留原记录 Id 与代码");
+        AssertTrue(service.History.Count == 1 && !service.History[0].IsActive, "服务应加载迁移后的历史记录");
+
+        var reopened = new AlarmService(state, legacyDir, () => "admin", database);
+        AssertTrue(database.GetAlarms().Count == 1, "重复启动不应产生重复报警记录");
+
+        reopened.ClearHistory();
+        var afterClear = new AlarmService(state, legacyDir, () => "admin", database);
+        AssertTrue(afterClear.History.Count == 0, "清理历史后重启不应从旧 JSONL 重新迁移");
+    }
+    finally
+    {
+        DeleteDirectoryWithRetry(root);
+    }
+});
+
+Run("PagedViewModelBase_Pagination", () =>
+{
+    var vm = new TestPagedViewModel();
+    AssertTrue(vm.PageSizeOptions.SequenceEqual(new[] { 10, 15, 20, 30 }), "每页条数选项应为 10/15/20/30");
+
+    vm.SetSource(Enumerable.Range(1, 25).ToList());
+    AssertTrue(vm.TotalPages == 3 && vm.FilteredCount == 25, "25 条按每页 10 条应分 3 页");
+    AssertTrue(vm.Items.Count == 10 && vm.Items[0] == 1, "第一页应显示 1~10");
+    AssertTrue(!vm.HasPreviousPage && vm.HasNextPage, "第一页无上一页、有下一页");
+
+    vm.NextPageCommand.Execute();
+    AssertTrue(vm.CurrentPage == 2 && vm.Items.Count == 10 && vm.Items[0] == 11, "下一页应显示 11~20");
+    vm.NextPageCommand.Execute();
+    AssertTrue(vm.CurrentPage == 3 && vm.Items.Count == 5 && vm.Items[0] == 21, "末页应显示 21~25");
+    AssertTrue(!vm.HasNextPage, "末页无下一页");
+    vm.PreviousPageCommand.Execute();
+    AssertTrue(vm.CurrentPage == 2, "上一页应回到第 2 页");
+
+    vm.SelectedPageSize = 20;
+    AssertTrue(vm.CurrentPage == 1 && vm.TotalPages == 2 && vm.Items.Count == 20, "切换每页条数应回到第一页并重算页数");
+
+    vm.PageInput = "2";
+    vm.GoToPageCommand.Execute();
+    AssertTrue(vm.CurrentPage == 2 && vm.Items[0] == 21, "输入合法页码应跳转到对应页");
+
+    vm.PageInput = "0";
+    vm.GoToPageCommand.Execute();
+    AssertTrue(vm.CurrentPage == 1 && vm.PageInput == "1", "页码小于等于 1 应跳转到第一页");
+
+    vm.PageInput = "-5";
+    vm.GoToPageCommand.Execute();
+    AssertTrue(vm.CurrentPage == 1, "负数页码应跳转到第一页");
+
+    vm.PageInput = "99";
+    vm.GoToPageCommand.Execute();
+    AssertTrue(vm.CurrentPage == 2 && vm.PageInput == "2", "页码大于等于总页数应跳转到最后一页");
+
+    vm.PageInput = "abc";
+    vm.GoToPageCommand.Execute();
+    AssertTrue(vm.CurrentPage == 2 && vm.PageInput == "2", "非法输入应恢复当前页码");
+
+    vm.SetSource(new List<int>());
+    AssertTrue(vm.TotalPages == 1 && vm.FilteredCount == 0 && vm.Items.Count == 0, "空数据应显示 1 页 0 条");
+});
+
+Run("LocalDatabase_QueryLogs_PagedAndFiltered", () =>
+{
+    var root = Path.Combine(Path.GetTempPath(), "hangrui-logdb-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(root);
+    var dbPath = Path.Combine(root, "hangrui.db");
+    try
+    {
+        using var database = new LocalDatabase(dbPath);
+        for (var index = 0; index < 520; index++)
+        {
+            database.AppendLog(new OperationLogEntity
+            {
+                Category = index % 2 == 0 ? "Recipe" : "Alarm",
+                Level = index % 3 == 0 ? "Warning" : "Info",
+                User = "admin",
+                Message = $"Entry {index}"
+            });
+        }
+
+        AssertTrue(database.CountLogs(null, null) == 520, "数据库应保留全部 520 条日志，不受 500 内存缓存限制");
+
+        var page1 = database.QueryLogs(null, null, 1, 10);
+        AssertTrue(page1.Count == 10 && page1[0].Message == "Entry 519", "第一页应为最新 10 条且倒序");
+
+        var lastPage = database.QueryLogs(null, null, 52, 10);
+        AssertTrue(lastPage.Count == 10 && lastPage[9].Message == "Entry 0", "末页应包含最早记录");
+
+        var warnings = database.CountLogs(null, new[] { "Warning" });
+        AssertTrue(warnings == 174, "按级别筛选应统计出 174 条 Warning");
+
+        var recipeKeyword = database.QueryLogs("Entry 51", null, 1, 20);
+        AssertTrue(recipeKeyword.Any(item => item.Message == "Entry 51")
+                   && recipeKeyword.Any(item => item.Message == "Entry 510"), "关键字应匹配正文");
+    }
+    finally
+    {
+        DeleteDirectoryWithRetry(root);
+    }
+});
+
+Run("PagedViewModelBase_QueryTipsSuccessAndFailure", () =>
+{
+    var tips = new RecordingTipsService();
+    var vm = new TestPagedViewModel(tips);
+    vm.StatusMessage = "10 items found.";
+
+    var shouldFail = false;
+    vm.SetPaged(10, (page, size) =>
+    {
+        if (shouldFail)
+        {
+            throw new InvalidOperationException("db locked");
+        }
+
+        return Enumerable.Range(1, 10).Skip((page - 1) * size).Take(size).ToList();
+    });
+    AssertTrue(tips.Messages.Count == 0, "构造分页数据不应弹提示");
+
+    vm.RunQueryTip();
+    AssertTrue(tips.Messages.Count == 1 && tips.Messages[0].Level == "Success"
+               && tips.Messages[0].Message == "10 items found.", "查询成功应弹出成功提示");
+
+    vm.RunPagedQuery();
+    AssertTrue(tips.Messages.Count == 2 && tips.Messages[1].Level == "Success"
+               && tips.Messages[1].Message == "Page 1 of 1 (10 records)", "翻页/跳转应弹出分页提示而非上次的 StatusMessage");
+
+    shouldFail = true;
+    vm.RunPagedQuery();
+    AssertTrue(tips.Messages.Count == 3 && tips.Messages[2].Level == "Error"
+               && tips.Messages[2].Message == "Query failed: db locked", "查询失败应弹出失败提示");
+    AssertTrue(vm.StatusMessage == "Query failed: db locked", "查询失败应更新状态文案");
+});
+
+Run("AlarmService_ChangedOnlyWhenAlarmDataChanges", () =>
+{
+    var root = Path.Combine(Path.GetTempPath(), "hangrui-alarmchanged-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(root);
+    var legacyDir = Path.Combine(root, "alarms");
+    try
+    {
+        var state = new FakeMachineStateService();
+        var service = new AlarmService(state, legacyDir);
+        var changedCount = 0;
+        service.Changed += (_, _) => changedCount++;
+
+        state.Emit(new MachineStateSnapshot { State = MachineOperatingState.Idle });
+        state.Emit(new MachineStateSnapshot { State = MachineOperatingState.Ready });
+        state.Emit(new MachineStateSnapshot { State = MachineOperatingState.Running });
+        AssertTrue(changedCount == 0, "无报警数据变化的状态轮询不应触发 Changed");
+
+        state.Emit(new MachineStateSnapshot
+        {
+            State = MachineOperatingState.Fault,
+            FaultCode = "E-STOP",
+            EmergencyStop = true
+        });
+        AssertTrue(changedCount == 1, "新增故障报警应触发一次 Changed");
+
+        state.Emit(new MachineStateSnapshot { State = MachineOperatingState.Fault, FaultCode = "E-STOP" });
+        AssertTrue(changedCount == 1, "持续故障但报警未变化时不应重复触发 Changed");
+
+        state.Emit(new MachineStateSnapshot { State = MachineOperatingState.Running });
+        AssertTrue(changedCount == 2, "恢复活动报警应触发一次 Changed");
+
+        service.AcknowledgeAllActive();
+        AssertTrue(changedCount == 2, "无未确认报警时确认全部不应触发 Changed");
+    }
+    finally
+    {
+        DeleteDirectoryWithRetry(root);
+    }
+});
+
 Console.WriteLine(failures == 0 ? "ALL_TESTS_PASSED" : $"TESTS_FAILED={failures}");
 return failures == 0 ? 0 : 1;
 
@@ -646,4 +895,55 @@ void DeleteDirectoryWithRetry(string path)
             Thread.Sleep(100);
         }
     }
+}
+
+sealed class TestPagedViewModel : PagedViewModelBase
+{
+    public TestPagedViewModel(ITipsService? tipsService = null) : base(tipsService) { }
+
+    public ObservableCollection<int> Items { get; } = new();
+
+    public string StatusMessage { get; set; } = string.Empty;
+
+    protected override string? QueryTipMessage => StatusMessage;
+
+    protected override void SetQueryErrorStatus(string message) => StatusMessage = message;
+
+    public void SetSource(IReadOnlyList<int> source) => SetPageSource(source, Items);
+
+    public void SetPaged(int total, Func<int, int, IReadOnlyList<int>> loader)
+        => SetPagedQuery(total, loader, Items);
+
+    public void RunPagedQuery() => ExecutePagedQuery();
+
+    public void RunQueryTip() => ShowQueryTip();
+}
+
+sealed class RecordingTipsService : ITipsService
+{
+    public List<(string Level, string Message)> Messages { get; } = new();
+
+    public void ShowSuccess(string message) => Messages.Add(("Success", message));
+    public void ShowInfo(string message) => Messages.Add(("Info", message));
+    public void ShowWarning(string message) => Messages.Add(("Warning", message));
+    public void ShowError(string message) => Messages.Add(("Error", message));
+}
+
+sealed class FakeMachineStateService : IMachineStateService
+{
+    public MachineStateSnapshot Current { get; private set; } = new();
+
+    public event EventHandler<MachineStateSnapshot>? StateChanged;
+
+    public void Emit(MachineStateSnapshot snapshot)
+    {
+        Current = snapshot;
+        StateChanged?.Invoke(this, snapshot);
+    }
+
+    public void SetConnected(string message = "PLC connected; waiting for acquisition data.") { }
+
+    public void SetDisconnected(string message = "Please check the PLC connection or communication settings.") { }
+
+    public void UpdateFromTags(IReadOnlyList<PlcTagReadResult> readings) { }
 }

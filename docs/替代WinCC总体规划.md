@@ -73,14 +73,14 @@
 
 ### 2.3 报警系统升级
 
-当前 `AlarmService` 只在内存维护，需升级为：
+`AlarmService` 已升级为 SQLite 持久化（`Alarms` 表），记录结构如下：
 
 ```
-AlarmRecord（持久化）
+AlarmRecord（持久化到 SQLite Alarms 表）
   ├── Id, Code, Level, Message
   ├── OccurredAt, ClearedAt, AcknowledgedAt
-  ├── AcknowledgedBy, DeviceArea
-  └── 存储：SQLite 或 JSON 文件（按天分片）
+  ├── AcknowledgedBy, Area, Source
+  └── 旧 JSONL 归档在首次启动时迁移入库
 ```
 
 功能：

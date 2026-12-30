@@ -18,6 +18,89 @@
                 <Setter Property="Height" Value="30" />
             </Style>
 
+            <!-- DatePicker 内部日历按钮专用样式：隔离全局 Button 样式，避免撑宽挤压日期文本 -->
+            <Style x:Key="DatePickerCalendarButtonStyle" TargetType="Button">
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Width" Value="22" />
+                <Setter Property="Height" Value="24" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="2"
+                                    SnapsToDevicePixels="True">
+                                <Path Data="M 0 0 L 4 4 L 8 0 Z"
+                                      Fill="#64748B"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#E2E8F0" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#CBD5E1" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style TargetType="DatePicker">
+                <Setter Property="Height" Value="30" />
+                <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Background" Value="White" />
+                <Setter Property="BorderBrush" Value="#CBD5E1" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DatePicker">
+                            <Border x:Name="Border"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="3"
+                                    SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <DatePickerTextBox x:Name="PART_TextBox"
+                                                       Grid.Column="0"
+                                                       Focusable="{TemplateBinding Focusable}"
+                                                       HorizontalContentAlignment="Stretch"
+                                                       VerticalContentAlignment="Center"
+                                                       Padding="6,0,2,0"
+                                                       BorderThickness="0"
+                                                       Background="Transparent"
+                                                       FontSize="{TemplateBinding FontSize}"
+                                                       Foreground="{TemplateBinding Foreground}" />
+                                    <Button x:Name="PART_Button"
+                                            Grid.Column="1"
+                                            Focusable="False"
+                                            Margin="2,0,3,0"
+                                            Style="{StaticResource DatePickerCalendarButtonStyle}" />
+                                    <Popup x:Name="PART_Popup"
+                                           AllowsTransparency="True"
+                                           Placement="Bottom"
+                                           PlacementTarget="{Binding ElementName=Border}"
+                                           StaysOpen="False" />
+                                </Grid>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <Style TargetType="DataGrid">
                 <Setter Property="GridLinesVisibility" Value="All" />
                 <Setter Property="HeadersVisibility" Value="Column" />
@@ -42,6 +125,9 @@
                                                   SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                             </Border>
                             <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="CellBorder" Property="Background" Value="#BFDBFE" />
+                                </Trigger>
                                 <Trigger Property="IsKeyboardFocusWithin" Value="True">
                                     <Setter TargetName="CellBorder" Property="BorderBrush" Value="#2563EB" />
                                     <Setter TargetName="CellBorder" Property="BorderThickness" Value="1" />

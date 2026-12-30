@@ -472,7 +472,7 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     {
         StorageItems.Clear();
         var baseDir = AppContext.BaseDirectory;
-        StorageItems.Add(BuildStorageItem("Alarm Archive", Path.Combine(baseDir, "logs", "alarms")));
+        StorageItems.Add(BuildStorageItem("Legacy Alarm Archive", Path.Combine(baseDir, "logs", "alarms")));
         StorageItems.Add(BuildStorageItem("Report Output", Path.Combine(baseDir, "reports")));
         StorageItems.Add(BuildStorageItem("Local Database", Path.Combine(baseDir, "data"), "hangrui.db"));
         StorageItems.Add(BuildStorageItem("Database Backups", Path.Combine(baseDir, "data", "backups")));

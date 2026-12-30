@@ -14,7 +14,7 @@ namespace HangRuiBendApp.Modules.Bending.ViewModels;
 /// <summary>
 /// 配方管理 ViewModel：按条件查询配方，并通过弹窗新增、编辑、删除配方。
 /// </summary>
-public sealed class RecipeManagementViewModel : BindableBase, IDestructible
+public sealed class RecipeManagementViewModel : PagedViewModelBase, IDestructible
 {
     private readonly IRecipeService _recipeService;
     private readonly IAuthService _authService;
@@ -42,6 +42,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         IOperationLogService operationLogService,
         IBendCompensationService compensationService,
         ITipsService tipsService)
+        : base(tipsService)
     {
         _recipeService = recipeService;
         _authService = authService;
@@ -50,7 +51,19 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         _tipsService = tipsService;
 
         Recipes = new ObservableCollection<BendRecipe>();
-        QueryCommand = new DelegateCommand(ApplyQuery);
+        QueryCommand = new DelegateCommand(() =>
+        {
+            try
+            {
+                ResetToFirstPage();
+                ApplyQuery();
+                ShowQueryTip();
+            }
+            catch (Exception ex)
+            {
+                SetQueryErrorStatus(ShowQueryError(ex));
+            }
+        });
         AddCommand = new DelegateCommand(AddRecipe, () => HasManagePermission);
         EditCommand = new DelegateCommand(EditRecipe, CanEditOrDelete);
         DeleteCommand = new DelegateCommand(DeleteRecipe, CanEditOrDelete);
@@ -126,6 +139,12 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         _authService.AuthChanged -= OnAuthChanged;
     }
 
+    /// <summary>查询成功后的提示内容。</summary>
+    protected override string? QueryTipMessage => StatusMessage;
+
+    /// <inheritdoc />
+    protected override void SetQueryErrorStatus(string message) => StatusMessage = message;
+
     /// <summary>按查询条件过滤配方。</summary>
     private void ApplyQuery()
     {
@@ -149,15 +168,12 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
             return matchesKeyword && matchesMode;
         });
 
-        foreach (var recipe in matched)
-        {
-            Recipes.Add(recipe);
-        }
+        SetPageSource(matched.ToList(), Recipes);
 
         SelectedRecipe = null;
         StatusMessage = string.IsNullOrWhiteSpace(keyword) && !filterByMode
-            ? $"{Recipes.Count} recipes in total."
-            : $"{Recipes.Count} matching recipes found.";
+            ? $"{FilteredCount} recipes in total."
+            : $"{FilteredCount} matching recipes found.";
     }
 
     /// <summary>新增配方。</summary>
@@ -181,6 +197,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         catch (InvalidOperationException ex)
         {
             StatusMessage = ex.Message;
+            _tipsService.ShowError(StatusMessage);
             return;
         }
 
@@ -220,6 +237,7 @@ public sealed class RecipeManagementViewModel : BindableBase, IDestructible
         catch (InvalidOperationException ex)
         {
             StatusMessage = ex.Message;
+            _tipsService.ShowError(StatusMessage);
             return;
         }
 
