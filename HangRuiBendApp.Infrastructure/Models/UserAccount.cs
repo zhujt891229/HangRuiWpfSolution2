@@ -70,7 +70,7 @@ public sealed class UserAccount
         UserRole.Administrator => Permission.All,
         UserRole.Engineer => Permission.ManualControl | Permission.EditRecipe
                              | Permission.DownloadRecipe | Permission.AlarmAcknowledge
-                             | Permission.ViewMachine | Permission.ViewMonitor | Permission.ViewHistory
+                             | Permission.ViewMachine | Permission.ViewMonitor
                              | Permission.WriteParameter | Permission.WriteCriticalParameter
                              | Permission.WriteMotion,
         _ => Permission.ManualControl | Permission.AlarmAcknowledge

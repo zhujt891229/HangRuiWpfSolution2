@@ -35,17 +35,16 @@
                 <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock Text="{DynamicResource RetentionDaysLabel}" VerticalAlignment="Center" Margin="12,0,6,0" />
                     <TextBox Width="60" VerticalAlignment="Center" Text="{Binding ReportRetentionDays, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Content="{DynamicResource ExportAlarmReportButton}" Width="120" Margin="8,0,0,0" Command="{Binding ExportAlarmCommand}" />
-                    <Button Content="{DynamicResource ExportHistoryReportButton}" Width="120" Margin="8,0,0,0" Command="{Binding ExportHistoryCommand}" />
-                    <Button Content="{DynamicResource ExportStageReportButton}" Width="120" Margin="8,0,0,0" Command="{Binding ExportStageCommand}" />
-                    <Button Content="{DynamicResource OpenFolderButton}" Width="90" Margin="8,0,0,0" Command="{Binding OpenReportDirectoryCommand}" />
-                    <Button Content="{DynamicResource CleanReportsButton}" Width="90" Margin="8,0,0,0" Command="{Binding CleanReportsCommand}" />
+                    <Button Content="{DynamicResource ExportAlarmReportButton}" Margin="8,0,0,0" Command="{Binding ExportAlarmCommand}" />
+                    <Button Content="{DynamicResource ExportStageReportButton}" Margin="8,0,0,0" Command="{Binding ExportStageCommand}" />
+                    <Button Content="{DynamicResource OpenFolderButton}" Margin="8,0,0,0" Command="{Binding OpenReportDirectoryCommand}" />
+                    <Button Content="{DynamicResource CleanReportsButton}" Margin="8,0,0,0" Command="{Binding CleanReportsCommand}" />
                 </WrapPanel>
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
-            <DataGrid ItemsSource="{Binding Results}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="30">
+            <DataGrid ItemsSource="{Binding Results}" AutoGenerateColumns="False" IsReadOnly="True">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="{DynamicResource GeneratedAtHeader}" Binding="{Binding GeneratedAt, StringFormat={}{0:HH:mm:ss}}" Width="100" />
                     <DataGridTextColumn Header="{DynamicResource SummaryHeader}" Binding="{Binding Summary}" Width="240" />

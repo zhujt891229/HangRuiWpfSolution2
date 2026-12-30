@@ -24,7 +24,6 @@ public sealed class SimulationService : ISimulationService
 
     private readonly IMachineStateService _machineStateService;
     private readonly IProductionFlowService _productionFlowService;
-    private readonly IHistoryService _historyService;
     private readonly IPlcService _plcService;
 
     /// <summary>模拟定时器。</summary>
@@ -43,17 +42,14 @@ public sealed class SimulationService : ISimulationService
     /// 创建离线模拟服务。
     /// </summary>
     /// <param name="machineStateService">设备状态服务。</param>
-    /// <param name="historyService">历史数据服务。</param>
     /// <param name="plcService">PLC 通信服务，用于连接时自动停止模拟。</param>
     /// <param name="productionFlowService">工序状态服务。</param>
     public SimulationService(
         IMachineStateService machineStateService,
-        IHistoryService historyService,
         IPlcService plcService,
         IProductionFlowService productionFlowService)
     {
         _machineStateService = machineStateService;
-        _historyService = historyService;
         _plcService = plcService;
         _productionFlowService = productionFlowService;
     }
@@ -168,16 +164,6 @@ public sealed class SimulationService : ISimulationService
 
         _machineStateService.UpdateFromTags(readings);
         _productionFlowService.UpdateFromTags(readings);
-
-        var points = new List<HistoryDataPoint>
-        {
-            Point(timestamp, "Ram Stroke Y1", y1, "mm"),
-            Point(timestamp, "X-axis Backgauge Position", x, "mm"),
-            Point(timestamp, "System Pressure", pressure, "MPa"),
-            Point(timestamp, "Current Bend Angle", currentAngle, "°"),
-            Point(timestamp, "Target Bend Angle", targetAngle, "°")
-        };
-        _historyService.Append(points);
     }
 
     /// <summary>构建数值型模拟点位读数。</summary>
@@ -190,19 +176,6 @@ public sealed class SimulationService : ISimulationService
     private static PlcTagReadResult Bool(string name, bool value, DateTime timestamp)
     {
         return new PlcTagReadResult(name, value, value ? 1d : 0d, string.Empty, timestamp, "Simulation", true);
-    }
-
-    /// <summary>构建历史采样点。</summary>
-    private static HistoryDataPoint Point(DateTime timestamp, string name, double value, string unit)
-    {
-        return new HistoryDataPoint
-        {
-            Timestamp = timestamp,
-            TagName = name,
-            Group = "Simulation",
-            Value = value,
-            Unit = unit
-        };
     }
 
     /// <summary>已释放时抛出异常。</summary>

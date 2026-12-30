@@ -11,7 +11,7 @@ using Prism.Mvvm;
 namespace HangRuiBendApp.Modules.Bending.ViewModels;
 
 /// <summary>
-/// 报表中心 ViewModel：导出报警、历史与工序阶段报表，并支持目录打开与过期清理。
+/// 报表中心 ViewModel：导出报警与工序阶段报表，并支持目录打开与过期清理。
 /// </summary>
 public sealed class ReportCenterViewModel : BindableBase
 {
@@ -78,7 +78,6 @@ public sealed class ReportCenterViewModel : BindableBase
         };
 
         ExportAlarmCommand = new DelegateCommand(ExportAlarm, CanExport);
-        ExportHistoryCommand = new DelegateCommand(ExportHistory, CanExport);
         ExportStageCommand = new DelegateCommand(ExportStage, CanExport);
         OpenReportDirectoryCommand = new DelegateCommand(OpenReportDirectory, CanExport);
         CleanReportsCommand = new DelegateCommand(CleanReports, CanCleanReports);
@@ -131,9 +130,6 @@ public sealed class ReportCenterViewModel : BindableBase
     /// <summary>导出报警报表命令。</summary>
     public DelegateCommand ExportAlarmCommand { get; }
 
-    /// <summary>导出历史数据报表命令。</summary>
-    public DelegateCommand ExportHistoryCommand { get; }
-
     /// <summary>导出工序阶段报表命令。</summary>
     public DelegateCommand ExportStageCommand { get; }
 
@@ -161,18 +157,6 @@ public sealed class ReportCenterViewModel : BindableBase
 
         var result = _reportService.ExportAlarmReport(From, To, SelectedLevel);
         AddResult(result, "AlarmReport");
-    }
-
-    /// <summary>导出历史数据报表。</summary>
-    private void ExportHistory()
-    {
-        if (!ValidateRange() || !EnsurePermission())
-        {
-            return;
-        }
-
-        var result = _reportService.ExportHistoryReport(From, To);
-        AddResult(result, "History DataReport");
     }
 
     /// <summary>导出工序阶段报表。</summary>
@@ -278,7 +262,6 @@ public sealed class ReportCenterViewModel : BindableBase
     private void RaiseCommands()
     {
         ExportAlarmCommand.RaiseCanExecuteChanged();
-        ExportHistoryCommand.RaiseCanExecuteChanged();
         ExportStageCommand.RaiseCanExecuteChanged();
         OpenReportDirectoryCommand.RaiseCanExecuteChanged();
         CleanReportsCommand.RaiseCanExecuteChanged();

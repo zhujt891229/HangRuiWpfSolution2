@@ -44,9 +44,6 @@ public static class ViewNames
     /// <summary>报警中心页（全功能上位机示例画面）。</summary>
     public const string AlarmCenter = "AlarmCenterView";
 
-    /// <summary>历史趋势页。</summary>
-    public const string TrendViewer = "TrendViewerView";
-
     /// <summary>分系统监控页（上料/弯曲/测量/平台）。</summary>
     public const string SubsystemMonitor = "SubsystemMonitorView";
 

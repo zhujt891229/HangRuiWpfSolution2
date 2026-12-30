@@ -71,7 +71,6 @@
                     Foreground="#475569"
                     Text="Role" />
                 <ComboBox
-                    Height="30"
                     Margin="0,0,0,10"
                     ItemsSource="{Binding Roles}"
                     SelectedItem="{Binding Role}" />
@@ -94,14 +93,10 @@
             HorizontalAlignment="Right"
             Orientation="Horizontal">
             <Button
-                Width="80"
-                Height="32"
                 Click="Ok_Click"
                 Content="OK"
                 IsDefault="True" />
             <Button
-                Width="80"
-                Height="32"
                 Margin="8,0,0,0"
                 Click="Cancel_Click"
                 Content="Cancel"

@@ -101,8 +101,14 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     /// <summary>报警记录列表。</summary>
     public ObservableCollection<AlarmRecord> History { get; }
 
-    /// <summary>报警级别筛选项。</summary>
-    public IReadOnlyList<AlarmLevel?> Levels { get; } = new AlarmLevel?[] { null, AlarmLevel.Info, AlarmLevel.Warning, AlarmLevel.Fault };
+    /// <summary>报警级别筛选项；默认选中 All（不过滤级别）。</summary>
+    public IReadOnlyList<LevelOption> Levels { get; } = new[]
+    {
+        new LevelOption("All", null),
+        new LevelOption("Info", AlarmLevel.Info),
+        new LevelOption("Warning", AlarmLevel.Warning),
+        new LevelOption("Fault", AlarmLevel.Fault)
+    };
 
     /// <summary>当前级别筛选。</summary>
     public AlarmLevel? SelectedLevel
@@ -515,5 +521,14 @@ public sealed class AlarmCenterViewModel : BindableBase, IDestructible
     {
         /// <summary>返回按当前语言显示的代码或区域名称，便于辅助功能与调试显示。</summary>
         public override string ToString() => LocalizationManager.Translate(Label);
+    }
+
+    /// <summary>报警级别筛选项。</summary>
+    /// <param name="Name">显示名称。</param>
+    /// <param name="Value">对应级别值；为空表示全部。</param>
+    public sealed record LevelOption(string Name, AlarmLevel? Value)
+    {
+        /// <summary>返回按当前语言显示的级别名称。</summary>
+        public override string ToString() => LocalizationManager.Translate(Name);
     }
 }

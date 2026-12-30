@@ -41,7 +41,6 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Interface Language" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
                             <ComboBox Width="160"
-                                      Height="30"
                                       VerticalContentAlignment="Center"
                                       ItemsSource="{Binding Languages}"
                                       DisplayMemberPath="DisplayName"
@@ -59,7 +58,6 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Minimum Font Size" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#475569" />
                             <ComboBox Width="100"
-                                      Height="30"
                                       VerticalContentAlignment="Center"
                                       ItemsSource="{Binding FontSizeOptions}"
                                       SelectedItem="{Binding MinFontSize}" />
@@ -103,7 +101,7 @@
                         <TextBlock Grid.Row="0" Grid.Column="2" Text="Port" Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
                         <TextBlock Grid.Row="0" Grid.Column="4" Text="CPU Model" Style="{StaticResource FieldLabel}" />
-                        <ComboBox Grid.Row="0" Grid.Column="5" ItemsSource="{Binding CpuTypes}" SelectedItem="{Binding CpuType}" Height="30" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
+                        <ComboBox Grid.Row="0" Grid.Column="5" ItemsSource="{Binding CpuTypes}" SelectedItem="{Binding CpuType}" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
 
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Rack No." Style="{StaticResource FieldLabel}" />
                         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Rack, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,14,10" VerticalContentAlignment="Center"/>
@@ -115,7 +113,7 @@
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Read Timeout ms" Style="{StaticResource FieldLabel}" Margin="0,10,8,0" />
                         <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ReadTimeoutMs, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,10,14,0" VerticalContentAlignment="Center"/>
                         <CheckBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Content="Auto Reconnect" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,10,0,0" />
-                        <Button Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="2" Content="Save &amp; Apply" Height="32" HorizontalAlignment="Right" Width="120" Command="{Binding ApplyConnectionCommand}" />
+                        <Button Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="2" Content="Save &amp; Apply" HorizontalAlignment="Right" Command="{Binding ApplyConnectionCommand}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -126,9 +124,9 @@
                         <TextBlock Text="Offline Simulation (drill without PLC)" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
                             <TextBlock Text="Scenario" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <ComboBox MinWidth="175" Height="30" Padding="8,4" ItemsSource="{Binding SimulationScenarios}" SelectedItem="{Binding SimulationScenario}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
-                            <Button Content="Start Simulation" MinWidth="145" Height="30" Padding="14,4" Margin="0,0,10,0" Command="{Binding StartSimulationCommand}" />
-                            <Button Content="Stop Simulation" MinWidth="135" Height="30" Padding="14,4" Command="{Binding StopSimulationCommand}" />
+                            <ComboBox MinWidth="175" Padding="8,4" ItemsSource="{Binding SimulationScenarios}" SelectedItem="{Binding SimulationScenario}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+                            <Button Content="Start Simulation" Margin="0,0,10,0" Command="{Binding StartSimulationCommand}" />
+                            <Button Content="Stop Simulation" Command="{Binding StopSimulationCommand}" />
                         </StackPanel>
                     </DockPanel>
                     <TextBlock Text="{Binding SimulationStatus}" Foreground="#64748B" TextWrapping="Wrap" />
@@ -139,7 +137,7 @@
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
                         <TextBlock Text="Limit Settings" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
-                        <Button Content="Save Limits" Width="100" Height="30" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding SaveLimitSettingsCommand}" />
+                        <Button Content="Save Limits" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding SaveLimitSettingsCommand}" />
                     </DockPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -177,14 +175,10 @@
                     <DockPanel Margin="0,0,0,10">
                         <TextBlock Text="Storage Management" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" DockPanel.Dock="Left" />
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                            <TextBlock Text="Retention Days" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBox Width="56" Height="28" Text="{Binding PurgeDays, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
-                            <Button Content="Purge Expired History" MinWidth="185" Padding="14,6" Margin="0,0,10,0" Command="{Binding PurgeHistoryCommand}" />
-                            <Button Content="Refresh Statistics" MinWidth="115" Padding="14,6" Command="{Binding RefreshStorageCommand}" />
+                            <Button Content="Refresh Statistics" Command="{Binding RefreshStorageCommand}" />
                         </StackPanel>
                     </DockPanel>
                     <DataGrid ItemsSource="{Binding StorageItems}" AutoGenerateColumns="False" IsReadOnly="True"
-                              GridLinesVisibility="All" RowHeight="28"
                               ScrollViewer.VerticalScrollBarVisibility="Disabled">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Purpose" Binding="{Binding Name}" Width="100" CellStyle="{StaticResource TranslateCellStyle}" />

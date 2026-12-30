@@ -86,8 +86,8 @@
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="0,16,0,0">
-            <Button Content="OK" Width="80" Padding="6,4" IsDefault="True" Click="Ok_Click" />
-            <Button Content="cancel" Width="80" Margin="8,0,0,0" Padding="6,4" IsCancel="True" Click="Cancel_Click" />
+            <Button Content="OK" IsDefault="True" Click="Ok_Click" />
+            <Button Content="cancel" Margin="8,0,0,0" IsCancel="True" Click="Cancel_Click" />
         </StackPanel>
     </Grid>
 </Window>

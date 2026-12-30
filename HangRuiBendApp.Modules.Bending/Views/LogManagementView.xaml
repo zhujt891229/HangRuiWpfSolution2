@@ -28,19 +28,18 @@
                     <TextBox Width="220" Height="30" VerticalContentAlignment="Center"
                              Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock Text="Level" VerticalAlignment="Center" Margin="16,0,8,0" Foreground="#475569" />
-                    <ComboBox Width="100" Height="30" VerticalContentAlignment="Center"
+                    <ComboBox Width="100" VerticalContentAlignment="Center"
                               ItemsSource="{Binding LevelOptions}" SelectedItem="{Binding SelectedLevel}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                    <Button Content="Refresh" Width="80" Height="30" Margin="0,0,10,0" Command="{Binding RefreshCommand}" />
-                    <Button Content="Clear UI Logs" Width="110" Height="30" Command="{Binding ClearLogsCommand}" />
+                    <Button Content="Refresh" Margin="0,0,10,0" Command="{Binding RefreshCommand}" />
+                    <Button Content="Clear UI Logs" Command="{Binding ClearLogsCommand}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
-            <DataGrid ItemsSource="{Binding Logs}" AutoGenerateColumns="False" IsReadOnly="True"
-                      GridLinesVisibility="All" RowHeight="30">
+            <DataGrid ItemsSource="{Binding Logs}" AutoGenerateColumns="False" IsReadOnly="True">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155" />
                     <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="70" CellStyle="{StaticResource TranslateCellStyle}" />

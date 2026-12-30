@@ -26,12 +26,12 @@
                     <TextBlock Text="Function Group" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ComboBox Width="260" ItemsSource="{Binding Groups}" DisplayMemberPath="Name" SelectedValuePath="Name" SelectedValue="{Binding SelectedGroup}" />
                 </StackPanel>
-                <Button Content="Refresh" Width="90" Margin="16,0,0,0" Command="{Binding RefreshCommand}" />
+                <Button Content="Refresh" Margin="16,0,0,0" Command="{Binding RefreshCommand}" />
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
-            <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="30">
+            <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="220" />
                     <DataGridTextColumn Header="Comment" Binding="{Binding Description}" Width="220" />

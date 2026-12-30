@@ -70,7 +70,6 @@ public static class PermissionPolicy
             "IoMonitor",
             "AxisMonitor",
             "SubsystemMonitor",
-            "TrendViewer",
             "PowerMonitor",
             "ReportCenter",
             "CommunicationDiagnostics");

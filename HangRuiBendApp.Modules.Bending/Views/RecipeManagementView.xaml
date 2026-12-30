@@ -27,24 +27,22 @@
                     <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
                     <TextBlock Text="{DynamicResource BendModeFilterLabel}" VerticalAlignment="Center" Margin="12,0,6,0" Foreground="#475569" />
                     <ComboBox Width="90"
-                              Height="30"
                               ItemsSource="{Binding BendModeFilterOptions}"
                               SelectedItem="{Binding BendModeFilter, Mode=TwoWay}" VerticalContentAlignment="Center"/>
-                    <Button Content="{DynamicResource QueryButton}" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
+                    <Button Content="{DynamicResource QueryButton}" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                    <Button Content="{DynamicResource AddButton}" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding AddCommand}" />
-                    <Button Content="{DynamicResource EditButton}" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding EditCommand}" />
-                    <Button Content="{DynamicResource DeleteButton}" Width="80" Height="30" Command="{Binding DeleteCommand}" />
+                    <Button Content="{DynamicResource AddButton}" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+                    <Button Content="{DynamicResource EditButton}" Margin="0,0,8,0" Command="{Binding EditCommand}" />
+                    <Button Content="{DynamicResource DeleteButton}" Command="{Binding DeleteCommand}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
             <DataGrid ItemsSource="{Binding Recipes}" SelectedItem="{Binding SelectedRecipe}"
-                      AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All"
-                      HeadersVisibility="Column" RowHeight="32">
+                      AutoGenerateColumns="False" IsReadOnly="True">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="{DynamicResource RecipeNameHeader}" Binding="{Binding Name}" Width="220" />
                     <DataGridTextColumn Header="{DynamicResource BendModeHeader}" Binding="{Binding BendMode}" Width="110" CellStyle="{StaticResource TranslateCellStyle}" />

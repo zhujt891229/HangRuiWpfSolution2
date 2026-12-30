@@ -54,7 +54,6 @@
     <sys:String x:Key="FaultLevel">Fault</sys:String>
     <sys:String x:Key="RetentionDaysLabel">Retention Days</sys:String>
     <sys:String x:Key="ExportAlarmReportButton">Export Alarm Report</sys:String>
-    <sys:String x:Key="ExportHistoryReportButton">Export History Report</sys:String>
     <sys:String x:Key="ExportStageReportButton">Export Stage Report</sys:String>
     <sys:String x:Key="OpenFolderButton">Open Folder</sys:String>
     <sys:String x:Key="CleanReportsButton">Clean Reports</sys:String>

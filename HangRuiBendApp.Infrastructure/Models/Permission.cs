@@ -31,9 +31,6 @@ public enum Permission
     /// <summary>查看 IO 与轴状态等监控画面。</summary>
     ViewMonitor = 64,
 
-    /// <summary>查看历史趋势与历史数据。</summary>
-    ViewHistory = 128,
-
     /// <summary>查看报表与导出数据。</summary>
     ViewReport = 256,
 
@@ -54,6 +51,6 @@ public enum Permission
 
     /// <summary>全部权限。</summary>
     All = ManualControl | EditRecipe | DownloadRecipe | AlarmAcknowledge | SystemSettings
-          | ViewMachine | ViewMonitor | ViewHistory | ViewReport
+          | ViewMachine | ViewMonitor | ViewReport
           | WriteParameter | WriteCriticalParameter | WriteMotion | WriteDangerousAction | ManageUsers
 }

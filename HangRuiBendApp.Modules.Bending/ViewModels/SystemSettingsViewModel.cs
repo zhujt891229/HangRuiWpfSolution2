@@ -22,7 +22,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 {
     private readonly IPlcService _plcService;
     private readonly ITagLibraryService _tagLibrary;
-    private readonly IHistoryService _historyService;
     private readonly IAuthService _authService;
     private readonly IOperationLogService _operationLogService;
     private readonly ISimulationService _simulationService;
@@ -40,7 +39,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     private int _pollIntervalMs = 500;
     private int _readTimeoutMs = 2000;
     private bool _autoReconnect = true;
-    private int _purgeDays = 30;
     private string _statusMessage = string.Empty;
     private string _connectionStatus = "Disconnected";
     private string _currentUserText = "Not logged in";
@@ -59,7 +57,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     /// </summary>
     /// <param name="plcService">PLC 通信服务。</param>
     /// <param name="tagLibrary">点位资产库服务。</param>
-    /// <param name="historyService">历史数据服务。</param>
     /// <param name="authService">认证服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
     /// <param name="simulationService">离线模拟服务。</param>
@@ -70,7 +67,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     public SystemSettingsViewModel(
         IPlcService plcService,
         ITagLibraryService tagLibrary,
-        IHistoryService historyService,
         IAuthService authService,
         IOperationLogService operationLogService,
         ISimulationService simulationService,
@@ -81,7 +77,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     {
         _plcService = plcService;
         _tagLibrary = tagLibrary;
-        _historyService = historyService;
         _authService = authService;
         _operationLogService = operationLogService;
         _simulationService = simulationService;
@@ -102,7 +97,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
         ApplyConnectionCommand = new DelegateCommand(ApplyConnection);
         RefreshStorageCommand = new DelegateCommand(RefreshStorage);
-        PurgeHistoryCommand = new DelegateCommand(PurgeHistory);
         StartSimulationCommand = new DelegateCommand(StartSimulation);
         StopSimulationCommand = new DelegateCommand(StopSimulation);
         SaveLimitSettingsCommand = new DelegateCommand(SaveLimitSettings);
@@ -215,13 +209,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         set => SetProperty(ref _autoReconnect, value);
     }
 
-    /// <summary>清理历史数据时保留的天数。</summary>
-    public int PurgeDays
-    {
-        get => _purgeDays;
-        set => SetProperty(ref _purgeDays, value);
-    }
-
     /// <summary>当前连接状态文字。</summary>
     public string ConnectionStatus
     {
@@ -324,9 +311,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
     /// <summary>刷新存储占用命令。</summary>
     public DelegateCommand RefreshStorageCommand { get; }
-
-    /// <summary>清理过期历史命令。</summary>
-    public DelegateCommand PurgeHistoryCommand { get; }
 
     /// <summary>启动离线模拟命令。</summary>
     public DelegateCommand StartSimulationCommand { get; }
@@ -488,7 +472,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     {
         StorageItems.Clear();
         var baseDir = AppContext.BaseDirectory;
-        StorageItems.Add(BuildStorageItem("History Data", Path.Combine(baseDir, "logs", "history")));
         StorageItems.Add(BuildStorageItem("Alarm Archive", Path.Combine(baseDir, "logs", "alarms")));
         StorageItems.Add(BuildStorageItem("Report Output", Path.Combine(baseDir, "reports")));
         StorageItems.Add(BuildStorageItem("Local Database", Path.Combine(baseDir, "data"), "hangrui.db"));
@@ -496,28 +479,6 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         StorageItems.Add(BuildStorageItem("Legacy User File", baseDir, "users.json"));
         StorageItems.Add(BuildStorageItem("Legacy Recipe File", baseDir, "recipes.json"));
         StorageItems.Add(BuildStorageItem("Legacy Operation Log", Path.Combine(baseDir, "logs"), "operation.log"));
-    }
-
-    /// <summary>清理早于保留天数的历史分片。</summary>
-    private void PurgeHistory()
-    {
-        if (!EnsurePermission())
-        {
-            return;
-        }
-
-        if (PurgeDays < 1)
-        {
-            StatusMessage = "Cleanup failed: retention days must be at least 1.";
-            return;
-        }
-
-        var before = DateTime.Today.AddDays(-PurgeDays);
-        _historyService.PurgeBefore(before);
-        StatusMessage = $"Purged history data files before {before:yyyy-MM-dd}.";
-        _tipsService.ShowSuccess(StatusMessage);
-        _operationLogService.Log("System Settings", StatusMessage);
-        RefreshStorage();
     }
 
     /// <summary>启动离线模拟；PLC 已连接时拒绝启动。</summary>

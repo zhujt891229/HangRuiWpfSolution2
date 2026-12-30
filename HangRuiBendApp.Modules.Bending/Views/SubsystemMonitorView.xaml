@@ -27,12 +27,12 @@
                     <ComboBox Width="180" ItemsSource="{Binding Subsystems}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedSubsystem}" VerticalContentAlignment="Center"/>
                     <TextBlock Text="{Binding SelectedSubsystem.Description}" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="#64748B" />
                 </StackPanel>
-                <Button Content="Refresh" Width="90" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding RefreshCommand}" />
+                <Button Content="Refresh" DockPanel.Dock="Right" HorizontalAlignment="Right" Command="{Binding RefreshCommand}" />
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
-            <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="30">
+            <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Point Name" Binding="{Binding Name}" Width="220" />
                     <DataGridTextColumn Header="Comment" Binding="{Binding Description}" Width="220" />

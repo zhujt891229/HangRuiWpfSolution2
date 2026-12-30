@@ -18,9 +18,9 @@
         <media3d:DiffuseMaterial x:Key="ReceivingTableMaterial" Brush="#10B981" />
         <media3d:DiffuseMaterial x:Key="TubeMaterial" Brush="#F97316" />
 
-        <Style x:Key="PanelButtonStyle" TargetType="Button">
-            <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
-            <Setter Property="Padding" Value="10,7" />
+        <Style x:Key="PanelButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+
+
             <Setter Property="Margin" Value="4" />
             <Setter Property="Background" Value="#F1F5F9" />
             <Setter Property="BorderBrush" Value="#CBD5E1" />

@@ -1,6 +1,6 @@
 # 航锐折弯机上位机（HangRuiBendApp）
 
-> 项目目标：替代原 WinCC，建设金属圆管折弯机的全功能上位机，覆盖 PLC 通信、设备监控、报警归档、历史趋势、报表、用户权限、3D 折弯演示与现场联调能力。
+> 项目目标：替代原 WinCC，建设金属圆管折弯机的全功能上位机，覆盖 PLC 通信、设备监控、报警归档、报表、用户权限、3D 折弯演示与现场联调能力。
 >
 > 当前技术栈：WPF（.NET 10）+ Prism 9（DryIoc）+ S7.Net Plus + HelixToolkit.WPF + SqlSugarCore + SQLite。
 >
@@ -30,9 +30,8 @@
 - 设备总览、弯管参数、零件设置（配方管理）、3D 折弯演示、手动控制
 - 报警中心（合并原报警列表/报警统计）：实时与历史页签（活动摘要、筛选、确认审计、清理历史）+ 统计分析页签（时段 KPI、MTTR/MTBF、按代码/区域频次分布）
 - 整机工序状态模型：按 PLC 反馈推断上料至下料的当前阶段，记录节拍、完成数量与阶段历史
-- 历史数据采集、历史趋势查询与曲线
 - 分系统监控（上料/弯曲/测量/平台）
-- 报表中心（报警报表、历史报表、工序阶段报表 CSV 导出、打开目录与过期清理）
+- 报表中心（报警报表、工序阶段报表 CSV 导出、打开目录与过期清理）
 - 用户管理：新增、修改、启用/停用、删除、角色分配、密码维护与操作审计，并保护当前用户和最后一个管理员
 - 配方推弯补偿：新建配方时按实测 `D1/D2/L/R` 计算角度补偿与额外推折长度，并随配方持久化，修改关键参数后自动失效重算
 - 系统设置（PLC 参数、存储统计与清理、离线模拟、界面语言、最小字体大小）
@@ -104,9 +103,8 @@ HangRuiWpfSolution2/
 |---|---|
 | `MachineStateService` | 根据点位读数判定设备状态（运行/待机/就绪/故障/断开），校验压力、行程、角度限位 |
 | `AlarmService` | 活动报警、历史报警、按天归档、确认审计、启动对账 |
-| `JsonHistoryService` | 按天 JSON 分片保存历史采样点，支持单点/全量查询、清理过期文件 |
-| `CsvReportService` | 导出报警、历史数据与工序阶段耗时 CSV 报表 |
-| `SimulationService` | 离线模拟数据源，驱动设备状态、报警与历史 |
+| `CsvReportService` | 导出报警与工序阶段耗时 CSV 报表 |
+| `SimulationService` | 离线模拟数据源，驱动设备状态与报警 |
 | `ProductionFlowService` / `IProductionFlowService` | 根据 PLC 反馈推断整机工序阶段，记录生产节拍、完成数量与阶段历史 |
 | `JsonRecipeService` / `IRecipeService` | 配方 JSON 加载与保存（含推弯补偿输入与结果） |
 | `BendCompensationService` / `IBendCompensationService` | 按 Δθ = atan((D2−D1)/L)、ΔL = R×Δθ 计算推弯角度补偿与额外推折长度 |
@@ -145,10 +143,9 @@ HangRuiWpfSolution2/
 
 | IO 监控 | `IoMonitorView` | `IoMonitorViewModel` | 全量点位按组监控 |
 | 轴状态 | `AxisMonitorView` | `AxisMonitorViewModel` | 伺服轴位置与速度 |
-| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 「实时与历史」「统计分析」页签：活动摘要、筛选、确认、审计列、清理历史、时段 KPI、MTTR/MTBF、代码/区域分布 |
-| 历史趋势 | `TrendViewerView` | `TrendViewerViewModel` | 点位历史曲线查询与回放 |
+| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 「实时与历史」「统计分析」页签：活动摘要、关键字/级别筛选（级别含 `All`/`Info`/`Warning`/`Fault`，默认 `All`）、确认、审计列、清理历史、时段 KPI、MTTR/MTBF、代码/区域分布 |
 | 分系统监控 | `SubsystemMonitorView` | `SubsystemMonitorViewModel` | 上料/弯曲/测量/平台分组实时监控 |
-| 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警/历史/工序阶段报表导出、打开目录、过期报表清理 |
+| 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警/工序阶段报表导出、打开目录、过期报表清理 |
 | 用户管理 | `UserManagementView` | `UserManagementViewModel` | 按条件查询用户；弹窗新增/编辑（含“账户状态 → 启用”选项）；删除确认；账户与角色维护 |
 | 通信诊断 | `CommunicationDiagnosticsView` | `CommunicationDiagnosticsViewModel` | 连接/断开、开始/停止采集、点位实时值 |
 | 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 语言与字体大小（同行并排）、PLC 参数、存储管理、离线模拟 |
@@ -198,6 +195,14 @@ HangRuiWpfSolution2/
 - 切换语言时无需重启，当前已加载界面、动态文本与下拉弹出层立即刷新
 - 语言设置保存在运行目录 `ui-settings.json`，下次启动自动恢复
 
+### 4.4 全局控件样式规范
+
+在 `App.xaml` 中以隐式样式统一各页面控件外观，页面局部操作按钮样式通过 `BasedOn="{StaticResource {x:Type Button}}"` 继承并保持各自背景色（蓝/红/灰）：
+
+- **Button**：`MinWidth=76`、`Width=Auto`（随文字自动伸缩）、`Height=30`、`Padding=10,4`、`FontSize=15`、`Cursor=Hand`；导航栏 `NavButtonStyle` 为独立样式（含 `24×24` 图标，`Padding=10,7`、`FontSize14`、高度由内容撑开），遥控器正方形图标按键与轴点动小按钮同样保留其专用几何尺寸
+- **ComboBox**：`Height=30`
+- **DataGrid**：`GridLinesVisibility=All`、`HeadersVisibility=Column`、`RowHeight=30`、`FontSize=FontSize14`，所有页面统一，列头高度、列头字体与内容字体与报警中心保持一致
+
 ---
 
 ## 4. 关键业务流程
@@ -206,14 +211,14 @@ HangRuiWpfSolution2/
 
 ```
 App.OnStartup
-→ RegisterTypes 注册通信/认证/报警/历史/报表/模拟服务
+→ RegisterTypes 注册通信/认证/报警/报表/模拟服务
 → ConfigureModuleCatalog 加载 BendingModule
 → CreateShell 创建 MainWindow 并注入 MainWindowViewModel
-→ 实例化 IAlarmService 与 HistoryBridge
+→ 实例化 IAlarmService
 → BendingModule.OnInitialized 注册导航区域并默认打开“运行总览”
 ```
 
-### 4.2 PLC → 状态 → 报警/历史
+### 4.2 PLC → 状态 → 报警
 
 ```
 PlcService 周期采集
@@ -225,7 +230,6 @@ PlcService 周期采集
   └─ 其他 → Idle
 → AlarmService 监听 StateChanged，产生/恢复活动报警并归档
 → MainWindowViewModel 弹窗提醒新报警
-→ HistoryBridge 写入历史采样点
 → 各页面刷新
 ```
 
@@ -349,7 +353,6 @@ CompensationCalculatedAt / PayloadJson / UpdatedAt
 | 界面语言设置 | `ui-settings.json` | 当前语言（`zh-CN` / `en-US`） |
 | 操作日志旧文件 | `logs/operation.log` | 旧版日志迁移来源；新日志写入数据库 |
 | 报警归档 | `logs/alarms/alarms-yyyyMMdd.jsonl` | 按天分片，追加写入；旧 `*.json` 兼容读取 |
-| 历史数据 | `logs/history/history-yyyyMMdd.jsonl` | 按天分片，追加写入；旧 `*.json` 兼容读取 |
 | 崩溃日志 | `logs/crash.log` | 未处理异常 |
 | 报表输出 | `reports/*.csv` | UTF-8 BOM CSV |
 
@@ -402,7 +405,7 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
 1. 启动应用，使用默认账户登录（如 `admin` / `123456`）
 2. 进入“系统设置”
 3. 在“离线模拟”选择场景并点击“启动模拟”
-4. 切换到“运行总览 / 报警中心（实时与历史、统计分析）/ 历史趋势 / 分系统监控”查看联动效果
+4. 切换到“运行总览 / 报警中心（实时与历史、统计分析）/ 分系统监控”查看联动效果
 5. 选择“急停报警”或“系统故障”可触发报警弹窗与归档
 6. 选择“恢复正常”或停止模拟结束演练
 

@@ -211,7 +211,6 @@ public partial class App : PrismApplication
         var shell = Container.Resolve<MainWindow>();
         shell.DataContext = Container.Resolve<MainWindowViewModel>();
         Container.Resolve<IAlarmService>();
-        Container.Resolve<HistoryBridge>();
         return shell;
     }
 
@@ -295,13 +294,9 @@ public partial class App : PrismApplication
         containerRegistry.RegisterSingleton<IBluetoothDeviceScanner, MockBluetoothDeviceService>();
         containerRegistry.RegisterSingleton<IBluetoothConnector, MockBluetoothDeviceService>();
         containerRegistry.RegisterSingleton<IBluetoothPairingService, MockBluetoothDeviceService>();
-        containerRegistry.RegisterInstance<IHistoryService>(
-            new JsonHistoryService(Path.Combine(AppContext.BaseDirectory, "logs", "history")));
-        containerRegistry.RegisterSingleton<HistoryBridge>();
         containerRegistry.RegisterSingleton<ISimulationService, SimulationService>();
         containerRegistry.RegisterSingleton<IReportService>(provider => new CsvReportService(
             provider.Resolve<IAlarmService>(),
-            provider.Resolve<IHistoryService>(),
             Path.Combine(AppContext.BaseDirectory, "reports")));
         containerRegistry.RegisterSingleton<MainWindowViewModel>();
     }

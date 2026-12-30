@@ -445,46 +445,13 @@ Run("BluetoothMockServices", () =>
     AssertTrue(!pair.Success, "Mock配对应暂未实现");
 });
 
-Run("HistoryService_JsonlAppendAndLegacyRead", () =>
-{
-    var root = Path.Combine(Path.GetTempPath(), "hangrui-history-test-" + Guid.NewGuid().ToString("N"));
-    Directory.CreateDirectory(root);
-    try
-    {
-        var service = new JsonHistoryService(root);
-        var timestamp = DateTime.Today.AddHours(1);
-        service.Append(new[]
-        {
-            new HistoryDataPoint { Timestamp = timestamp, TagName = "目标弯曲角度", Group = "折弯", Value = 90, Unit = "°" },
-            new HistoryDataPoint { Timestamp = timestamp.AddMinutes(1), TagName = "系统压力", Group = "液压", Value = 12.5, Unit = "MPa" }
-        });
-
-        var jsonl = Path.Combine(root, $"history-{timestamp:yyyyMMdd}.jsonl");
-        AssertTrue(File.Exists(jsonl), "应生成JSONL历史文件");
-        AssertTrue(service.QueryAll(timestamp, timestamp.AddMinutes(2), 100).Count == 2, "应读取JSONL数据");
-
-        var legacy = Path.Combine(root, $"history-{timestamp:yyyyMMdd}.json");
-        var legacyJson = System.Text.Json.JsonSerializer.Serialize(new[]
-        {
-            new HistoryDataPoint { Timestamp = timestamp.AddMinutes(2), TagName = "滑块位置", Group = "折弯", Value = 10, Unit = "mm" }
-        });
-        File.WriteAllText(legacy, legacyJson);
-
-        AssertTrue(service.QueryAll(timestamp, timestamp.AddMinutes(3), 100).Count == 3, "应兼容读取旧JSON数据");
-    }
-    finally
-    {
-        DeleteDirectoryWithRetry(root);
-    }
-});
-
 Run("ReportService_CleanOldReports", () =>
 {
     var root = Path.Combine(Path.GetTempPath(), "hangrui-report-test-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(root);
     try
     {
-        var service = new CsvReportService(null!, null!, root);
+        var service = new CsvReportService(null!, root);
         var oldFile = Path.Combine(root, "alarm-report-old.csv");
         var newFile = Path.Combine(root, "alarm-report-new.csv");
         File.WriteAllText(oldFile, "old");

@@ -44,7 +44,6 @@ public sealed class BendingModule : IModule
         containerRegistry.RegisterForNavigation<IoMonitorView, IoMonitorViewModel>(ViewNames.IoMonitor);
         containerRegistry.RegisterForNavigation<AxisMonitorView, AxisMonitorViewModel>(ViewNames.AxisMonitor);
         containerRegistry.RegisterForNavigation<AlarmCenterView, AlarmCenterViewModel>(ViewNames.AlarmCenter);
-        containerRegistry.RegisterForNavigation<TrendViewerView, TrendViewerViewModel>(ViewNames.TrendViewer);
         containerRegistry.RegisterForNavigation<SubsystemMonitorView, SubsystemMonitorViewModel>(ViewNames.SubsystemMonitor);
         containerRegistry.RegisterForNavigation<ReportCenterView, ReportCenterViewModel>(ViewNames.ReportCenter);
         containerRegistry.RegisterForNavigation<UserManagementView, UserManagementViewModel>(ViewNames.UserManagement);

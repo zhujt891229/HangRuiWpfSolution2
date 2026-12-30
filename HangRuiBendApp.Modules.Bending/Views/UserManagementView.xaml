@@ -25,21 +25,20 @@
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <TextBlock Text="{DynamicResource QueryConditionLabel}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569" />
                     <TextBox Width="220" Height="30" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
-                    <Button Content="{DynamicResource QueryButton}" Width="80" Height="30" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
+                    <Button Content="{DynamicResource QueryButton}" Margin="10,0,0,0" Command="{Binding QueryCommand}" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                    <Button Content="{DynamicResource AddButton}" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding AddCommand}" />
-                    <Button Content="{DynamicResource EditButton}" Width="80" Height="30" Margin="0,0,8,0" Command="{Binding EditCommand}" />
-                    <Button Content="{DynamicResource DeleteButton}" Width="80" Height="30" Command="{Binding DeleteCommand}" />
+                    <Button Content="{DynamicResource AddButton}" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+                    <Button Content="{DynamicResource EditButton}" Margin="0,0,8,0" Command="{Binding EditCommand}" />
+                    <Button Content="{DynamicResource DeleteButton}" Command="{Binding DeleteCommand}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
             <DataGrid ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}"
-                      AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All"
-                      HeadersVisibility="Column" RowHeight="32">
+                      AutoGenerateColumns="False" IsReadOnly="True">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="{DynamicResource LoginNameHeader}" Binding="{Binding UserName}" Width="180" />
                     <DataGridTextColumn Header="{DynamicResource DisplayNameHeader}" Binding="{Binding DisplayName}" Width="220" />

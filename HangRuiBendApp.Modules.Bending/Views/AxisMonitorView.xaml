@@ -20,7 +20,7 @@
         </StackPanel>
 
         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="8">
-            <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" RowHeight="34">
+            <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Axis/Mechanism Points" Binding="{Binding Name}" Width="230" />
                     <DataGridTextColumn Header="Notes" Binding="{Binding Description}" Width="240" />

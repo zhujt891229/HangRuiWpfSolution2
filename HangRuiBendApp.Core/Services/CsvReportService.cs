@@ -4,29 +4,23 @@ using HangRuiBendApp.Core.Models;
 namespace HangRuiBendApp.Core.Services;
 
 /// <summary>
-/// CSV 报表服务实现：按时间范围从报警服务与历史服务读取数据，生成带 BOM 的 UTF-8 CSV 文件。
+/// CSV 报表服务实现：按时间范围从报警服务读取数据，生成带 BOM 的 UTF-8 CSV 文件。
 /// </summary>
 public sealed class CsvReportService : IReportService
 {
     /// <summary>报警服务。</summary>
     private readonly IAlarmService _alarmService;
 
-    /// <summary>历史数据服务。</summary>
-    private readonly IHistoryService _historyService;
-
     /// <summary>
     /// 创建报表服务。
     /// </summary>
     /// <param name="alarmService">报警服务。</param>
-    /// <param name="historyService">历史数据服务。</param>
     /// <param name="reportDirectory">报表输出目录，可为空。</param>
     public CsvReportService(
         IAlarmService alarmService,
-        IHistoryService historyService,
         string? reportDirectory = null)
     {
         _alarmService = alarmService;
-        _historyService = historyService;
         ReportDirectory = reportDirectory ?? Path.Combine(AppContext.BaseDirectory, "reports");
         Directory.CreateDirectory(ReportDirectory);
     }
@@ -65,34 +59,6 @@ public sealed class CsvReportService : IReportService
             FilePath = path,
             RowCount = alarms.Count,
             Summary = $"Alarm report generated: {alarms.Count} records."
-        };
-    }
-
-    /// <summary>导出历史数据报表。</summary>
-    /// <param name="from">起始时间。</param>
-    /// <param name="to">结束时间。</param>
-    /// <returns>导出结果。</returns>
-    public ReportExportResult ExportHistoryReport(DateTime from, DateTime to)
-    {
-        var points = _historyService.QueryAll(from, to, 10000);
-        var lines = new List<string>
-        {
-            "Sample Time,Point Name,Group,Value,Unit"
-        };
-
-        lines.AddRange(points.Select(point => Join(
-            point.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff"),
-            point.TagName,
-            point.Group,
-            point.Value.ToString("F4"),
-            point.Unit)));
-
-        var path = WriteReport("history-report", lines);
-        return new ReportExportResult
-        {
-            FilePath = path,
-            RowCount = points.Count,
-            Summary = $"History data report generated: {points.Count} sample records."
         };
     }
 

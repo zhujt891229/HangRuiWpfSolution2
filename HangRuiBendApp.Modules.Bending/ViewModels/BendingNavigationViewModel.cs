@@ -29,7 +29,6 @@ public sealed class BendingNavigationViewModel : BindableBase, IDestructible
         new NavigationItem("IO Monitor", "Full point monitoring by group", ViewNames.IoMonitor, "IO"),
         new NavigationItem("Axis Status", "Servo axis position and speed", ViewNames.AxisMonitor, "Ax"),
         new NavigationItem("Alarm Center", "Real-time alarms, history and statistics", ViewNames.AlarmCenter, "Al"),
-        new NavigationItem("History Trend", "Point history curves and playback", ViewNames.TrendViewer, "Tr"),
         new NavigationItem("Subsystem Monitor", "Feeding / Bending / Measuring / Platform", ViewNames.SubsystemMonitor, "S"),
         new NavigationItem("Report Center", "Alarm and history report export", ViewNames.ReportCenter, "Rp"),
         new NavigationItem("User Management", "Accounts, roles and enabled status", ViewNames.UserManagement, "U"),

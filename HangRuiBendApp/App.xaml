@@ -5,6 +5,26 @@
                         xmlns:loc="clr-namespace:HangRuiBendApp.Localization;assembly=HangRuiBendApp.Localization">
     <prism:PrismApplication.Resources>
         <ResourceDictionary>
+            <Style TargetType="Button">
+                <Setter Property="MinWidth" Value="76" />
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Cursor" Value="Hand" />
+            </Style>
+
+            <Style TargetType="ComboBox">
+                <Setter Property="Height" Value="30" />
+            </Style>
+
+            <Style TargetType="DataGrid">
+                <Setter Property="GridLinesVisibility" Value="All" />
+                <Setter Property="HeadersVisibility" Value="Column" />
+                <Setter Property="RowHeight" Value="30" />
+                <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
+            </Style>
+
             <Style x:Key="BaseDataGridCellStyle" TargetType="DataGridCell"
                    BasedOn="{StaticResource {x:Type DataGridCell}}">
                 <Setter Property="HorizontalContentAlignment" Value="Left" />

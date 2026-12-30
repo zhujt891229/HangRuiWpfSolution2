@@ -44,22 +44,22 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
-        <Style x:Key="StripButtonStyle" TargetType="Button">
+        <Style x:Key="StripButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="#F1F5F9" />
             <Setter Property="Foreground" Value="#334155" />
             <Setter Property="BorderBrush" Value="#CBD5E1" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
-            <Setter Property="Padding" Value="8,3" />
+
+
             <Setter Property="Cursor" Value="Hand" />
         </Style>
 
-        <Style x:Key="RedButtonStyle" TargetType="Button">
+        <Style x:Key="RedButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="#DC2626" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
-            <Setter Property="Padding" Value="10,3" />
+
+
             <Setter Property="Cursor" Value="Hand" />
         </Style>
     </Window.Resources>
@@ -147,7 +147,6 @@
                             <ComboBox
                                 x:Name="BendModeComboBox"
                                 Width="72"
-                                Height="24"
                                 Margin="4,0,0,0"
                                 VerticalAlignment="Center"
                                 VerticalContentAlignment="Center"
@@ -243,11 +242,9 @@
                         <Button
                             Grid.Column="2"
                             Margin="12,0,0,0"
-                            Padding="16,6"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             Content="{DynamicResource F5StopButton}"
-                            FontSize="{DynamicResource FontSize14}"
                             FontWeight="SemiBold"
                             Style="{StaticResource RedButtonStyle}" />
                     </Grid>
@@ -370,12 +367,10 @@
 
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
                     <Button
-                        Width="86"
                         Margin="0,0,8,0"
                         Command="{Binding AcknowledgeAlarmNoticeCommand}"
                         Content="Acknowledge Alarm" />
                     <Button
-                        Width="70"
                         Command="{Binding DismissAlarmNoticeCommand}"
                         Content="Close" />
                 </StackPanel>

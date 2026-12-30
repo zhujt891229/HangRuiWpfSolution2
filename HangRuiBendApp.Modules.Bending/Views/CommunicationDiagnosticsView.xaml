@@ -17,8 +17,8 @@
             <Setter Property="Padding" Value="16" />
         </Style>
 
-        <Style x:Key="ActionButtonStyle" TargetType="Button">
-            <Setter Property="Padding" Value="14,7" />
+        <Style x:Key="ActionButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="Background" Value="#2563EB" />
             <Setter Property="Foreground" Value="White" />
@@ -26,8 +26,8 @@
             <Setter Property="Cursor" Value="Hand" />
         </Style>
 
-        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
-            <Setter Property="Padding" Value="14,7" />
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="Background" Value="#F1F5F9" />
             <Setter Property="Foreground" Value="#334155" />
@@ -87,10 +87,7 @@
         <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="8">
             <DataGrid ItemsSource="{Binding Tags}"
                       AutoGenerateColumns="False"
-                      IsReadOnly="True"
-                      HeadersVisibility="Column"
-                      GridLinesVisibility="All"
-                      RowHeight="28">
+                      IsReadOnly="True">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Point Name" Binding="{Binding Name}" Width="150" />
                     <DataGridTextColumn Header="PLC Address" Binding="{Binding Address}" Width="110" />

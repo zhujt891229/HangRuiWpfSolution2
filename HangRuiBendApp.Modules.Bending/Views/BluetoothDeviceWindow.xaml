@@ -29,10 +29,10 @@
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-            <Button Content="Scan Devices" Width="100" Height="34" Margin="0,0,8,0" Click="Scan_Click" />
-            <Button Content="Connect" Width="100" Height="34" Margin="0,0,8,0" Click="Connect_Click" />
-            <Button Content="Pair Device" Width="100" Height="34" Margin="0,0,8,0" Click="Pair_Click" />
-            <Button Content="Close" Width="80" Height="34" IsCancel="True" Click="Close_Click" />
+            <Button Content="Scan Devices" Margin="0,0,8,0" Click="Scan_Click" />
+            <Button Content="Connect" Margin="0,0,8,0" Click="Connect_Click" />
+            <Button Content="Pair Device" Margin="0,0,8,0" Click="Pair_Click" />
+            <Button Content="Close" IsCancel="True" Click="Close_Click" />
         </StackPanel>
 
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="10">
