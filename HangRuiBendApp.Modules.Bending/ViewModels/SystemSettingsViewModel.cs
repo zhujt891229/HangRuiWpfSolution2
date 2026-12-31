@@ -10,6 +10,7 @@ using HangRuiBendApp.Core.Services;
 using HangRuiBendApp.Infrastructure.Models;
 using HangRuiBendApp.Infrastructure.Services;
 using HangRuiBendApp.Localization;
+using HangRuiBendApp.Modules.Bending.Views;
 using Prism.Commands;
 using Prism.Mvvm;
 
@@ -51,6 +52,12 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     private string _maxBendAngle = string.Empty;
     private string _maxAngleDeviation = string.Empty;
     private int _minFontSize = FontSizeService.DefaultMinFontSize;
+
+    // 用户管理页签状态
+    private readonly List<UserAccount> _allUsers = new();
+    private UserAccount? _selectedUser;
+    private string _userQueryText = string.Empty;
+    private string _userStatusMessage = string.Empty;
 
     /// <summary>
     /// 创建 ViewModel 并加载当前连接参数与存储信息。
@@ -94,18 +101,24 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
 
         CpuTypes = new[] { "S7200", "S7200Smart", "S7300", "S7400", "S71200", "S71500" };
         StorageItems = new ObservableCollection<StorageItem>();
+        Users = new ObservableCollection<UserAccount>();
 
         ApplyConnectionCommand = new DelegateCommand(ApplyConnection);
         RefreshStorageCommand = new DelegateCommand(RefreshStorage);
         StartSimulationCommand = new DelegateCommand(StartSimulation);
         StopSimulationCommand = new DelegateCommand(StopSimulation);
         SaveLimitSettingsCommand = new DelegateCommand(SaveLimitSettings);
+        QueryUsersCommand = new DelegateCommand(ApplyUserQuery);
+        AddUserCommand = new DelegateCommand(AddUser, () => HasUserManagePermission);
+        EditUserCommand = new DelegateCommand(EditUser, CanEditOrDeleteUser);
+        DeleteUserCommand = new DelegateCommand(DeleteUser, CanEditOrDeleteUser);
 
         LoadConnectionSettings();
         LoadLimitSettings();
         ConnectionStatus = _plcService.IsConnected ? "Connected" : "Disconnected";
         CurrentUserText = FormatCurrentUser();
         _authService.AuthChanged += OnAuthChanged;
+        _authService.UsersChanged += OnUsersChanged;
         _plcService.ConnectionChanged += OnConnectionChanged;
         _simulationService.StateChanged += OnSimulationChanged;
 
@@ -113,6 +126,10 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         StatusMessage = HasSettingsPermission
             ? "Connection parameters can be modified and applied to the current session; changes are written to connections.json."
             : "The current account has no system settings permission and is read-only.";
+        RefreshUsers();
+        UserStatusMessage = HasUserManagePermission
+            ? "Enter a condition to query users, or click \"Add\" to create an account."
+            : "The current account has no user management permission and is read-only.";
     }
 
     /// <summary>可选界面语言。</summary>
@@ -321,10 +338,56 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
     /// <summary>保存限位参数命令。</summary>
     public DelegateCommand SaveLimitSettingsCommand { get; }
 
+    /// <summary>当前显示的用户列表。</summary>
+    public ObservableCollection<UserAccount> Users { get; }
+
+    /// <summary>当前选中的用户。</summary>
+    public UserAccount? SelectedUser
+    {
+        get => _selectedUser;
+        set
+        {
+            if (SetProperty(ref _selectedUser, value))
+            {
+                RaiseUserCommands();
+            }
+        }
+    }
+
+    /// <summary>用户查询条件。</summary>
+    public string UserQueryText
+    {
+        get => _userQueryText;
+        set => SetProperty(ref _userQueryText, value);
+    }
+
+    /// <summary>用户管理页签状态提示。</summary>
+    public string UserStatusMessage
+    {
+        get => _userStatusMessage;
+        private set => SetProperty(ref _userStatusMessage, value);
+    }
+
+    /// <summary>当前账号是否有用户管理权限。</summary>
+    public bool HasUserManagePermission => PermissionPolicy.CanManageUsers(_authService.CurrentUser?.Role);
+
+    /// <summary>查询用户命令。</summary>
+    public DelegateCommand QueryUsersCommand { get; }
+
+    /// <summary>新增用户命令。</summary>
+    public DelegateCommand AddUserCommand { get; }
+
+    /// <summary>编辑用户命令。</summary>
+    public DelegateCommand EditUserCommand { get; }
+
+    /// <summary>删除用户命令。</summary>
+    public DelegateCommand DeleteUserCommand { get; }
+
     /// <summary>页面销毁时解除事件订阅。</summary>
     public void Destroy()
     {
         _authService.AuthChanged -= OnAuthChanged;
+        _authService.UsersChanged -= OnUsersChanged;
         _plcService.ConnectionChanged -= OnConnectionChanged;
         _simulationService.StateChanged -= OnSimulationChanged;
     }
@@ -586,7 +649,158 @@ public sealed class SystemSettingsViewModel : BindableBase, IDestructible
         {
             CurrentUserText = FormatCurrentUser();
             RaisePropertyChanged(nameof(HasSettingsPermission));
+            RaisePropertyChanged(nameof(HasUserManagePermission));
+            RaiseUserCommands();
         });
+    }
+
+    /// <summary>按查询条件过滤用户。</summary>
+    private void ApplyUserQuery()
+    {
+        var keyword = UserQueryText.Trim();
+        Users.Clear();
+
+        var matched = _allUsers.Where(item =>
+            string.IsNullOrWhiteSpace(keyword)
+            || item.UserName.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+            || item.DisplayName.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+            || item.RoleText.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+            || item.Role.ToString().Contains(keyword, StringComparison.OrdinalIgnoreCase)
+            || item.StatusText.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+
+        foreach (var user in matched)
+        {
+            Users.Add(user);
+        }
+
+        SelectedUser = null;
+        UserStatusMessage = string.IsNullOrWhiteSpace(keyword)
+            ? $"{Users.Count} users in total."
+            : $"{Users.Count} matching users found.";
+    }
+
+    /// <summary>新增用户。</summary>
+    private void AddUser()
+    {
+        var viewModel = new UserEditViewModel(null, true, _allUsers.Select(item => item.UserName));
+        if (!ShowUserEditor(viewModel))
+        {
+            return;
+        }
+
+        var account = viewModel.ToAccount();
+        if (!_authService.AddUser(account))
+        {
+            UserStatusMessage = "Save failed: duplicate login name or account protection rule violation.";
+            return;
+        }
+
+        RefreshUsers();
+        UserStatusMessage = $"User \"{account.UserName}\" added to the database.";
+        _tipsService.ShowSuccess(UserStatusMessage);
+        _operationLogService.Log("User Management", UserStatusMessage);
+    }
+
+    /// <summary>编辑当前选中用户。</summary>
+    private void EditUser()
+    {
+        if (SelectedUser is null)
+        {
+            return;
+        }
+
+        var originalUserName = SelectedUser.UserName;
+        var viewModel = new UserEditViewModel(SelectedUser, false, _allUsers.Select(item => item.UserName));
+        if (!ShowUserEditor(viewModel))
+        {
+            return;
+        }
+
+        var account = viewModel.ToAccount();
+        if (!_authService.UpdateUser(originalUserName, account))
+        {
+            UserStatusMessage = "Save failed: duplicate login name or account protection rule violation.";
+            return;
+        }
+
+        RefreshUsers();
+        UserStatusMessage = $"User \"{account.UserName}\" updated in the database.";
+        _tipsService.ShowSuccess(UserStatusMessage);
+        _operationLogService.Log("User Management", UserStatusMessage);
+    }
+
+    /// <summary>删除当前选中用户。</summary>
+    private void DeleteUser()
+    {
+        if (SelectedUser is null)
+        {
+            return;
+        }
+
+        var name = SelectedUser.UserName;
+        var confirm = LocalizationManager.Translate($"Delete user \"{name}\"? This operation cannot be undone.");
+        if (MessageBox.Show(
+                confirm,
+                LocalizationManager.Translate("User Management"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        if (!_authService.DeleteUser(name))
+        {
+            UserStatusMessage = "Delete failed: cannot delete the current user or the last administrator.";
+            return;
+        }
+
+        RefreshUsers();
+        UserStatusMessage = $"User \"{name}\" deleted.";
+        _tipsService.ShowSuccess(UserStatusMessage);
+        _operationLogService.Log("User Management", UserStatusMessage);
+    }
+
+    /// <summary>显示用户编辑弹窗。</summary>
+    /// <param name="viewModel">编辑弹窗 ViewModel。</param>
+    /// <returns>用户点击确定返回 true。</returns>
+    private static bool ShowUserEditor(UserEditViewModel viewModel)
+    {
+        var window = new UserEditWindow
+        {
+            Owner = Application.Current.MainWindow,
+            DataContext = viewModel
+        };
+        return window.ShowDialog() == true;
+    }
+
+    /// <summary>是否允许编辑或删除：需管理权限且已选中用户。</summary>
+    private bool CanEditOrDeleteUser() => HasUserManagePermission && SelectedUser is not null;
+
+    /// <summary>刷新用户列表。</summary>
+    private void RefreshUsers()
+    {
+        var selectedName = SelectedUser?.UserName;
+        _allUsers.Clear();
+        _allUsers.AddRange(_authService.Users);
+        ApplyUserQuery();
+
+        SelectedUser = _allUsers.FirstOrDefault(item =>
+            string.Equals(item.UserName, selectedName, StringComparison.OrdinalIgnoreCase));
+        RaisePropertyChanged(nameof(HasUserManagePermission));
+        RaiseUserCommands();
+    }
+
+    /// <summary>刷新用户命令可用状态。</summary>
+    private void RaiseUserCommands()
+    {
+        AddUserCommand.RaiseCanExecuteChanged();
+        EditUserCommand.RaiseCanExecuteChanged();
+        DeleteUserCommand.RaiseCanExecuteChanged();
+    }
+
+    private void OnUsersChanged(object? sender, EventArgs e)
+    {
+        Application.Current.Dispatcher.Invoke(RefreshUsers);
     }
 
     private void OnConnectionChanged(object? sender, PlcConnectionStateChangedEventArgs e)

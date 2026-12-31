@@ -258,7 +258,7 @@ Run("LocalizationService_ChineseTranslatesEnglishSource", () =>
         service.SetLanguage("zh-CN");
         AssertTrue(!service.IsEnglish, "切换后应处于中文界面");
         AssertTrue(service.Translate("Start Cycle") == "开始生产", "中文界面应把英文源译为中文");
-        AssertTrue(service.Translate("Part Settings") == "零件设置", "导航文本应译为中文");
+        AssertTrue(service.Translate("Recipe Settings") == "零件参数", "导航文本应译为中文");
         AssertTrue(!service.Translate("Startup").Contains("上升", StringComparison.Ordinal), "词汇表短词不应误嵌入单词内部");
 
         var userLog = service.TranslateMessage("User 管理员 logged in.");
@@ -350,13 +350,13 @@ Run("DatabaseMigration_PlaintextPasswordToHash", () =>
 Run("PermissionPolicy_RoleRules", () =>
 {
     AssertTrue(PermissionPolicy.CanAccessView(UserRole.Operator, ViewNames.RecipeManagement) == false, "操作员不能访问配方管理");
-    AssertTrue(PermissionPolicy.CanAccessView(UserRole.Operator, ViewNames.UserManagement) == false, "操作员不能访问用户管理");
+    AssertTrue(PermissionPolicy.CanManageUsers(UserRole.Operator) == false, "操作员不能管理用户");
     AssertTrue(PermissionPolicy.CanAccessView(UserRole.Operator, ViewNames.SystemSettings) == false, "操作员不能访问系统设置");
     AssertTrue(PermissionPolicy.CanAccessView(UserRole.Engineer, ViewNames.RecipeManagement), "工程师可以访问配方管理");
-    AssertTrue(PermissionPolicy.CanAccessView(UserRole.Engineer, ViewNames.UserManagement) == false, "工程师不能访问用户管理");
-    AssertTrue(PermissionPolicy.CanAccessView(UserRole.Administrator, ViewNames.UserManagement), "管理员可以访问用户管理");
-    AssertTrue(PermissionPolicy.CanAccessView(null, ViewNames.UserManagement) == false, "未登录不能访问受限页面");
-    AssertTrue(PermissionPolicy.CanSeeNavigationItem(null, ViewNames.UserManagement), "未登录仍显示导航项");
+    AssertTrue(PermissionPolicy.CanManageUsers(UserRole.Engineer) == false, "工程师不能管理用户");
+    AssertTrue(PermissionPolicy.CanManageUsers(UserRole.Administrator), "管理员可以管理用户");
+    AssertTrue(PermissionPolicy.CanAccessView(null, ViewNames.SystemSettings) == false, "未登录不能访问受限页面");
+    AssertTrue(PermissionPolicy.CanSeeNavigationItem(null, ViewNames.SystemSettings), "未登录仍显示导航项");
     AssertTrue(PermissionPolicy.CanAccessView(UserRole.Operator, ViewNames.LogManagement) == false, "操作员不能访问日志管理");
     AssertTrue(PermissionPolicy.CanAccessView(UserRole.Engineer, ViewNames.LogManagement), "工程师可以访问日志管理");
     AssertTrue(PermissionPolicy.CanAccessView(UserRole.Administrator, ViewNames.LogManagement), "管理员可以访问日志管理");
@@ -842,6 +842,35 @@ Run("AlarmService_ChangedOnlyWhenAlarmDataChanges", () =>
     {
         DeleteDirectoryWithRetry(root);
     }
+});
+
+Run("UserEditViewModel_RejectsDuplicateLoginName", () =>
+{
+    var existing = new[] { "admin", "engineer", "operator" };
+
+    var newVm = new UserEditViewModel(null, true, existing)
+    {
+        UserName = "ADMIN",
+        DisplayName = "Another Admin",
+        Password = "secret123"
+    };
+    AssertTrue(!newVm.Validate(), "新增时登录名重复（忽略大小写）应校验失败");
+    AssertTrue(newVm.StatusMessage.Contains("already exists"), "应给出登录名已存在的明确提示");
+
+    newVm.UserName = "admin2";
+    AssertTrue(newVm.Validate(), "新增时唯一的登录名应通过校验");
+
+    var editVm = new UserEditViewModel(
+        new UserAccount { UserName = "engineer", DisplayName = "Engineer", Role = UserRole.Engineer },
+        false,
+        existing)
+    {
+        Password = string.Empty
+    };
+    AssertTrue(editVm.Validate(), "编辑时保持原登录名不应判重复");
+
+    editVm.UserName = "operator";
+    AssertTrue(!editVm.Validate(), "编辑时改为他人登录名应校验失败");
 });
 
 Console.WriteLine(failures == 0 ? "ALL_TESTS_PASSED" : $"TESTS_FAILED={failures}");

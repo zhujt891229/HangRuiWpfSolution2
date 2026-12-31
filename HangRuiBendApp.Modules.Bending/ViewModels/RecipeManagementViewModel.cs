@@ -73,8 +73,8 @@ public sealed class RecipeManagementViewModel : PagedViewModelBase, IDestructibl
 
         Refresh();
         StatusMessage = HasManagePermission
-            ? "Enter a condition to query recipes, or click \"Add\" to create one."
-            : "Your account has no recipe edit permission; view only.";
+            ? "Enter a condition to query part parameters, or click \"Add\" to create one."
+            : "Your account has no part parameter edit permission; view only.";
     }
 
     /// <summary>当前显示的配方列表。</summary>
@@ -260,7 +260,7 @@ public sealed class RecipeManagementViewModel : PagedViewModelBase, IDestructibl
         var confirm = LocalizationManager.Translate($"Delete recipe \"{name}\"? This operation cannot be undone.");
         if (MessageBox.Show(
                 confirm,
-                LocalizationManager.Translate("Recipe Management"),
+                LocalizationManager.Translate("Part Parameter Management"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning) != MessageBoxResult.Yes)
         {

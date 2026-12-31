@@ -83,46 +83,78 @@
                     <ColumnDefinition Width="72*" />
                 </Grid.ColumnDefinitions>
 
-                <Border
+                <Button
                     Grid.Column="0"
-                    Padding="10,8"
+                    Padding="0"
+                    MinWidth="0"
+                    Height="Auto"
+                    HorizontalAlignment="Stretch"
                     VerticalAlignment="Center"
-                    Background="{Binding StatusBackground}"
-                    BorderBrush="{Binding StatusBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8">
-                    <DockPanel>
-                        <Border
-                            Width="26"
-                            Height="26"
-                            Margin="0,0,10,0"
-                            VerticalAlignment="Center"
-                            Background="{Binding StatusIndicatorBrush}"
-                            CornerRadius="13">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="{DynamicResource FontSize13}"
-                                FontWeight="Bold"
-                                Foreground="White"
-                                Text="{Binding StatusIcon}" />
-                        </Border>
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Command="{Binding OpenAlarmCenterCommand}"
+                    ToolTip="Click to open the Alarm Center">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                x:Name="StatusBox"
+                                Padding="10,8"
+                                Background="{Binding StatusBackground}"
+                                BorderBrush="{Binding StatusBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <DockPanel>
+                                    <Border
+                                        Width="26"
+                                        Height="26"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        Background="{Binding StatusIndicatorBrush}"
+                                        CornerRadius="13">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="{DynamicResource FontSize13}"
+                                            FontWeight="Bold"
+                                            Foreground="White"
+                                            Text="{Binding StatusIcon}" />
+                                    </Border>
 
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock
-                                FontSize="15"
-                                FontWeight="SemiBold"
-                                Foreground="{Binding StatusForeground}"
-                                Text="{Binding StatusTitle}" />
-                            <TextBlock
-                                Margin="0,3,0,0"
-                                FontSize="{DynamicResource FontSize11}"
-                                Foreground="{Binding StatusForeground}"
-                                Text="{Binding StatusMessage}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock
+                                            FontSize="15"
+                                            FontWeight="SemiBold"
+                                            Foreground="{Binding StatusForeground}"
+                                            Text="{Binding StatusTitle}" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            FontSize="{DynamicResource FontSize11}"
+                                            Foreground="{Binding StatusForeground}"
+                                            Text="{Binding StatusMessage}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        DockPanel.Dock="Right"
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="{Binding StatusForeground}"
+                                        Text="›" />
+                                </DockPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="StatusBox" Property="BorderThickness" Value="2" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
 
                 <Border
                     Grid.Column="1"

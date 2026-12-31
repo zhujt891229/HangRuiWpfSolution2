@@ -3,7 +3,7 @@ using Prism.Mvvm;
 namespace HangRuiBendApp.Modules.Bending.ViewModels;
 
 /// <summary>
-/// 点位实时值显示项，供 IO 监控与轴状态页面绑定。
+/// 点位实时值显示项，供通信诊断页的轴状态与分系统监控页签绑定。
 /// </summary>
 public sealed class TagValueItem : BindableBase
 {

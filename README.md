@@ -27,10 +27,9 @@
 
 - PLC 连接、断开、自动重连、周期采集、批量/分组读取与参数热更新
 - 点位资产库：全部点位 1309 点、29 个分组，当前运行加载 30 个折弯相关点位
-- 设备总览、弯管参数、零件设置（配方管理）、3D 折弯演示、手动控制
+- 设备总览、零件参数（导航项 `Recipe Settings`，页面标题「零件参数管理 / Part Parameter Management」）、3D 折弯演示、手动控制
 - 报警中心（合并原报警列表/报警统计）：实时与历史页签（活动摘要、筛选、确认审计、清理历史）+ 统计分析页签（时段 KPI、MTTR/MTBF、按代码/区域频次分布）
 - 整机工序状态模型：按 PLC 反馈推断上料至下料的当前阶段，记录节拍、完成数量与阶段历史
-- 分系统监控（上料/弯曲/测量/平台）
 - 报表中心（报警报表、工序阶段报表 CSV 导出、打开目录与过期清理）
 - 用户管理：新增、修改、启用/停用、删除、角色分配、密码维护与操作审计，并保护当前用户和最后一个管理员
 - 配方推弯补偿：新建配方时按实测 `D1/D2/L/R` 计算角度补偿与额外推折长度，并随配方持久化，修改关键参数后自动失效重算
@@ -38,7 +37,7 @@
 - 日志管理（操作日志查询、按级别/关键字筛选；管理员和工程师可查看）
 - 离线模拟数据源（正常运行/急停/系统故障/恢复正常）
 - 主窗口实时报警弹窗提醒（故障级手动处理、警告/提示级自动关闭）
-- 通信诊断、IO 监控、轴状态监控、功率监测
+- 通信诊断（含点位诊断、轴状态、分系统监控三个页签）
 - 全局中英文界面切换（源码与存储基准为英文，仅在中文界面按需把静态页面、动态状态、报警弹窗、下拉选项与点位名称译为中文）
 - 全局异常捕获与崩溃日志
 
@@ -136,21 +135,16 @@ HangRuiWpfSolution2/
 |---|---|---|---|
 | 运行总览 | `MachineDashboardView` | `MachineDashboardViewModel` | 设备状态、关键参数概览 |
 | 生产流程 | `ProductionFlowView` | `ProductionFlowViewModel` | 上料至下料工序状态、节拍、激活信号、阶段历史与阶段耗时报表导出 |
-| 弯管参数 | `ProcessParametersView` | `ProcessParametersViewModel` | 管件参数、轨迹点、角度修正 |
-| 零件设置 | `RecipeManagementView` | `RecipeManagementViewModel` | 按关键字和弯曲模式查询配方列表；弹窗新增/编辑；删除确认；数据库分字段存储 |
+| 零件参数 | `RecipeManagementView` | `RecipeManagementViewModel` | 导航项 `Recipe Settings`；页面标题「零件参数管理 / Part Parameter Management」；按关键字和弯曲模式查询配方列表；弹窗新增/编辑；删除确认；数据库分字段存储 |
 | 3D 视图 | `BendSimulationView` | `BendSimulationViewModel` | 折弯流程动画与 3D 展示 |
 | 手动控制 | `ManualControlView` | `ManualControlViewModel` | 点动、夹紧、回零、停止等手动指令 |
 
-| IO 监控 | `IoMonitorView` | `IoMonitorViewModel` | 全量点位按组监控；筛选栏「功能组」下拉框与「刷新」按钮同行靠左（`DockPanel LastChildFill=False`，刷新按钮按内容自然宽度显示，不被拉伸填满整行） |
-| 轴状态 | `AxisMonitorView` | `AxisMonitorViewModel` | 伺服轴位置与速度 |
-| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 「实时与历史」「统计分析」页签：活动摘要、关键字/级别筛选（级别含 `All`/`Info`/`Warning`/`Fault`，默认 `All`）、确认、审计列、清理已恢复历史（二次确认，删除数据库记录并保留活动报警）、时段 KPI、MTTR/MTBF、代码/区域分布 |
-| 分系统监控 | `SubsystemMonitorView` | `SubsystemMonitorViewModel` | 上料/弯曲/测量/平台分组实时监控 |
+| 报警中心 | `AlarmCenterView` | `AlarmCenterViewModel` | 入口为左上角状态框（顶部导航无单列按钮）；「实时与历史」「统计分析」页签：活动摘要、关键字/级别筛选（级别含 `All`/`Info`/`Warning`/`Fault`，默认 `All`）、确认、审计列、清理已恢复历史（二次确认，删除数据库记录并保留活动报警）、时段 KPI、MTTR/MTBF、代码/区域分布 |
 | 报表中心 | `ReportCenterView` | `ReportCenterViewModel` | 报警/工序阶段报表导出、打开目录、过期报表清理 |
-| 用户管理 | `UserManagementView` | `UserManagementViewModel` | 按条件查询用户；弹窗新增/编辑（含“账户状态 → 启用”选项）；删除确认；账户与角色维护 |
-| 通信诊断 | `CommunicationDiagnosticsView` | `CommunicationDiagnosticsViewModel` | 连接/断开、开始/停止采集、点位实时值 |
-| 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 语言与字体大小（同行并排）、PLC 参数、存储管理、离线模拟 |
+
+| 通信诊断 | `CommunicationDiagnosticsView` | `CommunicationDiagnosticsViewModel` | 连接/断开、开始/停止采集、点位实时值；以「点位诊断 / 轴状态 / 分系统监控」三个页签整合原轴状态与分系统监控页面，切换页签时由单一 ViewModel 统一切换 PLC 订阅分组（避免多页面争抢订阅组），分系统监控支持按上料/弯曲/测量/平台切换与手动刷新 |
+| 系统设置 | `SystemSettingsView` | `SystemSettingsViewModel` | 页面顶部无单独大标题，直接以放大的「系统设置 / 用户管理」页签（字号 22、SemiBold、内边距 20,12）作为主标识；以这两个页签整合原用户管理页面；系统设置含语言与字体大小（同行并排）、PLC 参数、限位、存储管理、离线模拟；用户管理页签按条件查询用户、弹窗新增/编辑（含“账户状态 → 启用”选项）、删除确认、账户与角色维护，使用独立的 `UserStatusMessage` 与系统设置状态隔离 |
 | 日志管理 | `LogManagementView` | `LogManagementViewModel` | 操作日志直接按条件分页查询数据库（最多 5000 条）、按级别/关键字筛选（管理员和工程师可查看） |
-| 功率监测 | `FunctionPageView` | `FunctionPageViewModel` | 通用指标页面（预留/示例） |
 
 其他窗口/控件：
 
@@ -171,7 +165,7 @@ HangRuiWpfSolution2/
 ### 3.6 `HangRuiBendApp`（启动项目）
 
 - `App.xaml.cs`：注册所有服务与模块、初始化本地化管理器、创建主窗口、未登录按钮拦截、全局异常处理
-- `MainWindow.xaml` / `MainWindowViewModel`：顶部设备状态条（宽度按 `28*:72*` 占顶部内容区 28%）、登录/注销、模式选择、总数量、实时报警弹窗、导航区域承载；顶部参数条按 `Auto / * / Auto` 三列布局，窄窗口下优先保证“开始生产”“F5停止”完整显示，中间登录/注销/当前用户区裁切溢出
+- `MainWindow.xaml` / `MainWindowViewModel`：顶部设备状态条（宽度按 `28*:72*` 占顶部内容区 28%）、登录/注销、模式选择、总数量、实时报警弹窗、导航区域承载；顶部参数条按 `Auto / * / Auto` 三列布局，窄窗口下优先保证“开始生产”“F5停止”完整显示，中间登录/注销/当前用户区裁切溢出；左上角状态框已合并为报警中心入口（可点击按钮，手型光标、悬停加粗边框、右侧 `›` 箭头与中英本地化 ToolTip「点击查看报警中心」），点击时校验登录（未登录弹登录提示）与权限后携 `functionKey=ViewNames.AlarmCenter` 导航，顶部导航不再单列「报警中心」按钮
 - `Services/LoginDialogService.cs`、`MoldRadiusDialogService.cs`：对话框服务
 
 ### 3.7 `HangRuiBendApp.Localization`
@@ -269,8 +263,8 @@ PlcService 周期采集
 
 - 用户数据保存在本地 SQLite 数据库 `data/hangrui.db`；首次运行自动从旧 `users.json` 迁移
 - 未登录时点击“登录”按钮直接打开登录窗口；点击主界面其他按钮会先弹出登录提示再打开登录窗口；登录弹窗内部的“登录/取消”按钮不参与拦截；登录成功后顶部“登录”按钮自动置灰不可用，注销后恢复可用，并按角色刷新导航
-- 操作员：隐藏“系统设置”“零件设置”“用户管理”“日志管理”
-- 工程师：隐藏“系统设置”“用户管理”，保留“零件设置”“日志管理”
+- 操作员：隐藏“系统设置”“零件参数”“日志管理”
+- 工程师：隐藏“系统设置”，保留“零件参数”“日志管理”
 - 管理员：显示全部导航菜单
 - 首次启动自动生成默认账户：`operator` / `engineer` / `admin`，默认密码 `123456`
 - 角色：操作员、工程师、管理员
@@ -280,7 +274,7 @@ PlcService 周期采集
   - `SystemSettings`：系统设置
   - `ManageUsers`：用户管理
   - 历史/报表/写点位等权限
-- 用户管理页支持按登录名/显示名称/中文角色/英文角色枚举/账户状态查询，弹窗新增、弹窗编辑（含“启用”选项）和删除确认
+- 系统设置的「用户管理」页签支持按登录名/显示名称/中文角色/英文角色枚举/账户状态查询，弹窗新增、弹窗编辑（含“启用”选项）和删除确认；新增/改名弹窗校验阶段即按现有登录名查重（忽略大小写），重复时提示「登录名已存在，请更换后再保存。」并阻止提交
 - 新增用户必须填写密码；编辑用户时密码留空表示保持原密码
 - 用户密码使用 PBKDF2 加盐哈希保存，数据库不保存明文密码；旧明文密码在首次启动/登录时自动迁移
 - 数据库结构版本记录在 `SchemaVersion` 表，迁移前依赖启动备份机制
@@ -410,7 +404,7 @@ HangRuiBendApp\bin\Debug\net10.0-windows\HangRuiBendApp.exe
 1. 启动应用，使用默认账户登录（如 `admin` / `123456`）
 2. 进入“系统设置”
 3. 在“离线模拟”选择场景并点击“启动模拟”
-4. 切换到“运行总览 / 报警中心（实时与历史、统计分析）/ 分系统监控”查看联动效果
+4. 切换到“运行总览 / 报警中心（实时与历史、统计分析）/ 通信诊断（分系统监控页签）”查看联动效果
 5. 选择“急停报警”或“系统故障”可触发报警弹窗与归档
 6. 选择“恢复正常”或停止模拟结束演练
 
@@ -570,7 +564,7 @@ data/hangrui.db
    - 生产数量增加且无活动信号时进入“单件完成”
    - 新一轮上料信号进入“上料排料”，急停进入“故障暂停”
    - “导出阶段报表”生成 `reports/production-stage-report-*.csv`
-8. 用户管理检查：
+8. 用户管理检查（系统设置 → 用户管理页签）：
    - 管理员可新增、修改、启用、停用和删除账户
    - 编辑用户时密码留空可保持原密码
    - 删除和停用操作有二次确认

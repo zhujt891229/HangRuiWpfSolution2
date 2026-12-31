@@ -3,13 +3,17 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using HangRuiBendApp.Core.Models;
 using HangRuiBendApp.Core.Services;
+using HangRuiBendApp.Infrastructure;
 using HangRuiBendApp.Infrastructure.Events;
 using HangRuiBendApp.Infrastructure.Models;
 using HangRuiBendApp.Infrastructure.Services;
+using HangRuiBendApp.Localization;
 using HangRuiBendApp.Services;
 using Prism.Commands;
 using Prism.Events;
 using Prism.Mvvm;
+using Prism.Navigation;
+using Prism.Navigation.Regions;
 
 namespace HangRuiBendApp.ViewModels;
 
@@ -63,6 +67,9 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
 
     /// <summary>报警服务，用于实时报警弹窗提醒。</summary>
     private readonly IAlarmService _alarmService;
+
+    /// <summary>Prism 区域管理器，用于从状态框跳转到报警中心。</summary>
+    private readonly IRegionManager _regionManager;
 
     /// <summary>已经弹窗提醒过的报警 ID，避免重复弹出。</summary>
     private readonly HashSet<Guid> _notifiedAlarmIds = new();
@@ -146,6 +153,7 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
     /// <param name="moldRadiusDialogService">弯模半径对话框服务。</param>
     /// <param name="operationLogService">操作日志服务。</param>
     /// <param name="alarmService">报警服务。</param>
+    /// <param name="regionManager">Prism 区域管理器，用于跳转到报警中心。</param>
     public MainWindowViewModel(
         IEventAggregator eventAggregator,
         IDeviceStatusService deviceStatusService,
@@ -153,7 +161,8 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
         ILoginDialogService loginDialogService,
         IMoldRadiusDialogService moldRadiusDialogService,
         IOperationLogService operationLogService,
-        IAlarmService alarmService)
+        IAlarmService alarmService,
+        IRegionManager regionManager)
     {
         _eventAggregator = eventAggregator;
         _authService = authService;
@@ -161,10 +170,12 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
         _moldRadiusDialogService = moldRadiusDialogService;
         _operationLogService = operationLogService;
         _alarmService = alarmService;
+        _regionManager = regionManager;
         BendModes = new[] { "Push Bending", "Pull Bending" };
 
         LoginCommand = new DelegateCommand(Login, () => !_authService.IsLoggedIn);
         LogoutCommand = new DelegateCommand(Logout, () => _authService.IsLoggedIn);
+        OpenAlarmCenterCommand = new DelegateCommand(OpenAlarmCenter);
         AcknowledgeAlarmNoticeCommand = new DelegateCommand(AcknowledgeAlarmNotice, CanAcknowledgeAlarmNotice);
         DismissAlarmNoticeCommand = new DelegateCommand(DismissAlarmNotice);
 
@@ -192,6 +203,9 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
 
     /// <summary>注销命令：仅在已登录时可用。</summary>
     public DelegateCommand LogoutCommand { get; }
+
+    /// <summary>点击状态框跳转到报警中心的命令。</summary>
+    public DelegateCommand OpenAlarmCenterCommand { get; }
 
     /// <summary>确认当前弹窗报警的命令。</summary>
     public DelegateCommand AcknowledgeAlarmNoticeCommand { get; }
@@ -409,6 +423,44 @@ public sealed class MainWindowViewModel : BindableBase, IDestructible
         var userName = CurrentUserName;
         _authService.Logout();
         _operationLogService.Log("Permission", $"User {userName} logged out.");
+    }
+
+    /// <summary>点击顶部状态框：校验登录与权限后跳转到报警中心。</summary>
+    private void OpenAlarmCenter()
+    {
+        if (!_authService.IsLoggedIn)
+        {
+            MessageBox.Show(
+                LocalizationManager.Translate("Please log in before continuing."),
+                LocalizationManager.Translate("Login Required"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            if (_loginDialogService.ShowLogin())
+            {
+                _operationLogService.Log(
+                    "Permission",
+                    $"User {_authService.CurrentUser?.DisplayName} logged in.");
+            }
+
+            return;
+        }
+
+        if (!PermissionPolicy.CanAccessView(_authService.CurrentUser?.Role, ViewNames.AlarmCenter))
+        {
+            MessageBox.Show(
+                LocalizationManager.Translate("Your current role does not have access to this page."),
+                LocalizationManager.Translate("Permission Notice"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        var parameters = new NavigationParameters
+        {
+            { "functionKey", ViewNames.AlarmCenter }
+        };
+        _regionManager.RequestNavigate(RegionNames.Content, ViewNames.AlarmCenter, parameters);
     }
 
     /// <summary>登录状态变化回调：刷新用户信息显示与命令可用状态。</summary>

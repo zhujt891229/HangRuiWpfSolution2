@@ -61,16 +61,11 @@ public static class PermissionPolicy
             viewName,
             "MachineDashboard",
             "ProductionFlow",
-            "ProcessParameters",
             "BendSimulation",
             "ManualControl",
             "AlarmList",
             "AlarmCenter",
             "AlarmStatistics",
-            "IoMonitor",
-            "AxisMonitor",
-            "SubsystemMonitor",
-            "PowerMonitor",
             "ReportCenter",
             "CommunicationDiagnostics");
     }

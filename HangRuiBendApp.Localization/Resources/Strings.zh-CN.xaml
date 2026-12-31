@@ -19,7 +19,7 @@
     <sys:String x:Key="F5StopButton">F5 Stop</sys:String>
     <sys:String x:Key="ReadyStatusText">Ready · Simulated Data · PLC Disconnected</sys:String>
 
-    <sys:String x:Key="RecipeManagementTitle">Recipe Management</sys:String>
+    <sys:String x:Key="RecipeManagementTitle">Part Parameter Management</sys:String>
     <sys:String x:Key="QueryConditionLabel">Query</sys:String>
     <sys:String x:Key="BendModeFilterLabel">Bend Mode</sys:String>
     <sys:String x:Key="AllModes">All</sys:String>

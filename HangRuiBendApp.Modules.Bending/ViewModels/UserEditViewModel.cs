@@ -15,16 +15,21 @@ public sealed class UserEditViewModel : BindableBase
     private bool _isEnabled = true;
     private string _statusMessage = string.Empty;
     private string _originalUserName = string.Empty;
+    private readonly HashSet<string> _existingUserNames;
 
     /// <summary>
     /// 创建用户编辑 ViewModel。
     /// </summary>
     /// <param name="account">编辑的用户；新增时传 null。</param>
     /// <param name="isNew">是否为新增模式。</param>
-    public UserEditViewModel(UserAccount? account, bool isNew)
+    /// <param name="existingUserNames">现有登录名，用于查重。</param>
+    public UserEditViewModel(UserAccount? account, bool isNew, IEnumerable<string>? existingUserNames = null)
     {
         IsNew = isNew;
         Roles = Enum.GetValues<UserRole>().ToList();
+        _existingUserNames = new HashSet<string>(
+            existingUserNames ?? Enumerable.Empty<string>(),
+            StringComparer.OrdinalIgnoreCase);
 
         if (account is null)
         {
@@ -102,6 +107,13 @@ public sealed class UserEditViewModel : BindableBase
         if (string.IsNullOrWhiteSpace(userName) || userName.Any(char.IsWhiteSpace))
         {
             StatusMessage = "Login name cannot be empty or contain spaces.";
+            return false;
+        }
+
+        if (_existingUserNames.Contains(userName)
+            && (IsNew || !string.Equals(userName, OriginalUserName, StringComparison.OrdinalIgnoreCase)))
+        {
+            StatusMessage = "Login name already exists. Please choose another one.";
             return false;
         }
 
